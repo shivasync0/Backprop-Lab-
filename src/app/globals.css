@@ -193,6 +193,15 @@
     outline-offset: 2px;
   }
 
+  /* ── KaTeX horizontal scroll safety (360px mobile) ──────── */
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding-block: 0.25rem;
+    margin-block: 0.75rem;
+  }
+
   /* ── Oversized outline-stroked section numerals (01–20) ──── */
   .section-numeral {
     font-family: var(--font-space-grotesk), sans-serif;

@@ -49,10 +49,10 @@ export default function HomePage() {
 
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
-                href="/#tracks"
+                href="/learn"
                 className="transition-interact focus-ring inline-flex items-center justify-center rounded-none border-3 border-border bg-yellow px-5 py-2.5 font-heading text-base font-bold uppercase tracking-heading text-on-yellow shadow-hard hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-hard-sm active:translate-x-[6px] active:translate-y-[6px] active:shadow-none"
               >
-                EXPLORE TRACKS →
+                START LEARNING →
               </Link>
               <Link
                 href="/design"

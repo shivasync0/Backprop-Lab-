@@ -27,10 +27,10 @@ export function TopBar() {
 
         <nav aria-label="Primary navigation" className="flex items-center gap-3 sm:gap-6">
           <Link
-            href="/#tracks"
+            href="/learn"
             className="focus-ring font-mono text-label font-bold uppercase text-on-band underline-offset-4 hover:underline"
           >
-            INDEX
+            LEARN
           </Link>
           <Link
             href="/design"
