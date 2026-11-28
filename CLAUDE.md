@@ -9,30 +9,30 @@
 
 ## 1. Project Identity
 
-| Field | Value |
-|---|---|
-| **App name** | Backprop Lab |
-| **Tagline** | Interactive math reference for engineers building LLMs and RL agents |
-| **Target user** | ML engineers and researchers who need a fast, trustworthy formula reference with built-in learning tracking |
+| Field                   | Value                                                                                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **App name**            | Backprop Lab                                                                                                                                                                                                                       |
+| **Tagline**             | Interactive math reference for engineers building LLMs and RL agents                                                                                                                                                               |
+| **Target user**         | ML engineers and researchers who need a fast, trustworthy formula reference with built-in learning tracking                                                                                                                        |
 | **Core differentiator** | Per-user learning state (read → practiced → mastered) with spaced-repetition scheduling, streaks, a roadmap dashboard, a shareable progress card, and an owner analytics view — all while mastery is never trusted from the client |
 
 ---
 
 ## 2. Tech Stack (locked — do not substitute)
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Framework | Next.js 14+ App Router | TypeScript strict mode (`"strict": true` in tsconfig); no `any` |
-| Styling | Tailwind CSS | Config extended in `STYLE.md`; no Shadcn, no Radix unless specified |
-| Content | MDX | Formula pages authored in `.mdx`; frontmatter carries metadata |
-| Math rendering | KaTeX | Server-side render via `rehype-katex`; no MathJax |
-| Backend / DB | Supabase (Postgres + Auth + Storage) | Row-level security **on every table** (non-negotiable) |
-| Code execution | Pyodide in a dedicated Web Worker | Never run Pyodide on the main thread |
-| Charts | Recharts | Used in dashboard and analytics only |
-| Unit tests | Vitest | co-located `*.test.ts(x)` files |
-| E2E tests | Playwright | Tests in `e2e/` at repo root |
-| Deployment | Vercel | Edge runtime for public routes; Node runtime for auth-touching API routes |
-| Package manager | pnpm | Workspace root `pnpm-workspace.yaml` if monorepo grows |
+| Layer           | Choice                               | Notes                                                                     |
+| --------------- | ------------------------------------ | ------------------------------------------------------------------------- |
+| Framework       | Next.js 14+ App Router               | TypeScript strict mode (`"strict": true` in tsconfig); no `any`           |
+| Styling         | Tailwind CSS                         | Config extended in `STYLE.md`; no Shadcn, no Radix unless specified       |
+| Content         | MDX                                  | Formula pages authored in `.mdx`; frontmatter carries metadata            |
+| Math rendering  | KaTeX                                | Server-side render via `rehype-katex`; no MathJax                         |
+| Backend / DB    | Supabase (Postgres + Auth + Storage) | Row-level security **on every table** (non-negotiable)                    |
+| Code execution  | Pyodide in a dedicated Web Worker    | Never run Pyodide on the main thread                                      |
+| Charts          | Recharts                             | Used in dashboard and analytics only                                      |
+| Unit tests      | Vitest                               | co-located `*.test.ts(x)` files                                           |
+| E2E tests       | Playwright                           | Tests in `e2e/` at repo root                                              |
+| Deployment      | Vercel                               | Edge runtime for public routes; Node runtime for auth-touching API routes |
+| Package manager | pnpm                                 | Workspace root `pnpm-workspace.yaml` if monorepo grows                    |
 
 ---
 
@@ -41,26 +41,31 @@
 These rules are **hard constraints**. Any PR that violates them is blocked.
 
 ### 3.1 Mastery is server-only
+
 - Mastery state (`mastery` column) is written **only** by a Next.js Route Handler or Supabase Edge Function that grades the quiz server-side.
 - The client sends quiz answers; the server grades and writes. The client never sends `{ mastery: true }` and no client-readable API accepts it.
 - The quiz grading function lives in `src/lib/server/gradeQuiz.ts` (server-only module, import guarded with `import 'server-only'`).
 
 ### 3.2 Row-Level Security everywhere
+
 - Every Supabase table has RLS **enabled** before any row is inserted.
 - Policies follow least-privilege: users read and write only their own rows.
 - The `analytics_*` tables are readable only by the owner role (checked via `auth.jwt() ->> 'role' = 'owner'`).
 - Migration files include `ALTER TABLE … ENABLE ROW LEVEL SECURITY;` and policy definitions.
 
 ### 3.3 No client-trusted state mutations
+
 - `progress`, `streaks`, `review_queue` — no row is inserted or updated via a client-side Supabase call that bypasses a server action or route handler for writes that change learning state.
 - Reading current state client-side (for display) is fine via the anon key with RLS.
 
 ### 3.4 No third-party trackers
+
 - No Google Analytics, Mixpanel, Segment, Hotjar, Facebook Pixel, or any equivalent script.
 - Owner analytics are first-party only, built on Supabase data.
 - No third-party fonts loaded from external CDNs (self-host Inter or whichever typeface is chosen in `STYLE.md`).
 
 ### 3.5 Auth surface
+
 - Supabase Auth with magic-link email and optional OAuth (GitHub). No passwords stored.
 - JWT is validated server-side on every state-mutating route handler.
 - `middleware.ts` protects `/dashboard`, `/review`, `/analytics`, and `/card/[userId]` (edit mode).
@@ -69,15 +74,15 @@ These rules are **hard constraints**. Any PR that violates them is blocked.
 
 ## 4. UX Constraints (non-negotiable)
 
-| Constraint | Requirement |
-|---|---|
-| **Mobile-first** | Base breakpoint is 360 px wide; every layout is designed at 360 px first |
-| **WCAG AA** | Colour contrast ≥ 4.5:1 for normal text, ≥ 3:1 for large text; focus rings visible; skip-to-content link at top of every page |
-| **Lighthouse mobile performance** | Score ≥ 90 on every page (measured with `pnpm lighthouse` in CI) |
-| **No soft shadows** | `box-shadow` with blur > 0 is banned; use hard offset shadows only (details in `STYLE.md`) |
-| **No gradients** | `background-image: linear-gradient(…)` and `radial-gradient(…)` are banned in component code |
-| **No rounded corners** | `border-radius` > 0 is banned; use `rounded-none` explicitly |
-| **Neo-brutalist design** | Full token set and component rules in `STYLE.md` |
+| Constraint                        | Requirement                                                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Mobile-first**                  | Base breakpoint is 360 px wide; every layout is designed at 360 px first                                                      |
+| **WCAG AA**                       | Colour contrast ≥ 4.5:1 for normal text, ≥ 3:1 for large text; focus rings visible; skip-to-content link at top of every page |
+| **Lighthouse mobile performance** | Score ≥ 90 on every page (measured with `pnpm lighthouse` in CI)                                                              |
+| **No soft shadows**               | `box-shadow` with blur > 0 is banned; use hard offset shadows only (details in `STYLE.md`)                                    |
+| **No gradients**                  | `background-image: linear-gradient(…)` and `radial-gradient(…)` are banned in component code                                  |
+| **No rounded corners**            | `border-radius` > 0 is banned; use `rounded-none` explicitly                                                                  |
+| **Neo-brutalist design**          | Full token set and component rules in `STYLE.md`                                                                              |
 
 ---
 
@@ -89,18 +94,18 @@ Every formula is a single `.mdx` file. Its frontmatter defines the structured me
 
 ```yaml
 ---
-id: "softmax"                        # kebab-case unique identifier
-title: "Softmax Function"
-category: "llm"                      # "llm" | "rl" | "shared"
-subcategory: "attention"             # free string, used for roadmap grouping
-difficulty: 2                        # 1 (intro) – 5 (research)
-tags: ["probability", "attention", "normalization"]
+id: 'softmax' # kebab-case unique identifier
+title: 'Softmax Function'
+category: 'llm' # "llm" | "rl" | "shared"
+subcategory: 'attention' # free string, used for roadmap grouping
+difficulty: 2 # 1 (intro) – 5 (research)
+tags: ['probability', 'attention', 'normalization']
 sourcePaper:
-  title: "Attention Is All You Need"
-  url: "https://arxiv.org/abs/1706.03762"
+  title: 'Attention Is All You Need'
+  url: 'https://arxiv.org/abs/1706.03762'
   year: 2017
-  authors: ["Vaswani et al."]
-prerequisites: ["exp-function", "log-sum-exp"]  # ids of formulas to do first
+  authors: ['Vaswani et al.']
+prerequisites: ['exp-function', 'log-sum-exp'] # ids of formulas to do first
 ---
 ```
 
@@ -147,83 +152,90 @@ content/
 ### 6.1 Tables
 
 #### `profiles`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `uuid` | PK, FK → `auth.users.id` |
-| `username` | `text` | unique, nullable (set on first visit) |
-| `created_at` | `timestamptz` | default now() |
+
+| Column       | Type          | Notes                                 |
+| ------------ | ------------- | ------------------------------------- |
+| `id`         | `uuid`        | PK, FK → `auth.users.id`              |
+| `username`   | `text`        | unique, nullable (set on first visit) |
+| `created_at` | `timestamptz` | default now()                         |
 
 RLS: `SELECT` where `auth.uid() = id`; `UPDATE` where `auth.uid() = id`.
 
 #### `formula_progress`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `uuid` | PK |
-| `user_id` | `uuid` | FK → `profiles.id` |
-| `formula_id` | `text` | matches frontmatter `id` |
-| `state` | `text` | `'read'` \| `'practiced'` \| `'mastered'` |
-| `updated_at` | `timestamptz` | |
+
+| Column       | Type          | Notes                                     |
+| ------------ | ------------- | ----------------------------------------- |
+| `id`         | `uuid`        | PK                                        |
+| `user_id`    | `uuid`        | FK → `profiles.id`                        |
+| `formula_id` | `text`        | matches frontmatter `id`                  |
+| `state`      | `text`        | `'read'` \| `'practiced'` \| `'mastered'` |
+| `updated_at` | `timestamptz` |                                           |
 
 RLS: all operations where `auth.uid() = user_id`.
 Unique constraint: `(user_id, formula_id)`.
 
 #### `quiz_attempts`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `uuid` | PK |
-| `user_id` | `uuid` | FK → `profiles.id` |
-| `formula_id` | `text` | |
-| `answers` | `jsonb` | raw submitted answers |
-| `score` | `int2` | 0–3, written by server |
-| `passed` | `bool` | `score >= 2`, written by server |
-| `attempted_at` | `timestamptz` | |
+
+| Column         | Type          | Notes                           |
+| -------------- | ------------- | ------------------------------- |
+| `id`           | `uuid`        | PK                              |
+| `user_id`      | `uuid`        | FK → `profiles.id`              |
+| `formula_id`   | `text`        |                                 |
+| `answers`      | `jsonb`       | raw submitted answers           |
+| `score`        | `int2`        | 0–3, written by server          |
+| `passed`       | `bool`        | `score >= 2`, written by server |
+| `attempted_at` | `timestamptz` |                                 |
 
 RLS: `INSERT` where `auth.uid() = user_id`; `SELECT` where `auth.uid() = user_id`.
 No `UPDATE` or `DELETE` policy (attempts are immutable).
 
 #### `review_queue`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `uuid` | PK |
-| `user_id` | `uuid` | FK → `profiles.id` |
-| `formula_id` | `text` | |
-| `due_at` | `timestamptz` | computed by SM-2 on server |
-| `interval_days` | `int2` | current SM-2 interval |
-| `ease_factor` | `float4` | SM-2 ease, default 2.5 |
-| `repetitions` | `int2` | |
+
+| Column          | Type          | Notes                      |
+| --------------- | ------------- | -------------------------- |
+| `id`            | `uuid`        | PK                         |
+| `user_id`       | `uuid`        | FK → `profiles.id`         |
+| `formula_id`    | `text`        |                            |
+| `due_at`        | `timestamptz` | computed by SM-2 on server |
+| `interval_days` | `int2`        | current SM-2 interval      |
+| `ease_factor`   | `float4`      | SM-2 ease, default 2.5     |
+| `repetitions`   | `int2`        |                            |
 
 RLS: all operations where `auth.uid() = user_id`.
 
 #### `streaks`
-| Column | Type | Notes |
-|---|---|---|
-| `user_id` | `uuid` | PK, FK → `profiles.id` |
-| `current_streak` | `int4` | days |
-| `longest_streak` | `int4` | days |
-| `last_activity_date` | `date` | |
+
+| Column               | Type   | Notes                  |
+| -------------------- | ------ | ---------------------- |
+| `user_id`            | `uuid` | PK, FK → `profiles.id` |
+| `current_streak`     | `int4` | days                   |
+| `longest_streak`     | `int4` | days                   |
+| `last_activity_date` | `date` |                        |
 
 RLS: `SELECT/UPDATE` where `auth.uid() = user_id`.
 
-#### `analytics_daily_active` *(owner-only)*
-| Column | Type | Notes |
-|---|---|---|
-| `date` | `date` | PK |
-| `dau` | `int4` | distinct users with any event |
-| `formula_views` | `int4` | |
-| `quiz_attempts` | `int4` | |
-| `mastery_grants` | `int4` | |
+#### `analytics_daily_active` _(owner-only)_
+
+| Column           | Type   | Notes                         |
+| ---------------- | ------ | ----------------------------- |
+| `date`           | `date` | PK                            |
+| `dau`            | `int4` | distinct users with any event |
+| `formula_views`  | `int4` |                               |
+| `quiz_attempts`  | `int4` |                               |
+| `mastery_grants` | `int4` |                               |
 
 RLS: `SELECT` where `auth.jwt() ->> 'role' = 'owner'`.
 Populated by a nightly Supabase scheduled function.
 
-#### `analytics_formula_stats` *(owner-only)*
-| Column | Type | Notes |
-|---|---|---|
-| `formula_id` | `text` | PK |
-| `total_views` | `int4` | |
-| `avg_score` | `float4` | |
-| `mastery_rate` | `float4` | |
-| `updated_at` | `timestamptz` | |
+#### `analytics_formula_stats` _(owner-only)_
+
+| Column         | Type          | Notes |
+| -------------- | ------------- | ----- |
+| `formula_id`   | `text`        | PK    |
+| `total_views`  | `int4`        |       |
+| `avg_score`    | `float4`      |       |
+| `mastery_rate` | `float4`      |       |
+| `updated_at`   | `timestamptz` |       |
 
 RLS: same as `analytics_daily_active`.
 
@@ -246,6 +258,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** A statically generated page at `/formula/[id]` rendering all 7 MDX sections.
 
 **Definition of Done:**
+
 - [ ] Page is statically generated at build time (`generateStaticParams` from MDX files).
 - [ ] KaTeX renders without layout shift (font preloaded).
 - [ ] `PlainExplanation`, `WorkedExample`, `ModelUsage` visible without JS.
@@ -265,6 +278,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** `/formulas` lists all formulas grouped by category and subcategory with filter and search.
 
 **Definition of Done:**
+
 - [ ] Server component; no client JS required to see the list.
 - [ ] Filter by `category` (LLM / RL / Shared) and `difficulty` (1–5); URL params persist filters.
 - [ ] Full-text search over `title` and `tags` (client-side filter on static data, no DB call).
@@ -280,6 +294,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** A worker that loads Pyodide once and re-uses it for all snippet executions.
 
 **Definition of Done:**
+
 - [ ] Worker file at `src/workers/pyodide.worker.ts`; loaded with `new Worker(new URL(…), { type: 'module' })`.
 - [ ] Main thread communicates via `postMessage`; messages typed with a discriminated union.
 - [ ] Worker initialises Pyodide on first message, then processes queue; subsequent calls do not re-initialise.
@@ -295,6 +310,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** Server actions that transition a formula's state through `read → practiced → mastered`.
 
 **Definition of Done:**
+
 - [ ] State machine: `read` set when user scrolls past the last section or clicks "Mark as read". `practiced` set after first quiz attempt (any score). `mastered` set **only** by the server when `quiz_attempts.passed = true` on a fresh attempt.
 - [ ] Server action `markRead(formulaId)` upserts `formula_progress` with `state = 'read'`; protected by `import 'server-only'`.
 - [ ] Route Handler `POST /api/quiz/submit` grades quiz, sets `practiced`/`mastered`, updates SM-2, writes streak — all in one RPC call.
@@ -309,6 +325,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** `/review` shows formulas due for review today, ordered by `due_at`.
 
 **Definition of Done:**
+
 - [ ] Protected route (redirect to login if unauthenticated).
 - [ ] Shows count of due items in nav badge.
 - [ ] Each review card shows the formula title and equation; user answers the 3-question quiz inline.
@@ -323,6 +340,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** A daily streak counter incremented whenever a user completes any quiz on a calendar day.
 
 **Definition of Done:**
+
 - [ ] `streaks` row created for user on first quiz attempt.
 - [ ] On each quiz submit, server checks `last_activity_date`; if it equals yesterday, increments `current_streak`; if it equals today, no change; otherwise resets to 1.
 - [ ] `longest_streak` updated if `current_streak` exceeds it.
@@ -337,6 +355,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** `/dashboard` shows the user's overall progress, roadmap by subcategory, and upcoming reviews.
 
 **Definition of Done:**
+
 - [ ] Protected route.
 - [ ] Roadmap section: each subcategory shown as a row with a progress bar (count mastered / total).
 - [ ] Progress bar is a plain `<div>` with inline width; no library. No rounded corners.
@@ -355,6 +374,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** `/card/[userId]` — a public, read-only page showing a user's progress snapshot.
 
 **Definition of Done:**
+
 - [ ] Public (no auth required to view).
 - [ ] Shows: username, current streak, count of mastered / practiced / read formulas, top 3 mastered formulas.
 - [ ] Data fetched from public-safe view `public_progress_summary` (Postgres view, RLS ensures only public data surfaces).
@@ -370,6 +390,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** `/analytics` — visible only to the site owner role.
 
 **Definition of Done:**
+
 - [ ] Route protected by `middleware.ts` checking JWT `role = 'owner'`; returns 403 otherwise.
 - [ ] Shows: DAU (last 30 days) line chart; top 10 most-viewed formulas table; top 10 lowest mastery-rate formulas; total registered users; total quiz attempts today.
 - [ ] Data read from `analytics_daily_active` and `analytics_formula_stats` tables (owner-only RLS).
@@ -384,6 +405,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** Magic-link email auth + optional GitHub OAuth via Supabase Auth.
 
 **Definition of Done:**
+
 - [ ] Auth modal (not full-page redirect) on any action requiring login.
 - [ ] After magic-link click, user redirected back to the page they were on (`redirectTo` parameter).
 - [ ] On first sign-in, `profiles` row created via Supabase trigger (`handle_new_user` function in migration).
@@ -398,6 +420,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** The build pipeline that processes `.mdx` files into typed formula pages.
 
 **Definition of Done:**
+
 - [ ] `next.config.ts` configures `@next/mdx` with `rehype-katex`, `remark-math`, and `rehype-pretty-code`.
 - [ ] A `scripts/validate-content.ts` script (run in CI) checks every `.mdx` file has all required frontmatter fields and all 7 required components. Build fails if any file is invalid.
 - [ ] TypeScript type `FormulaFrontmatter` defined in `src/types/formula.ts`; frontmatter parsed with `zod` schema.
@@ -411,6 +434,7 @@ RLS: same as `analytics_daily_active`.
 **What it is:** GitHub Actions workflow that gates every PR and deploys main to Vercel.
 
 **Definition of Done:**
+
 - [ ] `typecheck` job: `tsc --noEmit` — must pass.
 - [ ] `lint` job: ESLint with `@typescript-eslint` and a custom rule banning `border-radius`, `box-shadow` with blur, and `gradient` in JSX className strings (regex lint rule).
 - [ ] `test:unit` job: `vitest run` — all tests pass.
@@ -600,13 +624,13 @@ Pyodide snippet
 
 ## 11. Environment Variables
 
-| Variable | Scope | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | client + server | Supabase project URL |
+| Variable                        | Scope           | Purpose                                        |
+| ------------------------------- | --------------- | ---------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | client + server | Supabase project URL                           |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | Anon key (safe to expose; RLS enforces access) |
-| `SUPABASE_SERVICE_ROLE_KEY` | server only | Admin operations in route handlers |
-| `SUPABASE_URL` | server only | Supabase URL for server-only clients |
-| `NEXT_PUBLIC_SITE_URL` | client + server | Canonical site URL for OG and redirect |
+| `SUPABASE_SERVICE_ROLE_KEY`     | server only     | Admin operations in route handlers             |
+| `SUPABASE_URL`                  | server only     | Supabase URL for server-only clients           |
+| `NEXT_PUBLIC_SITE_URL`          | client + server | Canonical site URL for OG and redirect         |
 
 **Rule:** Any variable not prefixed `NEXT_PUBLIC_` must never be accessed in a client component or in a file without `import 'server-only'`.
 
@@ -633,20 +657,20 @@ The following are explicitly banned. Any code doing these things should be rejec
 
 ## 13. Glossary
 
-| Term | Definition |
-|---|---|
-| **Formula** | A single mathematical expression with its full page content (all 7 sections) |
-| **State** | One of `read`, `practiced`, `mastered` — a formula's learning state for a given user |
-| **Mastery** | `state = 'mastered'`; only the server may set this |
-| **SM-2** | SuperMemo 2 spaced-repetition algorithm |
-| **Due** | A formula whose `review_queue.due_at <= now()` |
-| **Owner** | The site operator; has `role = 'owner'` in JWT; can access `/analytics` |
-| **Progress Card** | A public shareable page at `/card/[userId]` showing a user's learning snapshot |
-| **RLS** | Row-Level Security — Supabase/Postgres feature ensuring users only access their own data |
-| **Pyodide** | CPython compiled to WebAssembly; runs Python snippets in the browser |
-| **Route Handler** | Next.js App Router API route (`route.ts`); runs on the server |
-| **Server Action** | Next.js server-side function called directly from a React component |
+| Term              | Definition                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| **Formula**       | A single mathematical expression with its full page content (all 7 sections)             |
+| **State**         | One of `read`, `practiced`, `mastered` — a formula's learning state for a given user     |
+| **Mastery**       | `state = 'mastered'`; only the server may set this                                       |
+| **SM-2**          | SuperMemo 2 spaced-repetition algorithm                                                  |
+| **Due**           | A formula whose `review_queue.due_at <= now()`                                           |
+| **Owner**         | The site operator; has `role = 'owner'` in JWT; can access `/analytics`                  |
+| **Progress Card** | A public shareable page at `/card/[userId]` showing a user's learning snapshot           |
+| **RLS**           | Row-Level Security — Supabase/Postgres feature ensuring users only access their own data |
+| **Pyodide**       | CPython compiled to WebAssembly; runs Python snippets in the browser                     |
+| **Route Handler** | Next.js App Router API route (`route.ts`); runs on the server                            |
+| **Server Action** | Next.js server-side function called directly from a React component                      |
 
 ---
 
-*End of CLAUDE.md. Do not write application code until `STYLE.md` is delivered and both files are reviewed.*
+_End of CLAUDE.md. Do not write application code until `STYLE.md` is delivered and both files are reviewed._

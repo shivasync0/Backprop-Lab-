@@ -6,16 +6,16 @@ Every formula has an equation, plain explanation, worked numeric example, runnab
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 14 App Router + TypeScript strict |
-| Styling | Tailwind CSS (neo-brutalist) |
-| Content | MDX + KaTeX |
-| Database | Supabase (Postgres + Auth + RLS) |
-| Code execution | Pyodide in a Web Worker |
-| Charts | Recharts |
-| Tests | Vitest + Playwright |
-| Deployment | Vercel |
+| Layer          | Choice                                    |
+| -------------- | ----------------------------------------- |
+| Framework      | Next.js 14 App Router + TypeScript strict |
+| Styling        | Tailwind CSS (neo-brutalist)              |
+| Content        | MDX + KaTeX                               |
+| Database       | Supabase (Postgres + Auth + RLS)          |
+| Code execution | Pyodide in a Web Worker                   |
+| Charts         | Recharts                                  |
+| Tests          | Vitest + Playwright                       |
+| Deployment     | Vercel                                    |
 
 ## Getting Started
 
@@ -35,18 +35,18 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `pnpm dev` | Start dev server |
-| `pnpm build` | Production build |
-| `pnpm typecheck` | TypeScript type check |
-| `pnpm lint` | ESLint |
-| `pnpm format` | Prettier (write) |
-| `pnpm format:check` | Prettier (check only) |
-| `pnpm test` | Vitest unit tests |
-| `pnpm test:watch` | Vitest in watch mode |
-| `pnpm test:coverage` | Vitest with coverage |
-| `pnpm test:e2e` | Playwright E2E tests |
+| Command                 | Description              |
+| ----------------------- | ------------------------ |
+| `pnpm dev`              | Start dev server         |
+| `pnpm build`            | Production build         |
+| `pnpm typecheck`        | TypeScript type check    |
+| `pnpm lint`             | ESLint                   |
+| `pnpm format`           | Prettier (write)         |
+| `pnpm format:check`     | Prettier (check only)    |
+| `pnpm test`             | Vitest unit tests        |
+| `pnpm test:watch`       | Vitest in watch mode     |
+| `pnpm test:coverage`    | Vitest with coverage     |
+| `pnpm test:e2e`         | Playwright E2E tests     |
 | `pnpm validate-content` | Validate MDX frontmatter |
 
 ## Architecture
