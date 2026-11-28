@@ -1,5 +1,6 @@
 export { FormulaSlab, type FormulaSlabProps } from './FormulaSlab'
 export { FormulaStateStamp, type FormulaStateStampProps } from './FormulaStateStamp'
+export { LiveFormulaStateStamp, type LiveFormulaStateStampProps } from './LiveFormulaStateStamp'
 export {
   FormulaReaderShell,
   type FormulaReaderShellProps,

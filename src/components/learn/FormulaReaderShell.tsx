@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useReadTracker } from '@/hooks/useReadTracker'
+import { trackPageView } from '@/lib/client/eventTracker'
 import { cn } from '@/lib/utils'
 
 export interface TocBlockItem {
@@ -11,6 +13,8 @@ export interface TocBlockItem {
 
 export interface FormulaReaderShellProps {
   tocItems: readonly TocBlockItem[]
+  formulaId?: string
+  sectionId?: string
   children: ReactNode
 }
 
@@ -18,11 +22,39 @@ export interface FormulaReaderShellProps {
  * Client reading shell providing:
  * 1. Top 8px reading-progress bar below the sticky TopBar
  * 2. Desktop sticky Table of Contents of numbered cells that fill yellow as blocks are read
+ * 3. Page view & active-read tracking via useReadTracker when formulaId is supplied
  */
-export function FormulaReaderShell({ tocItems, children }: FormulaReaderShellProps) {
+export function FormulaReaderShell({
+  tocItems,
+  formulaId,
+  sectionId,
+  children,
+}: FormulaReaderShellProps) {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [readIds, setReadIds] = useState<string[]>(() => (tocItems[0] ? [tocItems[0].id] : []))
   const [activeId, setActiveId] = useState<string>(tocItems[0]?.id ?? '')
+
+  const sentinelIds = useMemo(() => tocItems.map((item) => item.id), [tocItems])
+
+  useEffect(() => {
+    if (!formulaId) return
+    trackPageView(formulaId, sectionId ? { section: sectionId } : {})
+  }, [formulaId, sectionId])
+
+  useReadTracker({
+    formulaId: formulaId ?? '',
+    sentinelIds: formulaId ? sentinelIds : [],
+    alreadyRead: !formulaId,
+    onReadComplete: (completedId) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('backprop:formula-state', {
+            detail: { formulaId: completedId, state: 'READ' },
+          })
+        )
+      }
+    },
+  })
 
   useEffect(() => {
     function updateScrollProgress() {

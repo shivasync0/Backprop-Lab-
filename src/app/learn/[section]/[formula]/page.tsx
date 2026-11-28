@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import {
   FormulaReaderShell,
   FormulaSlab,
-  FormulaStateStamp,
+  LiveFormulaStateStamp,
   flatProseMdxComponents,
   whiteSlabMdxComponents,
   type TocBlockItem,
@@ -94,7 +94,7 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
 
   return (
     <main id="main" className="min-h-screen bg-paper text-ink">
-      <FormulaReaderShell tocItems={TOC_BLOCKS}>
+      <FormulaReaderShell tocItems={TOC_BLOCKS} formulaId={meta.id} sectionId={section.id}>
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -152,7 +152,7 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
               )}
             </div>
 
-            <FormulaStateStamp state="UNSEEN" />
+            <LiveFormulaStateStamp formulaId={meta.id} initialState="UNSEEN" />
           </div>
         </FormulaSlab>
 

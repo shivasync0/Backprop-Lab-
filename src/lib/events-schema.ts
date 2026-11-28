@@ -1,0 +1,37 @@
+import { z } from 'zod'
+
+export const TRACKABLE_EVENT_TYPES = [
+  'page_view',
+  'read_complete',
+  'snippet_run',
+  'snippet_edit',
+  'quiz_start',
+  'quiz_submit',
+] as const
+
+export type TrackableEventType = (typeof TRACKABLE_EVENT_TYPES)[number]
+
+export const MAX_EVENT_BATCH_SIZE = 50
+
+export const trackEventSchema = z.object({
+  client_event_id: z.string().uuid('client_event_id must be a valid UUID'),
+  type: z.enum(TRACKABLE_EVENT_TYPES),
+  formula_id: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'formula_id must be a valid slug')
+    .nullable()
+    .optional()
+    .default(null),
+  payload: z.record(z.string(), z.unknown()).optional().default({}),
+  created_at: z.string().datetime().optional(),
+})
+
+export const eventsBatchSchema = z.object({
+  events: z
+    .array(trackEventSchema)
+    .min(1, 'Batch must contain at least 1 event')
+    .max(MAX_EVENT_BATCH_SIZE, `Batch cannot exceed ${MAX_EVENT_BATCH_SIZE} events`),
+})
+
+export type TrackEventInput = z.infer<typeof trackEventSchema>
+export type EventsBatchInput = z.infer<typeof eventsBatchSchema>
