@@ -1,0 +1,6 @@
+# src/components/
+# UI components organised by feature:
+#   formula/     — FormulaEquation, MasteryCheck, NumpySnippet, …
+#   dashboard/   — RoadmapRow, StreakWidget, ProgressCharts, …
+#   review/      — ReviewCard
+#   ui/          — Button, Badge, AuthModal, SkipLink (shared primitives)

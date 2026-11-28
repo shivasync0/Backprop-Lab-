@@ -1,0 +1,4 @@
+# src/actions/
+# Next.js Server Actions go here.
+# markRead.ts            — sets formula state to 'read' (F-04)
+# updatePublicSharing.ts — toggles is_public on profiles (F-08)

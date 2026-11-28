@@ -1,0 +1,3 @@
+# src/workers/
+# Web Worker files go here.
+# pyodide.worker.ts — Pyodide execution worker (F-03)

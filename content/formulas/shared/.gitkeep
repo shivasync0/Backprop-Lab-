@@ -1,0 +1,3 @@
+# content/formulas/shared/
+# Formulas shared between LLM and RL go here as .mdx files.
+# Example: kl-divergence.mdx

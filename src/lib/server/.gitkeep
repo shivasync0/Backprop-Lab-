@@ -1,0 +1,7 @@
+# src/lib/server/
+# Server-only modules — every file must start with:
+#   import 'server-only'
+#
+# gradeQuiz.ts    — quiz grading logic (F-01, F-04)
+# sm2.ts          — SM-2 spaced-repetition algorithm (F-07)
+# supabaseAdmin.ts — service-role Supabase client

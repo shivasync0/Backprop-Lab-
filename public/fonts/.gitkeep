@@ -1,0 +1,4 @@
+# public/fonts/
+# Self-hosted font files go here.
+# No external font CDNs (see CLAUDE.md §12 — What Not to Do).
+# Font loading configuration will be added in STYLE.md.

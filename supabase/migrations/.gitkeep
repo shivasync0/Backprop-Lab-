@@ -1,0 +1,4 @@
+# supabase/migrations/
+# SQL migration files go here, numbered 00001_, 00002_, etc.
+# Every migration must enable RLS on new tables.
+# See CLAUDE.md §6 for the full schema specification.

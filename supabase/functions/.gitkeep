@@ -1,0 +1,3 @@
+# supabase/functions/
+# Supabase Edge Functions go here (e.g. refresh-analytics/).
+# See CLAUDE.md §8 F-09 for the analytics refresh function spec.

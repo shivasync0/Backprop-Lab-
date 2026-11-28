@@ -1,0 +1,3 @@
+# src/lib/client/
+# Browser-safe Supabase client and other client utilities.
+# supabaseBrowser.ts — anon-key Supabase client

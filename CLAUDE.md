@@ -550,7 +550,7 @@ Backprop-Lab/
 ├── public/
 │   └── fonts/                       ← self-hosted typeface files
 │
-├── next.config.ts
+├── next.config.mjs
 ├── tailwind.config.ts
 ├── tsconfig.json                    ← "strict": true
 ├── vitest.config.ts
