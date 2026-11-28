@@ -21,6 +21,10 @@
     /* Border/shadow colour — matches ink in light mode */
     --color-border: #000000;
 
+    /* Sticky top bar — single black band in both light and dark themes */
+    --color-band: #000000;
+    --color-on-band: #f4f0e6;
+
     /* Fixed WCAG-AA foregrounds for fixed accent surfaces (invariant across themes) */
     --color-on-yellow: #000000;
     --color-on-blue: #f4f0e6;
@@ -187,5 +191,49 @@
   .focus-ring:focus-visible {
     outline: 4px solid #3d5afe;
     outline-offset: 2px;
+  }
+
+  /* ── Oversized outline-stroked section numerals (01–20) ──── */
+  .section-numeral {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-weight: 700;
+    font-size: clamp(4rem, 10vw, 8.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-border);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ── Marquee formula ticker ──────────────────────────────── */
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 34s linear infinite;
+  }
+
+  .marquee-container:hover .marquee-track,
+  .marquee-container:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none !important;
+      animation-play-state: paused !important;
+      transform: translateX(0) !important;
+      width: 100%;
+      flex-wrap: wrap;
+    }
   }
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Space_Grotesk, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
+import { TopBar } from '@/components/layout'
 import './globals.css'
 
 /* ─── Fonts via next/font (self-hosted, display: swap) ──────────────── */
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        <TopBar />
         {children}
       </body>
     </html>

@@ -26,15 +26,17 @@ All colours are CSS custom properties. Components reference `var(--color-*)` via
 
 ### Light Mode (default)
 
-| Token            | Value     | Usage                                           |
-| ---------------- | --------- | ----------------------------------------------- |
-| `--color-paper`  | `#F4F0E6` | Page background, card surfaces, button surfaces |
-| `--color-ink`    | `#000000` | All text, borders, shadows                      |
-| `--color-border` | `#000000` | Borders and hard shadows (= ink in light mode)  |
-| `--color-yellow` | `#FFD600` | "Read" state, primary button                    |
-| `--color-blue`   | `#3D5AFE` | "Practiced" state, focus rings                  |
-| `--color-green`  | `#00E676` | "Mastered" state                                |
-| `--color-red`    | `#FF3B30` | "Review overdue", danger actions                |
+| Token             | Value     | Usage                                           |
+| ----------------- | --------- | ----------------------------------------------- |
+| `--color-paper`   | `#F4F0E6` | Page background, card surfaces, button surfaces |
+| `--color-ink`     | `#000000` | All text, borders, shadows                      |
+| `--color-border`  | `#000000` | Borders and hard shadows (= ink in light mode)  |
+| `--color-yellow`  | `#FFD600` | "Read" state, primary button                    |
+| `--color-blue`    | `#3D5AFE` | "Practiced" state, focus rings                  |
+| `--color-green`   | `#00E676` | "Mastered" state                                |
+| `--color-red`     | `#FF3B30` | "Review overdue", danger actions                |
+| `--color-band`    | `#000000` | Sticky top bar background (always pure black)   |
+| `--color-on-band` | `#F4F0E6` | Text and stamped wordmark inside sticky top bar |
 
 ### Dark Mode (`.dark` class on ancestor element)
 
@@ -43,6 +45,7 @@ All colours are CSS custom properties. Components reference `var(--color-*)` via
 | `--color-paper`  | `#000000` | Inverted: ink-black background               |
 | `--color-ink`    | `#F4F0E6` | Inverted: paper-cream text                   |
 | `--color-border` | `#FFFFFF` | White borders (not cream — maximum contrast) |
+| `--color-band`   | `#000000` | Unchanged — sticky top bar stays pure black  |
 | Accent colours   | unchanged | Yellow, blue, green, red stay identical      |
 
 ### WCAG AA Contrast Matrix
@@ -57,6 +60,7 @@ Every text/background pair in the UI must pass the threshold shown:
 | On-Blue `#F4F0E6`   | Blue `#3D5AFE`   | 4.51 : 1  | 4.5 : 1   | ✅    |
 | On-Green `#000000`  | Green `#00E676`  | 12.58 : 1 | 4.5 : 1   | ✅    |
 | On-Red `#000000`    | Red `#FF3B30`    | 5.92 : 1  | 4.5 : 1   | ✅    |
+| On-Band `#F4F0E6`   | Band `#000000`   | 18.45 : 1 | 4.5 : 1   | ✅    |
 | White `#FFFFFF`     | Ink `#000000`    | 21.00 : 1 | 4.5 : 1   | ✅    |
 
 > **Rule:** Never use `--color-ink` or `--color-paper` directly as text on fixed accent backgrounds (`yellow`, `blue`, `green`, `red`), because those surface tokens invert in `.dark` mode while accent fills stay fixed. Always use `--color-on-yellow`, `--color-on-blue`, `--color-on-green`, and `--color-on-red` so contrast holds across both themes.
@@ -163,7 +167,46 @@ No focus rings are suppressed. `:focus-visible` is used to avoid showing focus o
 
 ---
 
-## 8. Component Specifications
+## 8. Layout & Editorial Grid Language
+
+Backprop Lab pages follow a **printed engineering form** architecture:
+
+### 8.1 12-Column Printed-Form Grid
+
+- Major bands sit on a 12-column CSS grid (`grid-cols-12` on desktop, collapsing cleanly to full-width stacked cells at `360px` mobile).
+- Every major band is separated by a **visible `3px solid var(--color-border)` horizontal rule** (`border-b-3 border-border`).
+- Adjacent columns inside a band are separated by **visible `3px` vertical rules** (`lg:border-r-3 lg:border-border` on desktop, `border-b-3 lg:border-b-0` when stacked on mobile).
+
+### 8.2 Sticky Top Bar & Stamped Wordmark
+
+- Single **black band** (`bg-band text-on-band`, `#000000` background with `#F4F0E6` text in both light and dark themes), `sticky top-0 z-40`, bounded below by a `3px` rule.
+- The logo is a **stamped wordmark**: uppercase Space Grotesk 700 framed inside a sharp rectangular stamp border (`border-3 border-on-band`) with zero rounding and no rotation on navigation links.
+
+### 8.3 Asymmetric Hero & Single Decorative Sticker
+
+- Hero spans 12 columns asymmetrically (`8 cols` primary title/prose/actions + `4 cols` technical metadata/specimen rail separated by a `3px` vertical rule).
+- Contains **at most one decorative sticker element rotated `-3deg`** (`-rotate-3`) inside the metadata rail.
+- The `-3deg` sticker holds short stamp metadata only (never prose or reading paragraphs).
+
+### 8.4 Oversized Section Numbers (`01` to `20`)
+
+- Major sections render zero-padded index numbers **`01` through `20`** behind their section header (`z-0`, `aria-hidden="true"`).
+- Rendered in Space Grotesk 700, `clamp(4rem, 10vw, 8.5rem)`, transparent fill with **`2px var(--color-border)` outline stroke** (`-webkit-text-stroke: 2px var(--color-border); color: transparent;`).
+- Section header text sits at `relative z-10` with a solid `bg-paper` text plate so outline strokes never reduce heading contrast.
+
+### 8.5 Formula Marquee Ticker
+
+- Full-width horizontal band of uppercase `JetBrains Mono` formula names (`border-b-3 border-border`, `bg-yellow text-on-yellow`).
+- Scrolls smoothly via CSS `@keyframes marquee`.
+- **Paused under reduced motion**: `@media (prefers-reduced-motion: reduce)` halts the animation at `translateX(0)` and wraps cleanly.
+
+### 8.6 Flat & Quiet Prose Rule
+
+> **Hard rule:** Rotation and offset effects are **decorative only** and must **never** be applied to elements that contain reading text. All prose areas (`Source Serif 4`, explanations, worked examples, descriptions) stay **flat (`0deg`) and quiet** inside unrotated `bg-paper` cells.
+
+---
+
+## 9. Component Specifications
 
 ### Button
 
@@ -226,7 +269,7 @@ No focus rings are suppressed. `:focus-visible` is used to avoid showing focus o
 
 ---
 
-## 9. Dark Mode Implementation
+## 10. Dark Mode Implementation
 
 ```tsx
 // Apply dark mode to a subtree:
@@ -242,7 +285,7 @@ The `darkMode: 'class'` strategy in `tailwind.config.ts` enables this.
 
 ---
 
-## 10. Anti-Patterns
+## 11. Anti-Patterns
 
 Do not do any of the following — ever:
 

@@ -65,6 +65,8 @@ describe('WCAG AA contrast verification', () => {
     expect(getCssVar(lightBlock, '--color-paper')).toBe(LIGHT_TOKENS.paper.toUpperCase())
     expect(getCssVar(lightBlock, '--color-ink')).toBe(LIGHT_TOKENS.ink.toUpperCase())
     expect(getCssVar(lightBlock, '--color-border')).toBe(LIGHT_TOKENS.border.toUpperCase())
+    expect(getCssVar(lightBlock, '--color-band')).toBe(LIGHT_TOKENS.band.toUpperCase())
+    expect(getCssVar(lightBlock, '--color-on-band')).toBe(LIGHT_TOKENS.onBand.toUpperCase())
     expect(getCssVar(lightBlock, '--color-yellow')).toBe(LIGHT_TOKENS.yellow.toUpperCase())
     expect(getCssVar(lightBlock, '--color-blue')).toBe(LIGHT_TOKENS.blue.toUpperCase())
     expect(getCssVar(lightBlock, '--color-green')).toBe(LIGHT_TOKENS.green.toUpperCase())

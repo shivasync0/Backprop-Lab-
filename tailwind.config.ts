@@ -28,6 +28,8 @@ const config: Config = {
         paper: 'var(--color-paper)',
         ink: 'var(--color-ink)',
         border: 'var(--color-border)',
+        band: 'var(--color-band)',
+        'on-band': 'var(--color-on-band)',
         // Accent palette — fixed hex (same in light and dark)
         yellow: '#FFD600', // read
         blue: '#3D5AFE', // practiced / focus

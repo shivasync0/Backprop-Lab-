@@ -13,6 +13,7 @@ import {
   Toast,
   type ToastVariant,
 } from '@/components/ui'
+import { SectionHeader } from '@/components/layout'
 import { ALL_CONTRAST_PAIRS, contrastRatio } from '@/lib/design-tokens'
 import { cn } from '@/lib/utils'
 
@@ -356,6 +357,22 @@ function ThemeSpecimen({ theme, widthMode }: ThemeSpecimenProps) {
                   'empty',
                   'empty',
                 ]}
+              />
+            </div>
+          </div>
+
+          {/* 12. Section Header (Outline-stroked numerals 01–20) */}
+          <div className="space-y-3 border-t-3 border-border pt-6">
+            <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
+              12. Section Headers (01–20)
+            </h3>
+            <div className="border-3 border-border">
+              <SectionHeader number={1} title="ATTENTION" kicker="OUTLINE NUMERAL 01" />
+              <SectionHeader
+                number={20}
+                title="COLOPHON"
+                kicker="OUTLINE NUMERAL 20"
+                className="border-b-0"
               />
             </div>
           </div>
