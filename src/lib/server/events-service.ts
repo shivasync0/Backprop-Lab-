@@ -66,6 +66,54 @@ export async function markFormulaReadIfUnseen(
 }
 
 /**
+ * Transitions progress to 'practiced' ONLY if no row exists yet or current status is 'unseen' or 'read'.
+ * Never downgrades 'mastered' or overwrites existing 'practiced' timestamps.
+ */
+export async function markFormulaPracticedIfReadOrUnseen(
+  admin: SupabaseClient<Database>,
+  userId: string,
+  formulaId: string,
+  timestampIso: string
+): Promise<{ updated: boolean; error?: string }> {
+  const { data: insertedRows, error: insertError } = await admin
+    .from('progress')
+    .upsert(
+      {
+        user_id: userId,
+        formula_id: formulaId,
+        status: 'practiced',
+        practiced_at: timestampIso,
+      },
+      {
+        onConflict: 'user_id,formula_id',
+        ignoreDuplicates: true,
+      }
+    )
+    .select('formula_id')
+
+  if (insertError) {
+    return { updated: false, error: insertError.message }
+  }
+
+  const { data: updatedRows, error: updateError } = await admin
+    .from('progress')
+    .update({
+      status: 'practiced',
+      practiced_at: timestampIso,
+    })
+    .eq('user_id', userId)
+    .eq('formula_id', formulaId)
+    .in('status', ['unseen', 'read'])
+    .select('formula_id')
+
+  if (updateError) {
+    return { updated: false, error: updateError.message }
+  }
+
+  return { updated: (insertedRows?.length ?? 0) > 0 || (updatedRows?.length ?? 0) > 0 }
+}
+
+/**
  * Core handler for POST /api/events.
  * Validates batch (max 50, allowlisted types), enforces authenticated user,
  * inserts idempotent events, and promotes unseen progress on read_complete.
@@ -133,11 +181,28 @@ export async function processEventsBatch(
     }
   }
 
+  // Upgrade unseen/read progress to 'practiced' for any snippet_run events with a formula_id
+  const snippetRunFormulaIds = Array.from(
+    new Set(
+      parsed.data.events
+        .filter((e) => e.type === 'snippet_run' && Boolean(e.formula_id))
+        .map((e) => e.formula_id as string)
+    )
+  )
+
+  for (const formulaId of snippetRunFormulaIds) {
+    const res = await markFormulaPracticedIfReadOrUnseen(admin, user.id, formulaId, nowIso)
+    if (res.error) {
+      return { status: 500, body: { error: 'Failed to update practiced progress' } }
+    }
+  }
+
   return {
     status: 200,
     body: {
       accepted: rows.length,
       markedRead: readCompleteFormulaIds,
+      markedPracticed: snippetRunFormulaIds,
     },
   }
 }

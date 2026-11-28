@@ -17,3 +17,11 @@ export type {
   SectionTrack,
 } from './formula'
 export type { Database, Json, ProgressStatus } from './supabase'
+export type {
+  PyodideResultMessage,
+  PyodideRunRequest,
+  PyodideStatusMessage,
+  PyodideStatusStage,
+  PyodideWorkerRequest,
+  PyodideWorkerResponse,
+} from './worker'

@@ -70,6 +70,16 @@ test.describe('Learning routes (/learn, /learn/[section], /learn/[section]/[form
     await expect(eqBlock.getByText('EQUATION', { exact: true }).nth(1)).toBeVisible()
     await expect(eqBlock.locator('.katex').first()).toBeVisible()
 
+    // CodeMirror 6 Python runner in block-06 with Run, Reset, Copy and browser-only note
+    const runBlock = page.locator('#block-06')
+    await expect(runBlock.getByTestId('python-code-editor')).toBeVisible()
+    await expect(runBlock.getByTestId('python-run-btn')).toBeVisible()
+    await expect(runBlock.getByTestId('python-reset-btn')).toBeVisible()
+    await expect(runBlock.getByTestId('python-copy-btn')).toBeVisible()
+    await expect(runBlock.getByTestId('browser-only-note')).toContainText(
+      'CODE RUNS ONLY IN YOUR BROWSER'
+    )
+
     // 8px reading-progress bar
     const barHeight = await page
       .getByTestId('reading-progress-bar')

@@ -5,6 +5,7 @@ import {
   FormulaReaderShell,
   FormulaSlab,
   LiveFormulaStateStamp,
+  PythonRunner,
   flatProseMdxComponents,
   whiteSlabMdxComponents,
   type TocBlockItem,
@@ -190,25 +191,9 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
           <WorkedExampleMdx components={flatProseMdxComponents} />
         </FormulaSlab>
 
-        {/* ── 06. RUN IT (PLACEHOLDER) ──────────────────────────────────────── */}
+        {/* ── 06. RUN IT (PYODIDE + CODEMIRROR 6) ───────────────────────────── */}
         <FormulaSlab id="block-06" number="06" tabLabel="RUN IT">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="max-w-prose font-serif text-prose text-ink">
-                In-browser Pyodide NumPy execution arrives in an upcoming release. Preview the
-                executable reference snippet below:
-              </p>
-              <Button variant="primary" size="sm" disabled>
-                RUN IN BROWSER (SOON)
-              </Button>
-            </div>
-
-            {sections.numpySnippet && (
-              <pre className="max-w-full overflow-x-auto rounded-none border-3 border-border bg-band p-4 font-mono text-sm text-on-band">
-                <code>{sections.numpySnippet}</code>
-              </pre>
-            )}
-          </div>
+          <PythonRunner formulaId={meta.id} initialCode={sections.numpySnippet} />
         </FormulaSlab>
 
         {/* ── 07. SOURCES ───────────────────────────────────────────────────── */}
