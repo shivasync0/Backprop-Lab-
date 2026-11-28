@@ -16,3 +16,4 @@ export type {
   SectionIndexEntry,
   SectionTrack,
 } from './formula'
+export type { Database, Json, ProgressStatus } from './supabase'

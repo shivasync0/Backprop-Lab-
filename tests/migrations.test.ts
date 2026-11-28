@@ -1,0 +1,113 @@
+import { describe, it, expect } from 'vitest'
+import { readdirSync, readFileSync } from 'fs'
+import { join } from 'path'
+
+const MIGRATIONS_DIR = join(process.cwd(), 'supabase', 'migrations')
+
+function loadMigrations(): { files: string[]; combinedSql: string } {
+  const files = readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort((a, b) => a.localeCompare(b))
+
+  const combinedSql = files.map((f) => readFileSync(join(MIGRATIONS_DIR, f), 'utf-8')).join('\n')
+
+  return { files, combinedSql }
+}
+
+const REQUIRED_TABLES = [
+  'profiles',
+  'progress',
+  'events',
+  'quiz_attempts',
+  'streaks',
+  'badges',
+  'user_badges',
+  'formula_votes',
+] as const
+
+describe('Supabase SQL migrations & RLS policies', () => {
+  it('defines all 8 required tables and enables RLS on every table', () => {
+    const { files, combinedSql } = loadMigrations()
+    expect(files.length).toBeGreaterThanOrEqual(7)
+
+    for (const table of REQUIRED_TABLES) {
+      expect(combinedSql).toMatch(new RegExp(`create table public\\.${table}\\b`, 'i'))
+      expect(combinedSql).toMatch(
+        new RegExp(`alter table public\\.${table} enable row level security;`, 'i')
+      )
+    }
+  })
+
+  it('defines profiles defaults, public_slug uniqueness, and auth.users signup trigger', () => {
+    const { combinedSql } = loadMigrations()
+
+    expect(combinedSql).toMatch(/id uuid primary key references auth\.users/i)
+    expect(combinedSql).toMatch(/public_slug text unique/i)
+    expect(combinedSql).toMatch(/is_public boolean not null default false/i)
+    expect(combinedSql).toMatch(/timezone text not null default 'Asia\/Kolkata'/i)
+    expect(combinedSql).toMatch(/create or replace function public\.handle_new_user\(\)/i)
+    expect(combinedSql).toMatch(
+      /create trigger on_auth_user_created\s+after insert on auth\.users/i
+    )
+  })
+
+  it('defines progress enum, events idempotency & indexes, streaks freezes, and PKs', () => {
+    const { combinedSql } = loadMigrations()
+
+    expect(combinedSql).toMatch(
+      /create type public\.progress_status as enum\s*\(\s*'unseen',\s*'read',\s*'practiced',\s*'mastered'\s*\)/i
+    )
+    expect(combinedSql).toMatch(/primary key \(user_id, formula_id\)/i)
+    expect(combinedSql).toMatch(/id bigint generated always as identity primary key/i)
+    expect(combinedSql).toMatch(/unique \(user_id, client_event_id\)/i)
+    expect(combinedSql).toMatch(/on public\.events \(user_id, created_at\)/i)
+    expect(combinedSql).toMatch(/on public\.events \(formula_id, type\)/i)
+    expect(combinedSql).toMatch(/freezes_available int not null default 1/i)
+    expect(combinedSql).toMatch(/primary key \(user_id, badge_id\)/i)
+    expect(combinedSql).toMatch(/primary key \(user_id, topic\)/i)
+  })
+
+  it('allows client insert ONLY on events and blocks direct client writes to progress, streaks, user_badges, and quiz_attempts', () => {
+    const rlsSql = readFileSync(join(MIGRATIONS_DIR, '00007_rls_policies.sql'), 'utf-8')
+
+    // Events allow client insert of own events only
+    expect(rlsSql).toMatch(
+      /create policy "events_insert_own"\s+on public\.events\s+for insert\s+with check \(auth\.uid\(\) = user_id\)/i
+    )
+
+    // No client insert/update/delete policies on server-owned tables
+    for (const protectedTable of [
+      'progress',
+      'streaks',
+      'user_badges',
+      'quiz_attempts',
+      'badges',
+      'formula_votes',
+    ]) {
+      expect(rlsSql).not.toMatch(
+        new RegExp(`on public\\.${protectedTable}\\s+for (insert|update|delete|all)`, 'i')
+      )
+    }
+
+    // Profiles readable publicly only when is_public = true
+    expect(rlsSql).toMatch(
+      /create policy "profiles_select_public"\s+on public\.profiles\s+for select\s+using \(is_public = true\)/i
+    )
+  })
+
+  it('documents every RLS policy with an explanatory SQL comment', () => {
+    const rlsSql = readFileSync(join(MIGRATIONS_DIR, '00007_rls_policies.sql'), 'utf-8')
+    const lines = rlsSql.split(/\r?\n/)
+
+    const policyLineIndices = lines
+      .map((line, index) => (/^create policy\b/i.test(line.trim()) ? index : -1))
+      .filter((idx) => idx >= 0)
+
+    expect(policyLineIndices.length).toBe(11)
+
+    for (const idx of policyLineIndices) {
+      const prevLine = lines[idx - 1]?.trim() ?? ''
+      expect(prevLine.startsWith('--')).toBe(true)
+    }
+  })
+})
