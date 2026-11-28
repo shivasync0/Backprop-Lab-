@@ -1,0 +1,69 @@
+---
+id: "cross-entropy"
+title: "Cross-Entropy Loss"
+section: "probability-and-entropy"
+order: 1
+prerequisites: []
+difficulty: 1
+estMinutes: 8
+sources:
+  - title: "A Mathematical Theory of Communication (Shannon, 1948)"
+    url: "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
+  - title: "Deep Learning — Chapter 3: Probability and Information Theory"
+    url: "https://www.deeplearningbook.org/contents/prob.html"
+quiz:
+  - type: "mcq"
+    prompt: "For a one-hot target distribution where class k has probability 1, what does multi-class cross-entropy reduce to?"
+    options:
+      - "-log(q_k)"
+      - "1 - q_k"
+      - "q_k * log(q_k)"
+      - "log(1 - q_k)"
+    correctIndex: 0
+    explanation: "Only the ground-truth index has p_k = 1; every other class term is 0 * log(q_i) = 0, leaving -log(q_k)."
+  - type: "mcq"
+    prompt: "What happens to cross-entropy loss if a language model assigns probability q_k -> 0 to the true next token?"
+    options:
+      - "Loss approaches 0"
+      - "Loss equals 1"
+      - "Loss diverges toward +infinity"
+      - "Loss becomes negative"
+    correctIndex: 2
+    explanation: "As q_k approaches 0 from above, log(q_k) approaches -infinity, so -log(q_k) diverges to +infinity."
+  - type: "numeric"
+    prompt: "Suppose the true next token receives predicted probability q_k = 0.25. Using base-2 logarithm (bits), what is the cross-entropy loss -log_2(0.25)?"
+    answer: 2
+    tolerance: 0.001
+    explanation: "Since 0.25 = 1/4 = 2^(-2), -log_2(0.25) = -(-2) = 2.0 bits."
+---
+
+## Equation
+
+$$\mathcal{L}_{\text{CE}}(p, q) = -\sum_{i=1}^{V} p_i \log q_i$$
+
+When the target $p$ is a one-hot vector concentrated on token $k$, this collapses to the negative log-likelihood $\mathcal{L}_{\text{CE}} = -\log q_k$.
+
+## Plain Explanation
+
+Cross-entropy measures the average number of bits (or nats, using $\ln$) needed to encode events from a true distribution $p$ when your model predicts probabilities $q$. Whenever $q$ puts high mass on the true next token, the loss drops toward zero; confident wrong predictions are penalized heavily.
+
+## Where a Model Uses It
+
+An autoregressive LLM evaluates cross-entropy at every vocabulary prediction step during pre-training and supervised fine-tuning.
+
+## Worked Numeric Example
+
+Suppose vocabulary size is $V = 3$, the true next token is class $1$ ($p = [1, 0, 0]$), and softmax outputs $q = [0.7, 0.2, 0.1]$:
+
+$$\mathcal{L}_{\text{CE}} = -\left(1 \cdot \ln(0.7) + 0 \cdot \ln(0.2) + 0 \cdot \ln(0.1)\right) = -\ln(0.7) \approx 0.3567 \text{ nats}$$
+
+## NumPy Snippet
+
+```python
+import numpy as np
+
+probs = np.array([0.7, 0.2, 0.1])
+target_idx = 0
+loss_nats = -np.log(probs[target_idx])
+print(f"Cross-entropy (nats): {loss_nats:.4f}")  # 0.3567
+```

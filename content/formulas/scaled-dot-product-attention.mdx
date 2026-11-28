@@ -1,0 +1,76 @@
+---
+id: "scaled-dot-product-attention"
+title: "Scaled Dot-Product Attention"
+section: "attention-mechanisms"
+order: 1
+prerequisites:
+  - "cross-entropy"
+difficulty: 2
+estMinutes: 12
+sources:
+  - title: "Attention Is All You Need (Vaswani et al., 2017)"
+    url: "https://arxiv.org/abs/1706.03762"
+quiz:
+  - type: "mcq"
+    prompt: "Why are query-key dot products divided by sqrt(d_k) before applying softmax?"
+    options:
+      - "To keep dot-product variance near 1 and prevent softmax saturation"
+      - "To force all attention weights to be identical"
+      - "To reduce attention complexity from O(T^2) to O(T)"
+      - "To make the attention matrix symmetric"
+    correctIndex: 0
+    explanation: "If components have mean 0 and variance 1, q·k has variance d_k; dividing by sqrt(d_k) restores unit variance."
+  - type: "mcq"
+    prompt: "For sequence length T and head dimension d_k, what is the shape of QK^T / sqrt(d_k) for a single head?"
+    options:
+      - "d_k x d_k"
+      - "T x d_k"
+      - "T x T"
+      - "d_k x T"
+    correctIndex: 2
+    explanation: "Multiplying Q (T x d_k) by K^T (d_k x T) produces a (T x T) pairwise token compatibility matrix."
+  - type: "numeric"
+    prompt: "If a single attention head has key dimension d_k = 64, what is the scaling divisor sqrt(d_k)?"
+    answer: 8
+    tolerance: 0.001
+    explanation: "For d_k = 64, sqrt(64) = 8."
+---
+
+## Equation
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+
+where $Q \in \mathbb{R}^{T \times d_k}$, $K \in \mathbb{R}^{T \times d_k}$, and $V \in \mathbb{R}^{T \times d_v}$.
+
+## Plain Explanation
+
+Each query token scores its similarity against every key token via a dot product, divides by $\sqrt{d_k}$ so large head dimensions do not push softmax into tiny-gradient saturation, normalizes scores into weights summing to $1$, and takes a weighted average of the value vectors $V$.
+
+## Where a Model Uses It
+
+Every Transformer self-attention and cross-attention head executes this equation to route context between tokens.
+
+## Worked Numeric Example
+
+Let $T = 2$, $d_k = 4$ (so $\sqrt{d_k} = 2$), with:
+
+$$Q = \begin{bmatrix} 1 & 0 & 1 & 0 \\ 0 & 2 & 0 & 0 \end{bmatrix}, \quad K = \begin{bmatrix} 2 & 0 & 2 & 0 \\ 0 & 1 & 0 & 1 \end{bmatrix}$$
+
+Row $1$ raw dot products are $[4, 0]$. Dividing by $\sqrt{4} = 2$ yields $[2, 0]$, and $\text{softmax}([2, 0]) \approx [0.8808, 0.1192]$.
+
+## NumPy Snippet
+
+```python
+import numpy as np
+
+Q = np.array([[1.0, 0.0, 1.0, 0.0], [0.0, 2.0, 0.0, 0.0]])
+K = np.array([[2.0, 0.0, 2.0, 0.0], [0.0, 1.0, 0.0, 1.0]])
+V = np.array([[1.0, 0.0], [0.0, 1.0]])
+
+d_k = K.shape[-1]
+scores = (Q @ K.T) / np.sqrt(d_k)
+exp_scores = np.exp(scores - np.max(scores, axis=-1, keepdims=True))
+weights = exp_scores / np.sum(exp_scores, axis=-1, keepdims=True)
+out = weights @ V
+print(np.round(weights[0], 4))  # [0.8808 0.1192]
+```

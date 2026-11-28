@@ -2,4 +2,17 @@
  * Barrel export for shared types.
  * Import from '@/types' rather than individual type files.
  */
-export type { FormulaFrontmatter, FormulaState, FormulaProgress } from './formula'
+export type {
+  FormulaFrontmatter,
+  FormulaIndexEntry,
+  FormulaProgress,
+  FormulaQuizQuestion,
+  FormulaSource,
+  FormulaState,
+  McqQuizQuestion,
+  NumericQuizQuestion,
+  SectionDefinition,
+  SectionId,
+  SectionIndexEntry,
+  SectionTrack,
+} from './formula'

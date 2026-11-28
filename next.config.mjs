@@ -1,7 +1,19 @@
+import createMDX from '@next/mdx'
+import remarkFrontmatter from 'remark-frontmatter'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // MDX support will be added in F-11 (content pipeline)
-  // Pyodide worker support will be added in F-03
+  pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
 }
 
-export default nextConfig
+const withMDX = createMDX({
+  extension: /\.mdx?$/,
+  options: {
+    remarkPlugins: [remarkFrontmatter, remarkMath],
+    rehypePlugins: [rehypeKatex],
+  },
+})
+
+export default withMDX(nextConfig)
