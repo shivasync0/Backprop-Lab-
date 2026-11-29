@@ -29,15 +29,23 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(redirectUrl)
   }
 
+  function noStoreRedirect(url: URL): NextResponse {
+    const res = NextResponse.redirect(url)
+    res.headers.set('Cache-Control', 'no-store, private, max-age=0')
+    res.headers.set('Pragma', 'no-cache')
+    res.headers.set('X-Content-Type-Options', 'nosniff')
+    return res
+  }
+
   if (!code) {
-    return NextResponse.redirect(new URL(nextPath, origin))
+    return noStoreRedirect(new URL(nextPath, origin))
   }
 
   const supabase = createSupabaseServerClient()
   if (!supabase) {
     const redirectUrl = new URL(nextPath, origin)
     redirectUrl.searchParams.set('auth_error', 'unconfigured')
-    return NextResponse.redirect(redirectUrl)
+    return noStoreRedirect(redirectUrl)
   }
 
   const { error } = await supabase.auth.exchangeCodeForSession(code)
@@ -51,8 +59,11 @@ export async function GET(request: NextRequest) {
     } else {
       redirectUrl.searchParams.set('auth_error', 'exchange_failed')
     }
-    return NextResponse.redirect(redirectUrl)
+    return noStoreRedirect(redirectUrl)
   }
 
-  return NextResponse.redirect(new URL(nextPath, origin))
+  // Re-verify the exchanged session against Supabase Auth before redirecting.
+  await supabase.auth.getUser()
+
+  return noStoreRedirect(new URL(nextPath, origin))
 }

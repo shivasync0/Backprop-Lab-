@@ -89,6 +89,14 @@ export default function PrivacyPage() {
               exclusively inside your browser&apos;s Pyodide Web Worker and are never sent to our
               servers for execution.
             </p>
+            <p className="mt-3 max-w-prose font-serif text-prose text-ink">
+              <strong>Session Isolation &amp; DPDP / Data-Protection Safeguards:</strong> Every
+              signed-in user (Guest, Google, or GitHub) receives a designated PKCE-verified session
+              isolated by PostgreSQL Row-Level Security (RLS), <code>no-store</code> auth/API cache
+              headers, and automatic clearing of user-scoped browser queues on sign-out or account
+              switch. Data is processed strictly for your requested learning progress and can be
+              exported or permanently erased at any time.
+            </p>
           </div>
         </section>
 

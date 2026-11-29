@@ -61,6 +61,14 @@ export function AccountMenu() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
+    if (
+      params.has('code') ||
+      (params.has('error') && params.has('error_description'))
+    ) {
+      window.location.replace(`/auth/callback${window.location.search}`)
+      return
+    }
+
     const authError = params.get('auth_error')
     const authRequired = params.get('auth')
     const rawProvider = params.get('provider')
@@ -98,15 +106,40 @@ export function AccountMenu() {
         if (!active) return
         if (res.status === 'existing' || res.status === 'signed-in-anonymous') {
           setUser(res.user)
+          if (res.user) {
+            try {
+              const prevUserId = window.localStorage.getItem('backprop_active_user_id')
+              if (prevUserId && prevUserId !== res.user.id) {
+                window.localStorage.removeItem('backprop_event_queue_v1')
+              }
+              window.localStorage.setItem('backprop_active_user_id', res.user.id)
+            } catch {
+              // Ignore storage access errors in restricted browsing modes.
+            }
+          }
         }
       })
 
       const {
         data: { subscription },
-      } = rawClient.auth.onAuthStateChange((_event, session) => {
+      } = rawClient.auth.onAuthStateChange((event, session) => {
         if (!active) return
         const nextUser = session?.user ?? null
         setUser(nextUser)
+        try {
+          const prevUserId = window.localStorage.getItem('backprop_active_user_id')
+          if (event === 'SIGNED_OUT' || !nextUser) {
+            window.localStorage.removeItem('backprop_event_queue_v1')
+            window.localStorage.removeItem('backprop_active_user_id')
+          } else {
+            if (prevUserId && prevUserId !== nextUser.id) {
+              window.localStorage.removeItem('backprop_event_queue_v1')
+            }
+            window.localStorage.setItem('backprop_active_user_id', nextUser.id)
+          }
+        } catch {
+          // Ignore storage access errors in restricted browsing modes.
+        }
         if (nextUser) {
           writeExplicitSignOutFlag(false)
         }

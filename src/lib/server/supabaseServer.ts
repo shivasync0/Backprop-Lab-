@@ -34,9 +34,15 @@ export function createSupabaseServerClient(): SupabaseClient<Database> | null {
           return cookieStore.getAll()
         },
         setAll(cookiesToSet) {
+          const isProd = process.env.NODE_ENV === 'production'
           try {
             cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, {
+                ...options,
+                sameSite: options?.sameSite ?? 'lax',
+                path: options?.path ?? '/',
+                secure: isProd ? true : options?.secure,
+              })
             })
           } catch {
             // Calling setAll from a Server Component throws; middleware handles session refresh.
