@@ -365,23 +365,61 @@ describe('GET /api/reviews/due & POST /api/reviews/submit services', () => {
 
     function makeAdminWithRow(row: Record<string, unknown>) {
       return {
-        from: () => ({
-          select: () => ({
-            eq: () => ({
-              eq: () => ({
-                maybeSingle: () => Promise.resolve({ data: row, error: null }),
-              }),
-            }),
-          }),
-          update: (payload: Record<string, unknown>) => {
-            updatedPayloads.push(payload)
+        from: (table: string) => {
+          if (table === 'progress') {
             return {
-              eq: () => ({
-                eq: () => Promise.resolve({ error: null }),
+              select: (cols?: string) => ({
+                eq: () => {
+                  if (cols === 'formula_id, status, first_read_at') {
+                    return Promise.resolve({ data: [row], error: null })
+                  }
+                  return {
+                    eq: () => ({
+                      maybeSingle: () => Promise.resolve({ data: row, error: null }),
+                    }),
+                  }
+                },
+              }),
+              update: (payload: Record<string, unknown>) => {
+                updatedPayloads.push(payload)
+                return {
+                  eq: () => ({
+                    eq: () => Promise.resolve({ error: null }),
+                  }),
+                }
+              },
+            }
+          }
+          if (table === 'events') {
+            return {
+              select: () => ({
+                eq: () => ({
+                  eq: () => ({
+                    limit: async () => ({ data: [], error: null }),
+                  }),
+                }),
               }),
             }
-          },
-        }),
+          }
+          if (table === 'profiles' || table === 'streaks') {
+            return {
+              select: () => ({
+                eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+              }),
+              upsert: async () => ({ error: null }),
+            }
+          }
+          if (table === 'user_badges') {
+            return {
+              select: () => ({ eq: async () => ({ data: [], error: null }) }),
+              upsert: () => ({ select: async () => ({ data: [], error: null }) }),
+            }
+          }
+          if (table === 'badges') {
+            return { upsert: async () => ({ error: null }) }
+          }
+          throw new Error(`Unexpected table: ${table}`)
+        },
       } as unknown as SupabaseClient<Database>
     }
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { Button } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
+import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
 import { trackQuizStart, trackQuizSubmit } from '@/lib/client/eventTracker'
 import {
   parseStrictFiniteNumber,
@@ -36,6 +37,7 @@ interface QuizSubmitResponse {
   attemptsToday?: number
   attemptsRemaining?: number
   results: QuestionResult[]
+  awardedBadges?: AwardedBadgePayload[]
   error?: string
 }
 
@@ -501,6 +503,7 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
       }
 
       trackQuizSubmit(formulaId, { score: json.score, passed: json.passed })
+      notifyBadgesEarned(json.awardedBadges)
       dispatch({ type: 'SUBMIT_SUCCESS', response: json })
     } catch (err) {
       dispatch({

@@ -442,8 +442,47 @@ describe('POST /api/events schema & progress promotion', () => {
 
     const adminMock = {
       from: (table: string) => {
-        if (table === 'events') return { upsert: eventsUpsert }
-        if (table === 'progress') return { upsert: progressUpsert, update: progressUpdate }
+        if (table === 'events') {
+          return {
+            upsert: eventsUpsert,
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  limit: async () => ({ data: [], error: null }),
+                }),
+              }),
+            }),
+          }
+        }
+        if (table === 'progress') {
+          return {
+            upsert: progressUpsert,
+            update: progressUpdate,
+            select: () => ({
+              eq: async () => ({
+                data: [{ formula_id: 'cross-entropy', status: 'read', first_read_at: null }],
+                error: null,
+              }),
+            }),
+          }
+        }
+        if (table === 'profiles' || table === 'streaks') {
+          return {
+            select: () => ({
+              eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+            }),
+            upsert: async () => ({ error: null }),
+          }
+        }
+        if (table === 'user_badges') {
+          return {
+            select: () => ({ eq: async () => ({ data: [], error: null }) }),
+            upsert: () => ({ select: async () => ({ data: [], error: null }) }),
+          }
+        }
+        if (table === 'badges') {
+          return { upsert: async () => ({ error: null }) }
+        }
         throw new Error(`Unexpected table ${table}`)
       },
     }

@@ -12,6 +12,11 @@ import {
   filterAndOrderDueReviews,
   scheduleNextReview,
 } from '@/lib/review-scheduler'
+import {
+  recordQualifyingActivity,
+  type QualifyingActivityResult,
+} from '@/lib/server/gamification-service'
+import type { QualifyingEventKind } from '@/lib/streaks'
 import { gradeSingleQuestion, type SubmittedAnswer } from '@/lib/server/gradeQuiz'
 import type { Database } from '@/types'
 
@@ -58,6 +63,12 @@ export interface ReviewRouteDeps {
   getFormulaById?: (formulaId: string) => FormulaIndexEntry | undefined
   now?: () => Date
   rng?: () => number
+  recordActivity?: (
+    admin: SupabaseClient<Database>,
+    userId: string,
+    eventKind: QualifyingEventKind,
+    options?: { now?: Date }
+  ) => Promise<QualifyingActivityResult>
 }
 
 export interface ReviewRouteResult {
@@ -241,6 +252,12 @@ export async function processReviewSubmission(
     return { status: 500, body: { error: 'Failed to update review schedule' } }
   }
 
+  let activityResult: QualifyingActivityResult | null = null
+  if (gradeResult.correct) {
+    const recordFn = deps.recordActivity ?? recordQualifyingActivity
+    activityResult = await recordFn(admin, user.id, 'review_pass', { now: nowDate })
+  }
+
   return {
     status: 200,
     body: {
@@ -256,6 +273,8 @@ export async function processReviewSubmission(
       lastReviewedAt: nextSchedule.lastReviewedAt,
       nextReviewAt: nextSchedule.nextReviewAt,
       reviewCount: nextSchedule.reviewCount,
+      streak: activityResult?.streak ?? null,
+      awardedBadges: activityResult?.awardedBadges ?? [],
     },
   }
 }

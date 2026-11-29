@@ -4,7 +4,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { FormulaIndexEntry } from '@/lib/content-validator'
 import { FORMULAS_BY_ID } from '@/lib/generated'
+import {
+  recordQualifyingActivity,
+  type QualifyingActivityResult,
+} from '@/lib/server/gamification-service'
 import { gradeQuiz, type SubmittedAnswer } from '@/lib/server/gradeQuiz'
+import type { QualifyingEventKind } from '@/lib/streaks'
 import type { Database, Json, ProgressStatus } from '@/types'
 
 export const DAILY_QUIZ_ATTEMPT_LIMIT = 10
@@ -34,6 +39,12 @@ export interface QuizRouteDeps {
   getAdminClient: () => SupabaseClient<Database>
   getFormulaById?: (formulaId: string) => FormulaIndexEntry | undefined
   now?: () => Date
+  recordActivity?: (
+    admin: SupabaseClient<Database>,
+    userId: string,
+    eventKind: QualifyingEventKind,
+    options?: { now?: Date }
+  ) => Promise<QualifyingActivityResult>
 }
 
 export interface QuizRouteResult {
@@ -259,6 +270,12 @@ export async function processQuizSubmission(
     return { status: 500, body: { error: 'Failed to update progress' } }
   }
 
+  let activityResult: QualifyingActivityResult | null = null
+  if (gradeResult.passed) {
+    const recordFn = deps.recordActivity ?? recordQualifyingActivity
+    activityResult = await recordFn(admin, user.id, 'quiz_pass', { now: nowDate })
+  }
+
   const attemptsToday = attemptsLookup.count + 1
   const attemptsRemaining = Math.max(0, DAILY_QUIZ_ATTEMPT_LIMIT - attemptsToday)
 
@@ -274,6 +291,8 @@ export async function processQuizSubmission(
       attemptsToday,
       attemptsRemaining,
       results: gradeResult.results,
+      streak: activityResult?.streak ?? null,
+      awardedBadges: activityResult?.awardedBadges ?? [],
     },
   }
 }

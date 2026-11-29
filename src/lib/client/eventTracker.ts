@@ -1,3 +1,4 @@
+import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
 import {
   MAX_EVENT_BATCH_SIZE,
   trackEventSchema,
@@ -267,6 +268,19 @@ export function createEventTracker(options: EventTrackerOptions = {}): EventTrac
       })
 
       if (response.ok) {
+        try {
+          if (typeof response.json === 'function') {
+            const payload = (await response.json()) as {
+              awardedBadges?: AwardedBadgePayload[]
+            } | null
+            if (Array.isArray(payload?.awardedBadges) && payload.awardedBadges.length > 0) {
+              notifyBadgesEarned(payload.awardedBadges)
+            }
+          }
+        } catch {
+          // Ignore empty or non-JSON success bodies
+        }
+
         queue = queue.slice(batch.length)
         persistToStorage(queue)
         retryCount = 0

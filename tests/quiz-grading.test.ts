@@ -104,16 +104,32 @@ function makeFakeAdminClient(opts: FakeDbOptions = {}) {
 
       if (table === 'progress') {
         return {
-          select: () => ({
-            eq: () => ({
-              eq: () => ({
-                maybeSingle: () =>
-                  Promise.resolve({
-                    data: opts.existingProgress ?? null,
-                    error: opts.selectProgressError ? { message: opts.selectProgressError } : null,
-                  }),
-              }),
-            }),
+          select: (cols?: string) => ({
+            eq: (col1: string, val1: string) => {
+              if (cols === 'formula_id, status, first_read_at') {
+                return Promise.resolve({
+                  data: [
+                    {
+                      formula_id: val1,
+                      status: opts.existingProgress?.status ?? 'mastered',
+                      first_read_at: null,
+                    },
+                  ],
+                  error: null,
+                })
+              }
+              return {
+                eq: () => ({
+                  maybeSingle: () =>
+                    Promise.resolve({
+                      data: opts.existingProgress ?? null,
+                      error: opts.selectProgressError
+                        ? { message: opts.selectProgressError }
+                        : null,
+                    }),
+                }),
+              }
+            },
           }),
           upsert: (row: Record<string, unknown>) => {
             if (opts.upsertProgressError) {
@@ -123,6 +139,38 @@ function makeFakeAdminClient(opts: FakeDbOptions = {}) {
             return Promise.resolve({ error: null })
           },
         }
+      }
+
+      if (table === 'events') {
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                limit: async () => ({ data: [], error: null }),
+              }),
+            }),
+          }),
+        }
+      }
+
+      if (table === 'profiles' || table === 'streaks') {
+        return {
+          select: () => ({
+            eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+          }),
+          upsert: async () => ({ error: null }),
+        }
+      }
+
+      if (table === 'user_badges') {
+        return {
+          select: () => ({ eq: async () => ({ data: [], error: null }) }),
+          upsert: () => ({ select: async () => ({ data: [], error: null }) }),
+        }
+      }
+
+      if (table === 'badges') {
+        return { upsert: async () => ({ error: null }) }
       }
 
       throw new Error(`Unexpected table: ${table}`)

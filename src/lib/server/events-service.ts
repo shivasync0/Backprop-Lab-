@@ -1,12 +1,25 @@
 import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { AwardedBadgePayload } from '@/lib/badges'
 import { eventsBatchSchema, type TrackEventInput } from '@/lib/events-schema'
+import {
+  recordQualifyingActivity,
+  type QualifyingActivityResult,
+} from '@/lib/server/gamification-service'
+import type { QualifyingEventKind } from '@/lib/streaks'
 import type { Database, Json } from '@/types'
 
 export interface EventsRouteDeps {
   getAuthenticatedUser: () => Promise<{ id: string } | null>
   getAdminClient: () => SupabaseClient<Database>
+  now?: () => Date
+  recordActivity?: (
+    admin: SupabaseClient<Database>,
+    userId: string,
+    eventKind: QualifyingEventKind,
+    options?: { now?: Date }
+  ) => Promise<QualifyingActivityResult>
 }
 
 export interface EventsRouteResult {
@@ -142,7 +155,8 @@ export async function processEventsBatch(
   }
 
   const admin = deps.getAdminClient()
-  const nowIso = new Date().toISOString()
+  const nowDate = deps.now ? deps.now() : new Date()
+  const nowIso = nowDate.toISOString()
 
   const rows: Database['public']['Tables']['events']['Insert'][] = parsed.data.events.map(
     (evt: TrackEventInput) => ({
@@ -197,12 +211,30 @@ export async function processEventsBatch(
     }
   }
 
+  const recordFn = deps.recordActivity ?? recordQualifyingActivity
+  const awardedMap = new Map<string, AwardedBadgePayload>()
+  let latestStreak: QualifyingActivityResult['streak'] | null = null
+
+  const qualifyingKinds: QualifyingEventKind[] = []
+  if (readCompleteFormulaIds.length > 0) qualifyingKinds.push('read_complete')
+  if (snippetRunFormulaIds.length > 0) qualifyingKinds.push('snippet_run')
+
+  for (const kind of qualifyingKinds) {
+    const activityRes = await recordFn(admin, user.id, kind, { now: nowDate })
+    latestStreak = activityRes.streak
+    for (const badge of activityRes.awardedBadges) {
+      awardedMap.set(badge.id, badge)
+    }
+  }
+
   return {
     status: 200,
     body: {
       accepted: rows.length,
       markedRead: readCompleteFormulaIds,
       markedPracticed: snippetRunFormulaIds,
+      streak: latestStreak,
+      awardedBadges: Array.from(awardedMap.values()),
     },
   }
 }

@@ -1,4 +1,5 @@
 export { TopBar } from './TopBar'
 export { NavReviewLink, type NavReviewLinkProps } from './NavReviewLink'
+export { BadgeToastHost } from './BadgeToastHost'
 export { SectionHeader, formatSectionNumber, type SectionHeaderProps } from './SectionHeader'
 export { FormulaMarquee, type FormulaMarqueeProps } from './FormulaMarquee'

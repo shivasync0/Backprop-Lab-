@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Button, Tag } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
+import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
 import {
   parseStrictFiniteNumber,
   shuffleMcqOptions,
@@ -28,6 +29,7 @@ interface ReviewSubmitResponse {
   isDecayed: boolean
   nextReviewAt: string
   reviewCount: number
+  awardedBadges?: AwardedBadgePayload[]
   error?: string
 }
 
@@ -113,6 +115,8 @@ function DueReviewRow({
         submitting: false,
         result: json,
       }))
+
+      notifyBadgesEarned(json.awardedBadges)
 
       window.dispatchEvent(
         new CustomEvent('backprop:formula-state', {
