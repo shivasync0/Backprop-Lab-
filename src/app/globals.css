@@ -3,50 +3,53 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════
-   DESIGN TOKENS — CSS Custom Properties
-   Full specification: STYLE.md
+   BACKPROP LAB — HAND-DRAWN NOTEBOOK DESIGN SYSTEM
+   All colour tokens live here as CSS custom properties.
    ═══════════════════════════════════════════════════════════════════ */
 
 @layer base {
-  :root,
-  .light {
-    /* Core palette */
-    --color-paper: #f4f0e6;
-    --color-ink: #000000;
-    --color-yellow: #ffd600; /* read state       */
-    --color-blue: #3d5afe; /* practiced state  */
-    --color-green: #00e676; /* mastered state   */
-    --color-red: #ff3b30; /* review overdue   */
-
-    /* Border/shadow colour — matches ink in light mode */
-    --color-border: #000000;
-
-    /* Sticky top bar — single black band in both light and dark themes */
-    --color-band: #000000;
-    --color-on-band: #f4f0e6;
-
-    /* Fixed WCAG-AA foregrounds for fixed accent surfaces (invariant across themes) */
-    --color-on-yellow: #000000;
-    --color-on-blue: #f4f0e6;
-    --color-on-green: #000000;
-    --color-on-red: #000000;
+  /* ── Light Mode (Warm Graph-Paper Notebook) ──────────────── */
+  :root {
+    --color-paper: #fbf7ee;
+    --color-ink: #1f2a44;
+    --color-pencil: #5b6475;
+    --color-border: #1f2a44;
+    --color-band: #1f2a44;
+    --color-on-band: #fbf7ee;
+    --color-yellow: #ffe066;
+    --color-blue: #2f6fed;
+    --color-green: #1fa463;
+    --color-red: #e5484d;
+    --color-on-yellow: #1f2a44;
+    --color-on-blue: #ffffff;
+    --color-on-green: #0d1526;
+    --color-on-red: #0d1526;
+    --grid-line: rgba(31, 42, 68, 0.055);
   }
 
-  /* Dark mode — triggered by .dark class on any ancestor */
+  /* ── Dark Mode (Classroom Chalkboard) ────────────────────── */
   .dark {
-    --color-paper: #000000; /* black background   */
-    --color-ink: #f4f0e6; /* cream text         */
-    --color-border: #ffffff; /* white borders      */
-    /* Accent colours and on-accent foregrounds stay unchanged */
+    --color-paper: #1b2230;
+    --color-ink: #f2efe6;
+    --color-pencil: #a9b4c7;
+    --color-border: #e8e3d5;
+    --color-band: #121824;
+    --color-on-band: #f2efe6;
+    --color-yellow: #ffe066;
+    --color-blue: #5c93ff;
+    --color-green: #2ecc7a;
+    --color-red: #ff6b6e;
+    --color-on-yellow: #1b2230;
+    --color-on-blue: #0d1526;
+    --color-on-green: #0d1526;
+    --color-on-red: #0d1526;
+    --grid-line: rgba(242, 239, 230, 0.055);
   }
 
-  /* System dark-mode fallback (before JS sets .dark on <html>) */
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) {
-      --color-paper: #000000;
-      --color-ink: #f4f0e6;
-      --color-border: #ffffff;
-    }
+  /* ── Readable Mode: swaps handwriting fonts to clean sans ── */
+  html[data-readable='true'] {
+    --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-hand: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
   /* ── Reset & base element styles ─────────────────────────── */
@@ -63,6 +66,10 @@
 
   body {
     background-color: var(--color-paper);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
     color: var(--color-ink);
     font-family: var(--font-source-serif), Georgia, serif;
     font-size: 1.125rem;
@@ -73,15 +80,18 @@
   }
 
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-display), cursive, sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--font-space-grotesk), sans-serif;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: -0.04em;
+    font-family: var(--font-hand), cursive, sans-serif;
+    font-weight: 400;
   }
 
   code,
@@ -113,32 +123,32 @@
     padding: 0.5rem 1rem;
     background-color: var(--color-yellow);
     color: var(--color-on-yellow);
-    border: 3px solid var(--color-border);
-    font-family: var(--font-space-grotesk), sans-serif;
+    border: 2px solid var(--color-border);
+    border-radius: 125px 12px 115px 12px / 12px 115px 12px 125px;
+    font-family: var(--font-hand), cursive, sans-serif;
     font-weight: 700;
-    text-transform: uppercase;
-    outline: 4px solid #3d5afe;
+    outline: 3px solid var(--color-blue);
     outline-offset: 2px;
   }
 
-  /* ── Native <dialog> element ──────────────────────────────── */
+  /* ── Native <dialog> sticky note ─────────────────────────── */
   dialog {
     background: var(--color-paper);
     color: var(--color-ink);
-    border: 3px solid var(--color-border);
-    box-shadow: 6px 6px 0 var(--color-border);
+    border: 2px solid var(--color-border);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 4px 4px 0 var(--color-border);
     padding: 0;
-    max-width: min(90vw, 36rem);
+    max-width: min(92vw, 36rem);
     width: 100%;
-    border-radius: 0;
   }
 
   dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(31, 42, 68, 0.55);
   }
 
   .dark dialog::backdrop {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: rgba(18, 24, 36, 0.72);
   }
 }
 
@@ -147,17 +157,77 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 @layer utilities {
-  /* ── Press / interaction transition — 80ms, linear ───────── */
+  /* ── Tier 1 CSS hand-drawn irregular border ──────────────── */
+  .notebook-wobbly {
+    border: 2px solid var(--color-border);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  }
+
+  .notebook-wobbly-sm {
+    border: 2px solid var(--color-border);
+    border-radius: 125px 12px 115px 12px / 12px 115px 12px 125px;
+  }
+
+  /* ── Notebook press / wiggle transition (150ms) ──────────── */
   .transition-interact {
-    transition-property: transform, box-shadow;
-    transition-duration: 80ms;
-    transition-timing-function: linear;
+    transition-property: transform, box-shadow, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* ── Line-draw reveal for SVG strokes ────────────────────── */
+  @keyframes notebook-draw {
+    from {
+      stroke-dashoffset: 1000;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .animate-draw {
+    stroke-dasharray: 1000;
+    animation: notebook-draw 260ms ease-out forwards;
+  }
+
+  @keyframes stamp-thud {
+    from {
+      opacity: 0;
+      transform: scale(1.2) rotate(-6deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(-2deg);
+    }
+  }
+
+  .animate-stamp {
+    animation: stamp-thud 220ms cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+  }
+
+  @keyframes toast-peel {
+    from {
+      opacity: 0;
+      transform: translateY(10px) rotate(-2deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotate(-1.5deg);
+    }
+  }
+
+  .animate-peel {
+    animation: toast-peel 180ms ease-out forwards;
   }
 
   /* Disable ALL motion when user prefers reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .transition-interact {
+    .transition-interact,
+    .animate-draw,
+    .animate-stamp,
+    .animate-peel {
       transition: none !important;
+      animation: none !important;
     }
 
     *,
@@ -170,29 +240,28 @@
     }
   }
 
-  /* ── Hazard stripe pattern for Skeleton ──────────────────── */
+  /* ── Pencil scribble shimmer for Skeleton ────────────────── */
   .hazard-stripes {
     background-image: repeating-linear-gradient(
       -45deg,
-      var(--color-ink) 0px,
-      var(--color-ink) 10px,
-      var(--color-paper) 10px,
-      var(--color-paper) 20px
+      rgba(91, 100, 117, 0.18) 0px,
+      rgba(91, 100, 117, 0.18) 8px,
+      transparent 8px,
+      transparent 16px
     );
   }
 
   /* ── Label typography shorthand ──────────────────────────── */
   .text-label {
-    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-family: var(--font-hand), cursive, sans-serif;
+    font-size: 0.9375rem;
+    letter-spacing: 0.03em;
     line-height: 1.3;
   }
 
-  /* ── Standard focus outline (4px blue, 2px offset) ───────── */
+  /* ── Standard focus outline (3px pen-blue, 2px offset) ────── */
   .focus-ring:focus-visible {
-    outline: 4px solid #3d5afe;
+    outline: 3px solid var(--color-blue);
     outline-offset: 2px;
   }
 
@@ -203,17 +272,17 @@
     max-width: 100%;
     padding-block: 0.25rem;
     margin-block: 0.75rem;
+    min-height: 3.5rem;
   }
 
   /* ── Oversized outline-stroked section numerals (01–20) ──── */
   .section-numeral {
-    font-family: var(--font-space-grotesk), sans-serif;
-    font-weight: 700;
-    font-size: clamp(4rem, 10vw, 8.5rem);
-    line-height: 0.85;
-    letter-spacing: -0.05em;
+    font-family: var(--font-display), cursive, sans-serif;
+    font-weight: 400;
+    font-size: clamp(3.25rem, 8vw, 6.5rem);
+    line-height: 0.9;
     color: transparent;
-    -webkit-text-stroke: 2px var(--color-border);
+    -webkit-text-stroke: 1.5px var(--color-pencil);
     user-select: none;
     pointer-events: none;
   }
@@ -247,9 +316,5 @@
       width: 100%;
       flex-wrap: wrap;
     }
-  }
-
-  .katex-display {
-    min-height: 3.5rem;
   }
 }

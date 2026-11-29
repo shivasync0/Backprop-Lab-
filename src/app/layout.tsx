@@ -1,22 +1,22 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
+import { Caveat_Brush, Patrick_Hand, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
 import { BadgeToastHost, FirstVisitNotice, TopBar } from '@/components/layout'
 import './globals.css'
 
-/* ─── Fonts via next/font (self-hosted, display: swap) ──────────────── */
+/* ─── Fonts via next/font (self-hosted, display: swap, subsetting) ──────── */
 
-const spaceGrotesk = Space_Grotesk({
+const caveatBrush = Caveat_Brush({
   subsets: ['latin'],
-  variable: '--font-space-grotesk',
+  variable: '--font-display',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: '400',
 })
 
-const jetbrainsMono = JetBrains_Mono({
+const patrickHand = Patrick_Hand({
   subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
+  variable: '--font-hand',
   display: 'swap',
-  weight: ['400', '500', '700'],
+  weight: '400',
 })
 
 const sourceSerif4 = Source_Serif_4({
@@ -27,30 +27,53 @@ const sourceSerif4 = Source_Serif_4({
   style: ['normal', 'italic'],
 })
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+  weight: ['400', '500', '700'],
+})
+
 export const metadata: Metadata = {
   title: {
     default: 'Backprop Lab',
     template: '%s | Backprop Lab',
   },
   description:
-    'Interactive math reference for engineers building LLMs and RL agents — with per-formula learning tracking, spaced repetition, and streaks.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    'Interactive ML and RL math study notebook. Read the equation, run NumPy in your browser, and prove mastery.',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const PREF_INIT_SCRIPT = `
+try {
+  if (localStorage.getItem('backprop:theme') === 'dark') {
+    document.documentElement.classList.add('dark');
+  }
+  if (localStorage.getItem('backprop:readable-mode') === 'true') {
+    document.documentElement.dataset.readable = 'true';
+  }
+} catch {}
+`
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
   return (
-    <html lang="en">
-      <body
-        className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${sourceSerif4.variable}`}
-      >
-        {/* Skip-to-content (WCAG 2.4.1) */}
+    <html
+      lang="en"
+      className={`${caveatBrush.variable} ${patrickHand.variable} ${sourceSerif4.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-paper pb-20 font-serif text-ink antialiased md:pb-0">
+        <script dangerouslySetInnerHTML={{ __html: PREF_INIT_SCRIPT }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <TopBar />
         <FirstVisitNotice />
-        {children}
         <BadgeToastHost />
+        {children}
       </body>
     </html>
   )

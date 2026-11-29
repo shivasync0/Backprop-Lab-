@@ -64,6 +64,7 @@ describe('WCAG AA contrast verification', () => {
     const lightBlock = css.split('.dark {')[0] ?? ''
     expect(getCssVar(lightBlock, '--color-paper')).toBe(LIGHT_TOKENS.paper.toUpperCase())
     expect(getCssVar(lightBlock, '--color-ink')).toBe(LIGHT_TOKENS.ink.toUpperCase())
+    expect(getCssVar(lightBlock, '--color-pencil')).toBe(LIGHT_TOKENS.pencil.toUpperCase())
     expect(getCssVar(lightBlock, '--color-border')).toBe(LIGHT_TOKENS.border.toUpperCase())
     expect(getCssVar(lightBlock, '--color-band')).toBe(LIGHT_TOKENS.band.toUpperCase())
     expect(getCssVar(lightBlock, '--color-on-band')).toBe(LIGHT_TOKENS.onBand.toUpperCase())
@@ -76,21 +77,28 @@ describe('WCAG AA contrast verification', () => {
     expect(getCssVar(lightBlock, '--color-on-green')).toBe(LIGHT_TOKENS.onGreen.toUpperCase())
     expect(getCssVar(lightBlock, '--color-on-red')).toBe(LIGHT_TOKENS.onRed.toUpperCase())
 
-    // Verify .dark block inverts paper/ink/border
+    // Verify .dark block uses chalkboard palette
     const darkBlock = css.match(/\.dark\s*\{[\s\S]*?\}/)?.[0] ?? ''
     expect(getCssVar(darkBlock, '--color-paper')).toBe(DARK_TOKENS.paper.toUpperCase())
     expect(getCssVar(darkBlock, '--color-ink')).toBe(DARK_TOKENS.ink.toUpperCase())
+    expect(getCssVar(darkBlock, '--color-pencil')).toBe(DARK_TOKENS.pencil.toUpperCase())
     expect(getCssVar(darkBlock, '--color-border')).toBe(DARK_TOKENS.border.toUpperCase())
+    expect(getCssVar(darkBlock, '--color-blue')).toBe(DARK_TOKENS.blue.toUpperCase())
+    expect(getCssVar(darkBlock, '--color-green')).toBe(DARK_TOKENS.green.toUpperCase())
+    expect(getCssVar(darkBlock, '--color-red')).toBe(DARK_TOKENS.red.toUpperCase())
   })
 
-  it('forbids banned neo-brutalist anti-patterns and theme-unsafe accent text in TSX', () => {
+  it('forbids banned anti-patterns and theme-unsafe accent text in TSX', () => {
     const files = [
       ...collectTsxFiles(join(process.cwd(), 'src/components')),
       ...collectTsxFiles(join(process.cwd(), 'src/app')),
     ]
 
     const bannedPatterns: Array<{ name: string; regex: RegExp }> = [
-      { name: 'rounded corners', regex: /\brounded-(?!none\b)[a-z0-9[\]-]+/ },
+      {
+        name: 'generic rounded corners',
+        regex: /\brounded-(?!none\b|wobbly\b|wobbly-sm\b|wobbly-lg\b|full\b)[a-z0-9[\]-]+/,
+      },
       { name: 'soft Tailwind shadows', regex: /\bshadow-(sm|md|lg|xl|2xl|inner)\b/ },
       { name: 'gradient utility', regex: /\bbg-gradient-/ },
       { name: 'glassmorphism blur', regex: /\bbackdrop-blur/ },

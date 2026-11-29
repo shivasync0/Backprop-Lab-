@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { DashboardPreview } from '@/components/home/DashboardPreview'
 import { LiveDemoFormula } from '@/components/home/LiveDemoFormula'
-import { FormulaMarquee, SectionHeader } from '@/components/layout'
+import { FormulaMarquee, ReadableModeToggle, SectionHeader } from '@/components/layout'
 import { Card, ProgressBlock, Tag } from '@/components/ui'
 
 const BLUEPRINT_STEPS = [
@@ -340,6 +340,7 @@ export default function HomePage() {
             >
               INSPECT /DESIGN →
             </Link>
+            <ReadableModeToggle compact />
           </nav>
         </footer>
       </div>

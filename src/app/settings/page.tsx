@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SectionHeader } from '@/components/layout'
+import { ReadableModeToggle, SectionHeader } from '@/components/layout'
 import { AccountPrivacyControls, ProfileSettingsForm } from '@/components/settings'
 import { FORMULAS_INDEX } from '@/lib/generated'
 import { getUser } from '@/lib/server/auth'
@@ -87,6 +87,16 @@ export default async function SettingsPage() {
               totalFormulas={snapshot.totalFormulas}
               currentStreak={snapshot.currentStreak}
             />
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t-3 border-border pt-4">
+              <div className="space-y-1">
+                <p className="font-hand text-label font-bold text-ink">READABILITY PREFERENCE</p>
+                <p className="font-serif text-prose text-ink">
+                  Swap handwriting headings and labels to a clean sans-serif font across every page.
+                </p>
+              </div>
+              <ReadableModeToggle />
+            </div>
 
             <div className="flex flex-wrap gap-4 border-t-3 border-border pt-4 font-mono text-label font-bold uppercase">
               <Link
