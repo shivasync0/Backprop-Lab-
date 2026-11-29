@@ -71,7 +71,7 @@ export default function SectionPage({ params }: SectionPageProps) {
         >
           <Link
             href="/learn"
-            className="focus-ring font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
+            className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
           >
             ← ALL 20 SECTIONS
           </Link>

@@ -130,7 +130,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/learn/attention-mechanisms"
-                className="focus-ring inline-block w-fit font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+                className="focus-ring inline-flex min-h-[44px] w-fit items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
               >
                 START WITH ATTENTION →
               </Link>
@@ -152,7 +152,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/learn/mdp-and-bellman"
-                className="focus-ring inline-block w-fit font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+                className="focus-ring inline-flex min-h-[44px] w-fit items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
               >
                 OPEN RL FOUNDATIONS →
               </Link>
@@ -174,7 +174,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/learn/probability-and-entropy"
-                className="focus-ring inline-block w-fit font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+                className="focus-ring inline-flex min-h-[44px] w-fit items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
               >
                 OPEN PROBABILITY &amp; ENTROPY →
               </Link>
@@ -283,7 +283,7 @@ export default function HomePage() {
           <div className="col-span-12 sm:col-span-4 sm:text-right">
             <Link
               href="/design"
-              className="focus-ring font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+              className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
             >
               INSPECT /DESIGN →
             </Link>

@@ -95,7 +95,7 @@ export function NavReviewLink({ initialCount = 0 }: NavReviewLinkProps) {
     <Link
       href="/review"
       data-testid="nav-review-link"
-      className="focus-ring inline-flex shrink-0 items-center gap-1.5 font-mono text-label font-bold uppercase text-on-band underline-offset-4 hover:underline"
+      className="focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1.5 px-1 font-mono text-label font-bold uppercase text-on-band underline-offset-4 hover:underline"
     >
       <span>REVIEW</span>
       <span

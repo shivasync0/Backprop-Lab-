@@ -67,7 +67,7 @@ export function Toast({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss notification"
-            className="transition-interact focus-ring shrink-0 cursor-pointer rounded-none border-3 border-border bg-paper px-2 py-0.5 font-mono text-label font-bold uppercase text-ink hover:translate-x-[2px] hover:translate-y-[2px]"
+            className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-none border-3 border-border bg-paper px-2 py-1 font-mono text-label font-bold uppercase text-ink hover:translate-x-[2px] hover:translate-y-[2px]"
           >
             X
           </button>

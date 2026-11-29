@@ -181,7 +181,7 @@ function QuizProgressBar({
         className="h-3 w-full rounded-none border-3 border-border bg-paper"
       >
         <div
-          className="h-full bg-yellow transition-[width] duration-150"
+          className="h-full bg-yellow transition-[width] duration-150 motion-reduce:transition-none"
           style={{ width: `${pct}%` }}
         />
       </div>

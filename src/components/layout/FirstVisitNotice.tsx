@@ -73,7 +73,7 @@ export function FirstVisitNotice({ forceVisibleForTest = false }: FirstVisitNoti
           <Link
             href="/privacy"
             data-testid="first-visit-privacy-link"
-            className="focus-ring inline-flex items-center rounded-none border-3 border-border bg-band px-3 py-1.5 font-mono text-label font-bold uppercase text-on-band underline-offset-4 hover:underline"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-none border-3 border-border bg-band px-3 py-2 font-mono text-label font-bold uppercase text-on-band underline-offset-4 hover:underline"
           >
             PRIVACY POLICY →
           </Link>
@@ -81,7 +81,7 @@ export function FirstVisitNotice({ forceVisibleForTest = false }: FirstVisitNoti
             type="button"
             data-testid="dismiss-first-visit-notice"
             onClick={handleDismiss}
-            className="transition-interact focus-ring cursor-pointer rounded-none border-3 border-border bg-paper px-3 py-1.5 font-mono text-label font-bold uppercase text-ink shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-none border-3 border-border bg-paper px-3 py-2 font-mono text-label font-bold uppercase text-ink shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
           >
             GOT IT
           </button>

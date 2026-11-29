@@ -143,13 +143,13 @@ export default function PrivacyPage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/settings"
-                className="transition-interact focus-ring inline-flex items-center rounded-none border-3 border-border bg-yellow px-4 py-2 font-heading text-sm font-bold uppercase tracking-heading text-on-yellow shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                className="transition-interact focus-ring inline-flex min-h-[44px] items-center rounded-none border-3 border-border bg-yellow px-4 py-2 font-heading text-sm font-bold uppercase tracking-heading text-on-yellow shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               >
                 MANAGE EXPORT &amp; DELETION IN SETTINGS →
               </Link>
               <Link
                 href="/dashboard"
-                className="focus-ring inline-flex items-center rounded-none border-3 border-border bg-paper px-4 py-2 font-heading text-sm font-bold uppercase tracking-heading text-ink"
+                className="focus-ring inline-flex min-h-[44px] items-center rounded-none border-3 border-border bg-paper px-4 py-2 font-heading text-sm font-bold uppercase tracking-heading text-ink"
               >
                 BACK TO DASHBOARD
               </Link>

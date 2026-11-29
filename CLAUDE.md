@@ -673,4 +673,5 @@ The following are explicitly banned. Any code doing these things should be rejec
 
 ---
 
-_End of CLAUDE.md. Do not write application code until `STYLE.md` is delivered and both files are reviewed._
+_End of CLAUDE.md. Do not write application co
+de until `STYLE.md` is delivered and both files are reviewed._

@@ -77,7 +77,7 @@ export default function LearnIndexPage() {
                   <h2 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
                     <Link
                       href={`/learn/${section.id}`}
-                      className="focus-ring underline-offset-4 hover:underline"
+                      className="focus-ring inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
                     >
                       {section.title}
                     </Link>

@@ -103,13 +103,16 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 border-b-3 border-border pb-3 font-mono text-label uppercase text-ink"
         >
-          <Link href="/learn" className="focus-ring font-bold underline-offset-4 hover:underline">
+          <Link
+            href="/learn"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center font-bold underline-offset-4 hover:underline"
+          >
             LEARN
           </Link>
           <span aria-hidden="true">/</span>
           <Link
             href={`/learn/${section.id}`}
-            className="focus-ring font-bold underline-offset-4 hover:underline"
+            className="focus-ring inline-flex min-h-[44px] items-center font-bold underline-offset-4 hover:underline"
           >
             {section.paddedNumber} {section.title}
           </Link>

@@ -368,7 +368,7 @@ export function ReviewQueue({ initialDue }: ReviewQueueProps) {
           </p>
           <Link
             href="/learn"
-            className="focus-ring transition-interact inline-flex items-center justify-center rounded-none border-3 border-border bg-yellow px-4 py-2 font-heading text-sm font-bold uppercase tracking-heading text-on-yellow shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            className="focus-ring transition-interact inline-flex min-h-[44px] items-center justify-center rounded-none border-3 border-border bg-yellow px-4 py-2 font-heading text-sm font-bold uppercase tracking-heading text-on-yellow shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
           >
             BROWSE FORMULAS →
           </Link>

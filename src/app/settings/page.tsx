@@ -91,19 +91,19 @@ export default async function SettingsPage() {
             <div className="flex flex-wrap gap-4 border-t-3 border-border pt-4 font-mono text-label font-bold uppercase">
               <Link
                 href="/privacy"
-                className="focus-ring text-ink underline-offset-4 hover:underline"
+                className="focus-ring inline-flex min-h-[44px] items-center text-ink underline-offset-4 hover:underline"
               >
                 PRIVACY &amp; RETENTION POLICY →
               </Link>
               <Link
                 href="/leaderboard"
-                className="focus-ring text-ink underline-offset-4 hover:underline"
+                className="focus-ring inline-flex min-h-[44px] items-center text-ink underline-offset-4 hover:underline"
               >
                 OPT-IN LEADERBOARD →
               </Link>
               <Link
                 href="/dashboard"
-                className="focus-ring text-ink underline-offset-4 hover:underline"
+                className="focus-ring inline-flex min-h-[44px] items-center text-ink underline-offset-4 hover:underline"
               >
                 ← BACK TO DASHBOARD
               </Link>

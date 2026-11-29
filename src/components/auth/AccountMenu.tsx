@@ -161,7 +161,7 @@ export function AccountMenu() {
           type="button"
           data-testid="account-menu-button"
           onClick={() => setModalOpen(true)}
-          className="transition-interact focus-ring inline-flex items-center gap-1 rounded-none border-2 border-on-band bg-yellow px-2 py-0.5 font-mono text-label font-bold uppercase text-on-yellow hover:translate-x-[1px] hover:translate-y-[1px]"
+          className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-none border-2 border-on-band bg-yellow px-2 py-1 font-mono text-label font-bold uppercase text-on-yellow hover:translate-x-[1px] hover:translate-y-[1px]"
         >
           <span>GUEST</span>
           <span className="hidden sm:inline">· SAVE</span>
@@ -174,7 +174,7 @@ export function AccountMenu() {
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="focus-ring inline-flex items-center gap-1.5 rounded-none border-2 border-on-band bg-band px-2 py-0.5 font-mono text-label font-bold uppercase text-on-band"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-none border-2 border-on-band bg-band px-2 py-1 font-mono text-label font-bold uppercase text-on-band"
           >
             <span>{getAccountShortLabel(user)}</span>
             <span aria-hidden="true">▾</span>
@@ -240,7 +240,7 @@ export function AccountMenu() {
           type="button"
           data-testid="account-menu-button"
           onClick={() => setModalOpen(true)}
-          className="focus-ring inline-flex items-center rounded-none border-2 border-on-band bg-band px-2 py-0.5 font-mono text-label font-bold uppercase text-on-band hover:bg-yellow hover:text-on-yellow"
+          className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-none border-2 border-on-band bg-band px-2 py-1 font-mono text-label font-bold uppercase text-on-band hover:bg-yellow hover:text-on-yellow"
         >
           SIGN IN
         </button>

@@ -75,7 +75,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                 </span>
                 <Link
                   href="/settings"
-                  className="focus-ring font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+                  className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
                 >
                   PUBLIC PROFILE SETTINGS →
                 </Link>
@@ -409,7 +409,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                 </h3>
                 <Link
                   href="/review"
-                  className="focus-ring font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
+                  className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
                 >
                   OPEN FULL QUEUE →
                 </Link>

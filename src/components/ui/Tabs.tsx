@@ -108,7 +108,7 @@ export function Tabs({
               onClick={() => !item.disabled && selectTab(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={cn(
-                'focus-ring rounded-none border-3 border-border font-heading text-xs font-bold uppercase tracking-heading sm:text-sm',
+                'focus-ring min-h-[44px] min-w-[44px] rounded-none border-3 border-border font-heading text-xs font-bold uppercase tracking-heading sm:text-sm',
                 isActive
                   ? 'relative z-10 -mb-[3px] border-b-0 bg-paper px-3 pb-[calc(0.5rem+3px)] pt-2.5 text-ink sm:px-4'
                   : 'transition-interact bg-ink px-3 py-2 text-paper hover:-translate-y-[2px] sm:px-4',

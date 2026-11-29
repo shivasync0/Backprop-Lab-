@@ -113,7 +113,7 @@ export function ProfileSettingsForm({
             <button
               type="button"
               onClick={() => setPublicSlug(normalizeSlugInput(displayName))}
-              className="focus-ring font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+              className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
             >
               GENERATE SLUG FROM DISPLAY NAME
             </button>
@@ -122,7 +122,7 @@ export function ProfileSettingsForm({
 
         {/* Opt-in public toggle */}
         <div className="rounded-none border-3 border-border bg-paper p-4">
-          <label className="flex cursor-pointer flex-wrap items-center justify-between gap-4">
+          <label className="flex min-h-[44px] cursor-pointer flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="block font-mono text-label font-bold uppercase text-ink">
                 OPT-IN PUBLIC PROFILE (IS_PUBLIC)
@@ -143,7 +143,7 @@ export function ProfileSettingsForm({
                 aria-label="Enable public profile"
                 checked={isPublic}
                 onChange={(e) => setIsPublic(e.target.checked)}
-                className="h-6 w-6 cursor-pointer accent-[#00E676]"
+                className="focus-ring h-6 w-6 cursor-pointer accent-[#00E676]"
               />
               <Tag variant={isPublic ? 'mastered' : 'default'}>
                 {isPublic ? 'PUBLIC' : 'PRIVATE (404)'}
@@ -154,7 +154,7 @@ export function ProfileSettingsForm({
 
         {/* Opt-in leaderboard toggle */}
         <div className="rounded-none border-3 border-border bg-paper p-4">
-          <label className="flex cursor-pointer flex-wrap items-center justify-between gap-4">
+          <label className="flex min-h-[44px] cursor-pointer flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="block font-mono text-label font-bold uppercase text-ink">
                 OPT-IN LEADERBOARD (LEADERBOARD_OPT_IN)
@@ -175,7 +175,7 @@ export function ProfileSettingsForm({
                 aria-label="Enable opt-in leaderboard"
                 checked={leaderboardOptIn}
                 onChange={(e) => setLeaderboardOptIn(e.target.checked)}
-                className="h-6 w-6 cursor-pointer accent-[#00E676]"
+                className="focus-ring h-6 w-6 cursor-pointer accent-[#00E676]"
               />
               <Tag variant={leaderboardOptIn ? 'mastered' : 'default'}>
                 {leaderboardOptIn ? 'OPTED IN' : 'HIDDEN BY DEFAULT'}

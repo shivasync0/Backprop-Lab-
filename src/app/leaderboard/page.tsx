@@ -43,13 +43,22 @@ export default async function LeaderboardPage() {
             <OptInLeaderboardPanel initialEntries={entries} />
 
             <div className="flex flex-wrap gap-4 border-t-3 border-border pt-4 font-mono text-label font-bold uppercase">
-              <Link href="/settings" className="focus-ring underline underline-offset-4">
+              <Link
+                href="/settings"
+                className="focus-ring inline-flex min-h-[44px] items-center underline underline-offset-4"
+              >
                 MANAGE OPT-IN IN SETTINGS →
               </Link>
-              <Link href="/privacy" className="focus-ring underline underline-offset-4">
+              <Link
+                href="/privacy"
+                className="focus-ring inline-flex min-h-[44px] items-center underline underline-offset-4"
+              >
                 PRIVACY POLICY →
               </Link>
-              <Link href="/dashboard" className="focus-ring underline underline-offset-4">
+              <Link
+                href="/dashboard"
+                className="focus-ring inline-flex min-h-[44px] items-center underline underline-offset-4"
+              >
                 ← BACK TO DASHBOARD
               </Link>
             </div>
