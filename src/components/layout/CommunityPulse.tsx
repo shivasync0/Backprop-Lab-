@@ -179,6 +179,7 @@ export function CommunityPulse({ initialData, className }: CommunityPulseProps) 
         className="focus-ring transition-interact relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-wobbly-sm border-2 border-on-band bg-band px-2 py-1 font-hand text-label font-bold text-on-band hover:bg-on-band hover:text-band"
       >
         <svg
+          data-testid="community-pulse-eye-icon"
           aria-hidden="true"
           viewBox="0 0 24 24"
           className="h-4 w-4 shrink-0"
@@ -188,10 +189,8 @@ export function CommunityPulse({ initialData, className }: CommunityPulseProps) 
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
         </svg>
 
         {showCount ? (
