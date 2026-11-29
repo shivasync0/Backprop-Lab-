@@ -41,6 +41,7 @@
     "rehype-katex": "^7.0.1",
     "remark-frontmatter": "^5.0.0",
     "remark-math": "^6.0.0",
+    "roughjs": "^4.6.6",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
