@@ -15,6 +15,8 @@ export interface AdminChartCardProps {
   kicker: string
   title: string
   subtitle?: string
+  ariaLabel?: string
+  textAlternative?: string
   legend?: readonly BrutalistLegendItem[]
   onExportCsv?: () => void
   exportLabel?: string
@@ -83,6 +85,8 @@ export function AdminChartCard({
   kicker,
   title,
   subtitle,
+  ariaLabel,
+  textAlternative,
   legend,
   onExportCsv,
   exportLabel = 'CSV',
@@ -133,7 +137,10 @@ export function AdminChartCard({
         </div>
       </div>
 
-      <div className="w-full min-w-0">{children}</div>
+      <div role="img" aria-label={ariaLabel ?? title} className="w-full min-w-0">
+        {children}
+      </div>
+      {textAlternative && <p className="sr-only">{textAlternative}</p>}
     </section>
   )
 }

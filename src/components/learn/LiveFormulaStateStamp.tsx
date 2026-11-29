@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { FormulaLearningState } from '@/lib/formula-content'
-import { getSupabaseBrowserClient } from '@/lib/client/supabaseBrowser'
+import { hasPublicSupabaseEnv } from '@/lib/client/supabaseEnv'
 import { FormulaStateStamp } from './FormulaStateStamp'
 
 export interface LiveFormulaStateStampProps {
@@ -50,22 +50,26 @@ export function LiveFormulaStateStamp({
 
   useEffect(() => {
     let active = true
-    const supabase = getSupabaseBrowserClient()
 
-    if (supabase) {
-      void supabase.auth.getUser().then(async ({ data }) => {
-        if (!active || !data.user) return
-        const { data: progressRow } = await supabase
-          .from('progress')
-          .select('status, is_decayed')
-          .eq('user_id', data.user.id)
-          .eq('formula_id', formulaId)
-          .maybeSingle()
+    if (hasPublicSupabaseEnv()) {
+      void import('@/lib/client/supabaseBrowser').then(({ getSupabaseBrowserClient }) => {
+        if (!active) return
+        const supabase = getSupabaseBrowserClient()
+        if (!supabase) return
+        void supabase.auth.getUser().then(async ({ data }) => {
+          if (!active || !data.user) return
+          const { data: progressRow } = await supabase
+            .from('progress')
+            .select('status, is_decayed')
+            .eq('user_id', data.user.id)
+            .eq('formula_id', formulaId)
+            .maybeSingle()
 
-        if (!active || !progressRow) return
-        const mapped = mapProgressStatus(progressRow.status)
-        setState((prev) => (STATE_RANK[mapped] > STATE_RANK[prev] ? mapped : prev))
-        setDecayed(Boolean(progressRow.is_decayed))
+          if (!active || !progressRow) return
+          const mapped = mapProgressStatus(progressRow.status)
+          setState((prev) => (STATE_RANK[mapped] > STATE_RANK[prev] ? mapped : prev))
+          setDecayed(Boolean(progressRow.is_decayed))
+        })
       })
     }
 

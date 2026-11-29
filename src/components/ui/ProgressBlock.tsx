@@ -109,6 +109,7 @@ export function ProgressBlock({
         )}
       >
         <div
+          aria-hidden="true"
           className="grid h-full w-full gap-1"
           style={{
             gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
@@ -127,6 +128,8 @@ export function ProgressBlock({
           ))}
         </div>
       </div>
+
+      <span className="sr-only">{accessibleAria}</span>
 
       <p className="mt-3 font-mono text-label font-bold uppercase text-ink">
         {label ?? defaultSummary}

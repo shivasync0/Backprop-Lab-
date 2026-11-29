@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { getSupabaseBrowserClient } from '@/lib/client/supabaseBrowser'
+import { hasPublicSupabaseEnv } from '@/lib/client/supabaseEnv'
 import { cn } from '@/lib/utils'
 
 export interface NavReviewLinkProps {
@@ -38,58 +38,54 @@ export function NavReviewLink({ initialCount = 0 }: NavReviewLinkProps) {
   }, [])
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient()
     let active = true
+    let unsubscribe: (() => void) | null = null
 
-    if (supabase) {
-      void supabase.auth.getUser().then(({ data }) => {
-        if (active && data.user) {
-          void refreshDueCount()
-        }
-      })
-
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (hasPublicSupabaseEnv()) {
+      void import('@/lib/client/supabaseBrowser').then(({ getSupabaseBrowserClient }) => {
         if (!active) return
-        if (session?.user) {
-          void refreshDueCount()
-        } else {
-          setCount(0)
-        }
+        const supabase = getSupabaseBrowserClient()
+        if (!supabase) return
+
+        void supabase.auth.getUser().then(({ data }) => {
+          if (active && data.user) {
+            void refreshDueCount()
+          }
+        })
+
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!active) return
+          if (session?.user) {
+            void refreshDueCount()
+          } else {
+            setCount(0)
+          }
+        })
+        unsubscribe = () => subscription.unsubscribe()
       })
-
-      const handleReviewEvent = (evt: Event) => {
-        const detail = (evt as CustomEvent<{ remainingCount?: number }>).detail
-        if (typeof detail?.remainingCount === 'number') {
-          setCount(Math.max(0, detail.remainingCount))
-          return
-        }
-        void refreshDueCount()
-      }
-
-      window.addEventListener('backprop:reviews-changed', handleReviewEvent)
-      window.addEventListener('backprop:formula-state', handleReviewEvent)
-
-      return () => {
-        active = false
-        subscription.unsubscribe()
-        window.removeEventListener('backprop:reviews-changed', handleReviewEvent)
-        window.removeEventListener('backprop:formula-state', handleReviewEvent)
-      }
     }
 
-    const handleLocalEvent = (evt: Event) => {
+    const handleReviewEvent = (evt: Event) => {
       const detail = (evt as CustomEvent<{ remainingCount?: number }>).detail
       if (typeof detail?.remainingCount === 'number') {
         setCount(Math.max(0, detail.remainingCount))
+        return
+      }
+      if (hasPublicSupabaseEnv()) {
+        void refreshDueCount()
       }
     }
 
-    window.addEventListener('backprop:reviews-changed', handleLocalEvent)
+    window.addEventListener('backprop:reviews-changed', handleReviewEvent)
+    window.addEventListener('backprop:formula-state', handleReviewEvent)
+
     return () => {
       active = false
-      window.removeEventListener('backprop:reviews-changed', handleLocalEvent)
+      unsubscribe?.()
+      window.removeEventListener('backprop:reviews-changed', handleReviewEvent)
+      window.removeEventListener('backprop:formula-state', handleReviewEvent)
     }
   }, [refreshDueCount])
 

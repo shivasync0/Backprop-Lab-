@@ -11,7 +11,13 @@ import {
   type AuthClientLike,
   type OAuthProvider,
 } from '@/lib/auth-helpers'
-import { getSupabaseBrowserClient } from '@/lib/client/supabaseBrowser'
+import { hasPublicSupabaseEnv } from '@/lib/client/supabaseEnv'
+
+async function loadSupabaseClient(): Promise<AuthClientLike | null> {
+  if (!hasPublicSupabaseEnv()) return null
+  const { getSupabaseBrowserClient } = await import('@/lib/client/supabaseBrowser')
+  return getSupabaseBrowserClient() as unknown as AuthClientLike | null
+}
 
 export interface AuthConflictState {
   provider: OAuthProvider | null
@@ -49,7 +55,6 @@ export function AuthModal({
   const [errorBanner, setErrorBanner] = useState<string | null>(null)
   const [showSwitchWarning, setShowSwitchWarning] = useState(false)
 
-  const supabase = getSupabaseBrowserClient() as unknown as AuthClientLike | null
   const isAnonymous = Boolean(user?.is_anonymous)
 
   const dialogTitle = conflict
@@ -69,6 +74,7 @@ export function AuthModal({
       typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/'
     const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
 
+    const supabase = await loadSupabaseClient()
     const res = await upgradeAnonymousWithOAuth(supabase, provider, nextPath, origin)
     setBusyAction(null)
 
@@ -90,6 +96,7 @@ export function AuthModal({
     const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
 
     onClearExplicitSignOut()
+    const supabase = await loadSupabaseClient()
     const res = await signInToExistingOAuthAccount(supabase, provider, nextPath, origin)
     setBusyAction(null)
 
@@ -99,6 +106,7 @@ export function AuthModal({
   }
 
   async function handleStartGuest() {
+    const supabase = await loadSupabaseClient()
     if (!supabase) {
       setErrorBanner('AUTH NOT CONFIGURED ON THIS BUILD. SET SUPABASE ENV VARS FIRST.')
       return
@@ -120,6 +128,7 @@ export function AuthModal({
   async function handleSignOut() {
     setErrorBanner(null)
     setBusyAction('signout')
+    const supabase = await loadSupabaseClient()
     const res = await signOutSession(supabase, onExplicitSignOut)
     setBusyAction(null)
 

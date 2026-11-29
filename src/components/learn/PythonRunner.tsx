@@ -1,7 +1,6 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Button } from '@/components/ui'
 import { trackSnippetEdit, trackSnippetRun } from '@/lib/client/eventTracker'
 import {
@@ -11,21 +10,7 @@ import {
   type PythonRunResult,
 } from '@/lib/client/pyodideRunner'
 import type { PyodideStatusStage } from '@/types'
-
-const CodeMirrorPythonEditor = dynamic(
-  () => import('./CodeMirrorPythonEditor').then((mod) => mod.CodeMirrorPythonEditor),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        data-testid="python-code-editor"
-        className="min-h-[160px] w-full rounded-none border-3 border-border bg-paper p-3 font-mono text-sm text-ink"
-      >
-        LOADING EDITOR...
-      </div>
-    ),
-  }
-)
+import type { CodeMirrorPythonEditorProps } from './CodeMirrorPythonEditor'
 
 export interface PythonRunnerProps {
   formulaId: string
@@ -55,6 +40,21 @@ export function PythonRunner({ formulaId, initialCode, runner }: PythonRunnerPro
   const [downloadMb, setDownloadMb] = useState(APPROX_PYODIDE_DOWNLOAD_MB)
   const [result, setResult] = useState<PythonRunResult | null>(null)
   const [copied, setCopied] = useState(false)
+  const [CodeMirrorEditor, setCodeMirrorEditor] =
+    useState<ComponentType<CodeMirrorPythonEditorProps> | null>(null)
+  const loadingEditorRef = useRef(false)
+
+  function activateCodeMirror() {
+    if (CodeMirrorEditor || loadingEditorRef.current) return
+    loadingEditorRef.current = true
+    void import('./CodeMirrorPythonEditor')
+      .then((mod) => {
+        setCodeMirrorEditor(() => mod.CodeMirrorPythonEditor)
+      })
+      .catch(() => {
+        loadingEditorRef.current = false
+      })
+  }
 
   const ownedRunnerRef = useRef<PyodideRunner | null>(null)
   const hasEmittedRunRef = useRef(false)
@@ -194,8 +194,22 @@ export function PythonRunner({ formulaId, initialCode, runner }: PythonRunnerPro
         </div>
       )}
 
-      {/* CodeMirror 6 Editor */}
-      <CodeMirrorPythonEditor value={code} onChange={handleCodeChange} />
+      {/* Lazy-loaded CodeMirror 6 Editor (accessible textarea until focused/interacted) */}
+      {CodeMirrorEditor ? (
+        <CodeMirrorEditor value={code} onChange={handleCodeChange} />
+      ) : (
+        <textarea
+          data-testid="python-code-editor"
+          aria-label="Python NumPy code editor"
+          rows={Math.max(6, Math.min(16, code.split('\n').length + 1))}
+          value={code}
+          onChange={(e) => handleCodeChange(e.target.value)}
+          onFocus={activateCodeMirror}
+          onPointerEnter={activateCodeMirror}
+          spellCheck={false}
+          className="focus-ring w-full rounded-none border-3 border-border bg-paper p-3 font-mono text-sm leading-relaxed text-ink"
+        />
+      )}
 
       {/* Browser-only execution note directly under editor */}
       <p data-testid="browser-only-note" className="font-mono text-label uppercase text-ink">

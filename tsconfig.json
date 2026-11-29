@@ -40,7 +40,15 @@
     ".next-e2e-64028/types/**/*.ts",
     ".next-e2e-64217/types/**/*.ts",
     ".next-e2e-62548/types/**/*.ts",
-    ".next-e2e-49960/types/**/*.ts"
+    ".next-e2e-49960/types/**/*.ts",
+    ".next-e2e-65520/types/**/*.ts",
+    ".next-e2e-52491/types/**/*.ts",
+    ".next-e2e-61192/types/**/*.ts",
+    ".next-e2e-50498/types/**/*.ts",
+    ".next-e2e-63452/types/**/*.ts",
+    ".next-e2e-49907/types/**/*.ts",
+    ".next-e2e-50785/types/**/*.ts",
+    ".next-e2e-54635/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

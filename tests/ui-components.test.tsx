@@ -12,6 +12,7 @@ import {
   Toast,
 } from '@/components/ui'
 import { DesignShowcase } from '@/components/design/DesignShowcase'
+import { AdminChartCard } from '@/components/admin/AdminChartCard'
 
 afterEach(() => {
   cleanup()
@@ -170,6 +171,33 @@ describe('Neo-brutalist UI components', () => {
     expect(container.querySelectorAll('[data-state="overdue"]')).toHaveLength(1)
     expect(container.querySelectorAll('[data-state="empty"]')).toHaveLength(1)
     expect(screen.getByText(/4\/9 mastered/i)).toBeTruthy()
+    const srSummary = container.querySelector('span.sr-only')
+    expect(srSummary?.textContent).toMatch(
+      /Attention: 4 mastered, 2 practiced, 1 read, 1 overdue, 1 unread out of 9/i
+    )
+  })
+
+  it('renders AdminChartCard with accessible role="img", aria-label, and sr-only text alternative', () => {
+    const { container } = render(
+      <AdminChartCard
+        testId="chart-test"
+        kicker="TEST // METRIC"
+        title="TEST CHART"
+        subtitle="Testing chart accessibility"
+        ariaLabel="Bar chart of test metric over 3 days"
+        textAlternative="Day 1: 10, Day 2: 20, Day 3: 30."
+        legend={[{ label: 'METRIC', colorHex: '#3D5AFE' }]}
+      >
+        <div data-testid="mock-svg-chart" />
+      </AdminChartCard>
+    )
+
+    const chartRegion = screen.getByRole('img', {
+      name: 'Bar chart of test metric over 3 days',
+    })
+    expect(chartRegion).toBeTruthy()
+    const srText = container.querySelector('p.sr-only')
+    expect(srText?.textContent).toBe('Day 1: 10, Day 2: 20, Day 3: 30.')
   })
 
   it('renders DesignShowcase with both light and dark theme specimens', () => {

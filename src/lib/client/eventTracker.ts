@@ -1,10 +1,40 @@
 import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
-import {
-  MAX_EVENT_BATCH_SIZE,
-  trackEventSchema,
-  type TrackableEventType,
-  type TrackEventInput,
-} from '@/lib/events-schema'
+import type { TrackableEventType, TrackEventInput } from '@/lib/events-schema'
+
+const VALID_EVENT_TYPES = new Set<string>([
+  'page_view',
+  'read_complete',
+  'snippet_run',
+  'snippet_edit',
+  'quiz_start',
+  'quiz_submit',
+])
+const MAX_EVENT_BATCH_SIZE = 50
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function parseStoredEvent(raw: unknown): TrackEventInput | null {
+  if (!raw || typeof raw !== 'object') return null
+  const obj = raw as Record<string, unknown>
+  if (typeof obj.client_event_id !== 'string' || !UUID_RE.test(obj.client_event_id)) return null
+  if (typeof obj.type !== 'string' || !VALID_EVENT_TYPES.has(obj.type)) return null
+  const formulaId =
+    obj.formula_id === undefined || obj.formula_id === null
+      ? null
+      : typeof obj.formula_id === 'string'
+        ? obj.formula_id
+        : null
+  const payload =
+    obj.payload && typeof obj.payload === 'object' && !Array.isArray(obj.payload)
+      ? (obj.payload as Record<string, unknown>)
+      : {}
+  return {
+    client_event_id: obj.client_event_id,
+    type: obj.type as TrackableEventType,
+    formula_id: formulaId,
+    payload,
+    ...(typeof obj.created_at === 'string' ? { created_at: obj.created_at } : {}),
+  }
+}
 
 const DEFAULT_STORAGE_KEY = 'backprop_event_queue_v1'
 const DEFAULT_ENDPOINT = '/api/events'
@@ -86,10 +116,10 @@ export function createEventTracker(options: EventTrackerOptions = {}): EventTrac
       const valid: TrackEventInput[] = []
       const seenIds = new Set<string>()
       for (const item of parsed) {
-        const res = trackEventSchema.safeParse(item)
-        if (res.success && !seenIds.has(res.data.client_event_id)) {
-          seenIds.add(res.data.client_event_id)
-          valid.push(res.data)
+        const parsedEvent = parseStoredEvent(item)
+        if (parsedEvent && !seenIds.has(parsedEvent.client_event_id)) {
+          seenIds.add(parsedEvent.client_event_id)
+          valid.push(parsedEvent)
         }
       }
       return valid

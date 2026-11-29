@@ -78,6 +78,8 @@ export function AdminChartsGrid({ snapshot, onExportDataset }: AdminChartsGridPr
         kicker="ENGAGEMENT // ROLLING WINDOW"
         title="DAILY & WEEKLY ACTIVE USERS"
         subtitle="Unique users emitting events or quiz attempts per UTC day and trailing 7-day window."
+        ariaLabel="Line chart of daily and weekly active users"
+        textAlternative={`Daily and weekly active users across ${snapshot.activeUsers.length} days. Latest DAU: ${snapshot.activeUsers[snapshot.activeUsers.length - 1]?.dau ?? 0}, latest WAU: ${snapshot.activeUsers[snapshot.activeUsers.length - 1]?.wau ?? 0}.`}
         legend={[
           { label: 'DAU', colorHex: '#3D5AFE' },
           { label: 'WAU', colorHex: '#00E676' },
@@ -135,6 +137,8 @@ export function AdminChartsGrid({ snapshot, onExportDataset }: AdminChartsGridPr
         kicker="ACQUISITION // PROFILES CREATED"
         title="NEW USERS PER DAY"
         subtitle="New profile rows provisioned per UTC day across the selected range."
+        ariaLabel="Bar chart of new user signups per day"
+        textAlternative={`New users per day across ${snapshot.newUsersPerDay.length} days. Total signups in range: ${snapshot.summary.totalNewUsers}.`}
         legend={[{ label: 'NEW USERS', colorHex: '#FFD600' }]}
         onExportCsv={() => onExportDataset('new_users')}
         exportLabel="SIGNUPS CSV"
@@ -180,6 +184,8 @@ export function AdminChartsGrid({ snapshot, onExportDataset }: AdminChartsGridPr
         kicker="ACTIVATION // <= 7 DAYS TO FIRST MASTERY"
         title="SIGNUP-TO-FIRST-MASTERY CONVERSION"
         subtitle="Share of each daily signup cohort earning their first server-verified mastery within 7 days."
+        ariaLabel="Combined bar and line chart of 7-day signup-to-mastery conversion"
+        textAlternative={`Signup to first mastery conversion within 7 days across ${snapshot.conversionByDay.length} days. Overall 7-day conversion rate: ${snapshot.summary.signupToMasteryRate !== null ? Math.round(snapshot.summary.signupToMasteryRate * 100) + '%' : 'N/A'}.`}
         legend={[
           { label: 'SIGNUPS', colorHex: '#FFD600' },
           { label: '7D CONVERSION %', colorHex: '#00E676' },
@@ -251,6 +257,8 @@ export function AdminChartsGrid({ snapshot, onExportDataset }: AdminChartsGridPr
         kicker="CURRICULUM QUALITY // 40% PASS THRESHOLD"
         title="FORMULA READ, ATTEMPT & PASS RATES"
         subtitle="Red pass-rate bars + 40% reference floor highlight formulas flagged NEEDS A BETTER EXPLANATION (>=20 attempts, <40% pass)."
+        ariaLabel="Grouped bar chart of per-formula read rate, attempt rate, and pass rate"
+        textAlternative={`Per-formula funnel metrics for ${formulaChartData.length} formulas. ${snapshot.summary.flaggedFormulasCount} formula(s) flagged below 40% pass rate with at least 20 attempts.`}
         legend={[
           { label: 'READ %', colorHex: '#FFD600' },
           { label: 'ATTEMPT %', colorHex: '#3D5AFE' },
@@ -330,6 +338,8 @@ export function AdminChartsGrid({ snapshot, onExportDataset }: AdminChartsGridPr
         kicker="CURRICULUM FUNNEL // 20 SECTIONS"
         title="DROP-OFF BY SECTION (READ >=1 VS MASTERED >=5)"
         subtitle="Unique users reading at least one formula in the section versus users mastering five or more."
+        ariaLabel="Bar chart comparing users who read 1 or more formulas versus mastered 5 or more across 20 sections"
+        textAlternative={`Section drop-off across ${sectionChartData.length} curriculum sections comparing read >= 1 against mastered >= 5.`}
         legend={[
           { label: 'READ >= 1', colorHex: '#FFD600' },
           { label: 'MASTERED >= 5', colorHex: '#00E676' },
@@ -384,6 +394,8 @@ export function AdminChartsGrid({ snapshot, onExportDataset }: AdminChartsGridPr
         kicker="RETENTION // COHORT D+7"
         title="DAY-7 RETENTION BY SIGNUP COHORT"
         subtitle="Share of each daily signup cohort returning to emit an event or attempt on UTC day D+7."
+        ariaLabel="Bar chart of Day-7 retention rate by daily signup cohort"
+        textAlternative={`Day-7 retention across ${retentionChartData.length} signup cohorts. Overall mature D7 retention: ${snapshot.summary.matureDay7RetentionRate !== null ? Math.round(snapshot.summary.matureDay7RetentionRate * 100) + '%' : 'N/A'}.`}
         legend={[
           { label: 'MATURE D7 %', colorHex: '#3D5AFE' },
           { label: 'PENDING WINDOW', colorHex: '#FFD600' },

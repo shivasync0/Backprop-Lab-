@@ -4,7 +4,7 @@
       "startServerCommand": "pnpm start",
       "startServerReadyPattern": "Ready in",
       "startServerReadyTimeout": 60000,
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "url": [
         "http://localhost:3000/",
         "http://localhost:3000/learn/probability-and-entropy/cross-entropy",

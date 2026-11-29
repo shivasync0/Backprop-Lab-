@@ -8,5 +8,4 @@ export {
 } from './FormulaReaderShell'
 export { flatProseMdxComponents, whiteSlabMdxComponents } from './mdxFormulaComponents'
 export { PythonRunner, type PythonRunnerProps } from './PythonRunner'
-export { CodeMirrorPythonEditor, type CodeMirrorPythonEditorProps } from './CodeMirrorPythonEditor'
 export { MasteryCheck, type MasteryCheckProps } from './MasteryCheck'

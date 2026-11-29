@@ -67,7 +67,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
           className="grid grid-cols-12 border-b-3 border-border"
         >
           {/* Left: Giant 10rem uppercase counter + honest mastery statement */}
-          <div className="col-span-12 flex flex-col justify-between gap-6 border-b-3 border-border p-4 sm:p-8 lg:col-span-12">
+          <div className="col-span-12 flex min-h-[480px] flex-col justify-between gap-6 border-b-3 border-border p-4 sm:min-h-[380px] sm:p-8 lg:col-span-12">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-label font-bold uppercase text-ink">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import 'katex/dist/katex.min.css'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
@@ -117,7 +118,12 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
         </nav>
 
         {/* ── 01. TITLE WITH DIFFICULTY & EST MINUTES + STATE STAMP ─────────── */}
-        <FormulaSlab id="block-01" number="01" tabLabel="TITLE">
+        <FormulaSlab
+          id="block-01"
+          number="01"
+          tabLabel="TITLE"
+          bodyClassName="min-h-[250px] sm:min-h-[210px]"
+        >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-4">
               <h1 className="font-heading text-h1 font-bold uppercase tracking-heading text-ink">

@@ -245,4 +245,8 @@
       flex-wrap: wrap;
     }
   }
+
+  .katex-display {
+    min-height: 3.5rem;
+  }
 }

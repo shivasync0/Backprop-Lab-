@@ -11,7 +11,7 @@ import {
   type AuthClientLike,
   type OAuthProvider,
 } from '@/lib/auth-helpers'
-import { getSupabaseBrowserClient } from '@/lib/client/supabaseBrowser'
+import { hasPublicSupabaseEnv } from '@/lib/client/supabaseEnv'
 import type { AuthConflictState } from './AuthModal'
 
 const AuthModal = dynamic(() => import('./AuthModal').then((mod) => mod.AuthModal), {
@@ -60,10 +60,6 @@ export function AccountMenu() {
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const rawClient = getSupabaseBrowserClient()
-    const client = rawClient as unknown as AuthClientLike | null
-
-    // Handle redirect parameters from /auth/callback or protected-route middleware
     const params = new URLSearchParams(window.location.search)
     const authError = params.get('auth_error')
     const authRequired = params.get('auth')
@@ -85,32 +81,42 @@ export function AccountMenu() {
       setModalOpen(true)
     }
 
-    if (!rawClient || !client) return
+    if (!hasPublicSupabaseEnv()) return
 
     let active = true
-    void ensureAnonymousSession(client, {
-      explicitlySignedOut: readExplicitSignOutFlag(),
-    }).then((res) => {
-      if (!active) return
-      if (res.status === 'existing' || res.status === 'signed-in-anonymous') {
-        setUser(res.user)
-      }
-    })
+    let unsubscribe: (() => void) | null = null
 
-    const {
-      data: { subscription },
-    } = rawClient.auth.onAuthStateChange((_event, session) => {
+    void import('@/lib/client/supabaseBrowser').then(({ getSupabaseBrowserClient }) => {
       if (!active) return
-      const nextUser = session?.user ?? null
-      setUser(nextUser)
-      if (nextUser) {
-        writeExplicitSignOutFlag(false)
-      }
+      const rawClient = getSupabaseBrowserClient()
+      const client = rawClient as unknown as AuthClientLike | null
+      if (!rawClient || !client) return
+
+      void ensureAnonymousSession(client, {
+        explicitlySignedOut: readExplicitSignOutFlag(),
+      }).then((res) => {
+        if (!active) return
+        if (res.status === 'existing' || res.status === 'signed-in-anonymous') {
+          setUser(res.user)
+        }
+      })
+
+      const {
+        data: { subscription },
+      } = rawClient.auth.onAuthStateChange((_event, session) => {
+        if (!active) return
+        const nextUser = session?.user ?? null
+        setUser(nextUser)
+        if (nextUser) {
+          writeExplicitSignOutFlag(false)
+        }
+      })
+      unsubscribe = () => subscription.unsubscribe()
     })
 
     return () => {
       active = false
-      subscription.unsubscribe()
+      unsubscribe?.()
     }
   }, [])
 
@@ -138,6 +144,8 @@ export function AccountMenu() {
   }, [menuOpen])
 
   async function handleMenuSignOut() {
+    if (!hasPublicSupabaseEnv()) return
+    const { getSupabaseBrowserClient } = await import('@/lib/client/supabaseBrowser')
     const client = getSupabaseBrowserClient() as unknown as AuthClientLike | null
     const res = await signOutSession(client, () => writeExplicitSignOutFlag(true))
     if (res.ok) {

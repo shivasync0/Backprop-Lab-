@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Space_Grotesk, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
-import 'katex/dist/katex.min.css'
 import { BadgeToastHost, FirstVisitNotice, TopBar } from '@/components/layout'
 import './globals.css'
 
