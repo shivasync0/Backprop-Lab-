@@ -181,7 +181,7 @@ function DueReviewRow({
           <p className="max-w-prose font-serif text-prose text-ink">{item.question.prompt}</p>
 
           {item.question.type === 'mcq' && shuffledOptions ? (
-            <ul
+            <div
               className="space-y-2"
               role="radiogroup"
               aria-label={`Review options for ${item.title}`}
@@ -189,7 +189,7 @@ function DueReviewRow({
               {shuffledOptions.map(({ label, originalIndex }, displayIdx) => {
                 const isSelected = rowState.selectedMcqIndex === originalIndex
                 return (
-                  <li key={originalIndex}>
+                  <div key={originalIndex}>
                     <button
                       type="button"
                       role="radio"
@@ -210,10 +210,10 @@ function DueReviewRow({
                       </span>
                       <span>{label}</span>
                     </button>
-                  </li>
+                  </div>
                 )
               })}
-            </ul>
+            </div>
           ) : item.question.type === 'numeric' ? (
             <Input
               type="number"

@@ -31,15 +31,15 @@ function writeNoticeDismissed(): void {
  * and why, linking directly to `/privacy`. Dismissed persistently in localStorage.
  */
 export function FirstVisitNotice({ forceVisibleForTest = false }: FirstVisitNoticeProps) {
-  const [visible, setVisible] = useState(forceVisibleForTest)
+  const [visible, setVisible] = useState(true)
 
   useEffect(() => {
     if (forceVisibleForTest) {
       setVisible(true)
       return
     }
-    if (!readNoticeDismissed()) {
-      setVisible(true)
+    if (readNoticeDismissed()) {
+      setVisible(false)
     }
   }, [forceVisibleForTest])
 
@@ -54,7 +54,7 @@ export function FirstVisitNotice({ forceVisibleForTest = false }: FirstVisitNoti
     <aside
       aria-label="First-visit tracking notice"
       data-testid="first-visit-notice"
-      className="w-full border-b-3 border-border bg-yellow px-3 py-3 text-on-yellow sm:px-6 lg:px-8"
+      className="fixed inset-x-0 bottom-0 z-40 w-full border-t-3 border-border bg-yellow px-3 py-3 text-on-yellow shadow-hard sm:px-6 lg:px-8"
     >
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 space-y-1">

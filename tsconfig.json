@@ -21,6 +21,26 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next-e2e-56718/types/**/*.ts",
+    ".next-e2e-56924/types/**/*.ts",
+    ".next-e2e-63668/types/**/*.ts",
+    ".next-e2e-51011/types/**/*.ts",
+    ".next-e2e-64145/types/**/*.ts",
+    ".next-e2e-57682/types/**/*.ts",
+    ".next-e2e-64956/types/**/*.ts",
+    ".next-e2e-56378/types/**/*.ts",
+    ".next-e2e-56376/types/**/*.ts",
+    ".next-e2e-60304/types/**/*.ts",
+    ".next-e2e-60301/types/**/*.ts",
+    ".next-e2e-64028/types/**/*.ts",
+    ".next-e2e-64217/types/**/*.ts",
+    ".next-e2e-62548/types/**/*.ts",
+    ".next-e2e-49960/types/**/*.ts"
+  ],
   "exclude": ["node_modules"]
 }

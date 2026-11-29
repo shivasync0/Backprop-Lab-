@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui'
 import { trackSnippetEdit, trackSnippetRun } from '@/lib/client/eventTracker'
@@ -10,7 +11,21 @@ import {
   type PythonRunResult,
 } from '@/lib/client/pyodideRunner'
 import type { PyodideStatusStage } from '@/types'
-import { CodeMirrorPythonEditor } from './CodeMirrorPythonEditor'
+
+const CodeMirrorPythonEditor = dynamic(
+  () => import('./CodeMirrorPythonEditor').then((mod) => mod.CodeMirrorPythonEditor),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        data-testid="python-code-editor"
+        className="min-h-[160px] w-full rounded-none border-3 border-border bg-paper p-3 font-mono text-sm text-ink"
+      >
+        LOADING EDITOR...
+      </div>
+    ),
+  }
+)
 
 export interface PythonRunnerProps {
   formulaId: string

@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
@@ -11,7 +12,11 @@ import {
   type OAuthProvider,
 } from '@/lib/auth-helpers'
 import { getSupabaseBrowserClient } from '@/lib/client/supabaseBrowser'
-import { AuthModal, type AuthConflictState } from './AuthModal'
+import type { AuthConflictState } from './AuthModal'
+
+const AuthModal = dynamic(() => import('./AuthModal').then((mod) => mod.AuthModal), {
+  ssr: false,
+})
 
 const EXPLICIT_SIGNOUT_STORAGE_KEY = 'backprop_explicit_signout'
 
@@ -233,16 +238,18 @@ export function AccountMenu() {
         </button>
       )}
 
-      <AuthModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        user={user}
-        conflict={conflict}
-        onConflictChange={setConflict}
-        onUserChange={setUser}
-        onExplicitSignOut={() => writeExplicitSignOutFlag(true)}
-        onClearExplicitSignOut={() => writeExplicitSignOutFlag(false)}
-      />
+      {modalOpen && (
+        <AuthModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          user={user}
+          conflict={conflict}
+          onConflictChange={setConflict}
+          onUserChange={setUser}
+          onExplicitSignOut={() => writeExplicitSignOutFlag(true)}
+          onClearExplicitSignOut={() => writeExplicitSignOutFlag(false)}
+        />
+      )}
     </div>
   )
 }

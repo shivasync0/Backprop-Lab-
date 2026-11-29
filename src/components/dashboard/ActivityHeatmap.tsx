@@ -66,18 +66,27 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
         <div
           role="grid"
           aria-label={`52-week activity heatmap (${heatmap.cells.length} days)`}
-          className="grid w-max grid-flow-col grid-rows-7 gap-1"
+          className="flex w-max flex-col gap-1"
         >
-          {heatmap.cells.map((cell) => (
-            <div
-              key={cell.date}
-              role="gridcell"
-              data-date={cell.date}
-              data-heatmap-level={cell.level}
-              aria-label={`${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}`}
-              title={`${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}`}
-              className={cn('h-3 w-3 rounded-none border border-border', LEVEL_CLASSES[cell.level])}
-            />
+          {Array.from({ length: 7 }, (_, rowIndex) => (
+            <div key={rowIndex} role="row" className="flex gap-1">
+              {heatmap.cells
+                .filter((_, idx) => idx % 7 === rowIndex)
+                .map((cell) => (
+                  <div
+                    key={cell.date}
+                    role="gridcell"
+                    data-date={cell.date}
+                    data-heatmap-level={cell.level}
+                    aria-label={`${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}`}
+                    title={`${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}`}
+                    className={cn(
+                      'h-3 w-3 rounded-none border border-border',
+                      LEVEL_CLASSES[cell.level]
+                    )}
+                  />
+                ))}
+            </div>
           ))}
         </div>
       </div>

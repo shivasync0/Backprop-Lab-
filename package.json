@@ -16,6 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "lhci": "lhci autorun",
     "validate-content": "tsx scripts/validate-content.ts"
   },
   "dependencies": {
@@ -44,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.44.1",
     "@testing-library/react": "^16.0.0",
     "@testing-library/user-event": "^14.5.2",

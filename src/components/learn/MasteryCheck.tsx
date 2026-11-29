@@ -205,12 +205,12 @@ function McqQuestion({
   return (
     <div className="space-y-4">
       <p className="font-serif text-prose text-ink">{question.prompt}</p>
-      <ul className="space-y-2" role="radiogroup" aria-label="Answer choices">
+      <div className="space-y-2" role="radiogroup" aria-label="Answer choices">
         {shuffled.map(({ label, originalIndex }, displayIdx) => {
           const isSelected = selectedOriginalIndex === originalIndex
 
           return (
-            <li key={originalIndex}>
+            <div key={originalIndex}>
               <button
                 type="button"
                 role="radio"
@@ -229,10 +229,10 @@ function McqQuestion({
                 </span>
                 <span>{label}</span>
               </button>
-            </li>
+            </div>
           )
         })}
-      </ul>
+      </div>
     </div>
   )
 }
