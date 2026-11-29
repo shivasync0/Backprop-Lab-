@@ -14,6 +14,7 @@ import { SectionHeader } from '@/components/layout'
 import { Button, Tag } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { AdminChartsGrid } from './AdminChartsGrid'
+import { AdminFeedbackInbox } from './AdminFeedbackInbox'
 
 export interface AdminAnalyticsDashboardProps {
   initialSnapshot: AdminAnalyticsSnapshot
@@ -552,6 +553,8 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
             </div>
           </div>
         </section>
+
+        <AdminFeedbackInbox />
       </div>
     </main>
   )

@@ -13,6 +13,8 @@ const AUDIT_ROUTES = [
   '/design',
   '/privacy',
   '/leaderboard',
+  '/changelog',
+  '/feedback',
 ]
 
 const SCREENSHOT_DIR =

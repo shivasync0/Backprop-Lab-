@@ -56,7 +56,9 @@
     ".next-e2e-50785/types/**/*.ts",
     ".next-e2e-54635/types/**/*.ts",
     ".next-e2e-54486/types/**/*.ts",
-    ".next-e2e-51266/types/**/*.ts"
+    ".next-e2e-51266/types/**/*.ts",
+    ".next-e2e-54032/types/**/*.ts",
+    ".next-e2e-51858/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

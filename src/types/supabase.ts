@@ -253,6 +253,36 @@ export interface Database {
         }
         Relationships: []
       }
+      feedback: {
+        Row: {
+          id: number
+          user_id: string | null
+          email: string | null
+          category: 'bug' | 'content' | 'feature' | 'other'
+          message: string
+          page_path: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: never
+          user_id?: string | null
+          email?: string | null
+          category?: 'bug' | 'content' | 'feature' | 'other'
+          message: string
+          page_path?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: never
+          user_id?: string | null
+          email?: string | null
+          category?: 'bug' | 'content' | 'feature' | 'other'
+          message?: string
+          page_path?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       admin_daily_weekly_active_users_view: {

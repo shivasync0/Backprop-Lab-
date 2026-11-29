@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { DashboardPreview } from '@/components/home/DashboardPreview'
+import { LiveDemoFormula } from '@/components/home/LiveDemoFormula'
 import { FormulaMarquee, SectionHeader } from '@/components/layout'
 import { Card, ProgressBlock, Tag } from '@/components/ui'
 
@@ -275,19 +277,70 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ── BAND 4B: SECTION 04 — LIVE DEMO FORMULA ────────────────────────── */}
+        <section
+          id="live-demo"
+          aria-labelledby="section-live-demo"
+          className="border-b-3 border-border"
+        >
+          <SectionHeader
+            number={4}
+            id="section-live-demo"
+            title="LIVE DEMO FORMULA"
+            kicker="INTERACTIVE SOFTMAX // NUMERICALLY STABLE"
+          />
+          <LiveDemoFormula />
+        </section>
+
+        {/* ── BAND 4C: SECTION 05 — DASHBOARD PREVIEW ────────────────────────── */}
+        <section
+          id="dashboard-preview"
+          aria-labelledby="section-dashboard-preview"
+          className="border-b-3 border-border"
+        >
+          <SectionHeader
+            number={5}
+            id="section-dashboard-preview"
+            title="DASHBOARD PREVIEW"
+            kicker="PROGRESS BLOCKS · STREAKS · SM-2 QUEUE"
+          />
+          <DashboardPreview />
+        </section>
+
         {/* ── BAND 5: COLOPHON FOOTER ────────────────────────────────────────── */}
         <footer className="grid grid-cols-12 items-center gap-4 px-4 py-6 sm:px-6 lg:px-8">
-          <p className="col-span-12 font-mono text-label uppercase text-ink sm:col-span-8">
+          <p className="col-span-12 font-mono text-label uppercase text-ink lg:col-span-6">
             BACKPROP LAB {'//'} SERVER-GRADED MASTERY {'//'} NO THIRD-PARTY TRACKERS {'//'} WCAG AA
           </p>
-          <div className="col-span-12 sm:col-span-4 sm:text-right">
+          <nav
+            aria-label="Footer links"
+            className="col-span-12 flex flex-wrap items-center gap-4 lg:col-span-6 lg:justify-end"
+          >
+            <Link
+              href="/changelog"
+              className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+            >
+              CHANGELOG
+            </Link>
+            <Link
+              href="/feedback"
+              className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+            >
+              FEEDBACK
+            </Link>
+            <Link
+              href="/privacy"
+              className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+            >
+              PRIVACY
+            </Link>
             <Link
               href="/design"
               className="focus-ring inline-flex min-h-[44px] items-center font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
             >
               INSPECT /DESIGN →
             </Link>
-          </div>
+          </nav>
         </footer>
       </div>
     </main>
