@@ -11,10 +11,12 @@ import {
 } from '@/lib/dashboard'
 import { FORMULAS_INDEX, SECTIONS_INDEX } from '@/lib/generated'
 import {
+  deleteAccountSchema,
   formatPublicDisplayName,
   isValidPublicSlug,
   profileSettingsSchema,
   selectTopSectionProgressBlocks,
+  type LeaderboardEntry,
 } from '@/lib/profile'
 import type { EarnedBadgeItem } from '@/lib/server/dashboard-service'
 import type { Database } from '@/types'
@@ -23,6 +25,7 @@ export interface ProfileSettingsRecord {
   display_name: string
   public_slug: string
   is_public: boolean
+  leaderboard_opt_in?: boolean
   timezone: string
 }
 
@@ -71,7 +74,7 @@ export async function getOwnProfileSettings(deps: ProfileRouteDeps): Promise<Pro
   const admin = deps.getAdminClient()
   const { data, error } = await admin
     .from('profiles')
-    .select('display_name, public_slug, is_public, timezone')
+    .select('display_name, public_slug, is_public, leaderboard_opt_in, timezone')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -79,21 +82,27 @@ export async function getOwnProfileSettings(deps: ProfileRouteDeps): Promise<Pro
     return { status: 500, body: { error: 'Failed to load profile settings' } }
   }
 
+  const record: ProfileSettingsRecord = {
+    display_name: data?.display_name ?? '',
+    public_slug: data?.public_slug ?? '',
+    is_public: Boolean(data?.is_public),
+    timezone: data?.timezone ?? 'Asia/Kolkata',
+    ...(typeof data?.leaderboard_opt_in === 'boolean'
+      ? { leaderboard_opt_in: data.leaderboard_opt_in }
+      : {}),
+  }
+
   return {
     status: 200,
     body: {
-      profile: {
-        display_name: data?.display_name ?? '',
-        public_slug: data?.public_slug ?? '',
-        is_public: Boolean(data?.is_public),
-        timezone: data?.timezone ?? 'Asia/Kolkata',
-      } satisfies ProfileSettingsRecord,
+      profile: record,
     },
   }
 }
 
 /**
- * Validates and persists `display_name`, `public_slug`, and `is_public` for the authenticated user.
+ * Validates and persists `display_name`, `public_slug`, `is_public`, and optional
+ * `leaderboard_opt_in` for the authenticated user.
  */
 export async function updateOwnProfileSettings(
   rawBody: unknown,
@@ -118,6 +127,11 @@ export async function updateOwnProfileSettings(
     }
   }
 
+  const hasLeaderboardOptIn = typeof parsed.data.leaderboard_opt_in === 'boolean'
+  const selectColumns = hasLeaderboardOptIn
+    ? 'display_name, public_slug, is_public, leaderboard_opt_in, timezone'
+    : 'display_name, public_slug, is_public, timezone'
+
   const admin = deps.getAdminClient()
   const { data, error } = await admin
     .from('profiles')
@@ -127,10 +141,11 @@ export async function updateOwnProfileSettings(
         display_name: parsed.data.display_name,
         public_slug: parsed.data.public_slug,
         is_public: parsed.data.is_public,
+        ...(hasLeaderboardOptIn ? { leaderboard_opt_in: parsed.data.leaderboard_opt_in } : {}),
       },
       { onConflict: 'id' }
     )
-    .select('display_name, public_slug, is_public, timezone')
+    .select(selectColumns)
     .single()
 
   if (error) {
@@ -143,15 +158,30 @@ export async function updateOwnProfileSettings(
     return { status: 500, body: { error: 'Failed to update profile settings' } }
   }
 
+  const row = data as {
+    display_name?: string | null
+    public_slug?: string | null
+    is_public?: boolean
+    leaderboard_opt_in?: boolean
+    timezone?: string
+  } | null
+
+  const resolvedRecord: ProfileSettingsRecord = {
+    display_name: row?.display_name ?? parsed.data.display_name,
+    public_slug: row?.public_slug ?? parsed.data.public_slug,
+    is_public: Boolean(row?.is_public),
+    timezone: row?.timezone ?? 'Asia/Kolkata',
+    ...(typeof row?.leaderboard_opt_in === 'boolean'
+      ? { leaderboard_opt_in: row.leaderboard_opt_in }
+      : hasLeaderboardOptIn
+        ? { leaderboard_opt_in: parsed.data.leaderboard_opt_in }
+        : {}),
+  }
+
   return {
     status: 200,
     body: {
-      profile: {
-        display_name: data?.display_name ?? parsed.data.display_name,
-        public_slug: data?.public_slug ?? parsed.data.public_slug,
-        is_public: Boolean(data?.is_public),
-        timezone: data?.timezone ?? 'Asia/Kolkata',
-      } satisfies ProfileSettingsRecord,
+      profile: resolvedRecord,
     },
   }
 }
@@ -226,4 +256,160 @@ export async function getPublicProfileBySlug(
     },
     earnedBadges,
   }
+}
+
+export interface UserExportResult {
+  status: number
+  body: Record<string, unknown>
+}
+
+/**
+ * Exports all personal user records (profile, progress, events, and quiz_attempts,
+ * plus streaks & badges) as portable JSON for the verified signed-in user.
+ */
+export async function exportUserData(
+  deps: ProfileRouteDeps,
+  now: Date = new Date()
+): Promise<UserExportResult> {
+  const user = await deps.getAuthenticatedUser()
+  if (!user) {
+    return { status: 401, body: { error: 'Authentication required' } }
+  }
+
+  const admin = deps.getAdminClient()
+
+  const [profileRes, progressRes, eventsRes, quizAttemptsRes, streakRes, badgesRes] =
+    await Promise.all([
+      admin
+        .from('profiles')
+        .select(
+          'id, display_name, public_slug, is_public, leaderboard_opt_in, timezone, created_at'
+        )
+        .eq('id', user.id)
+        .maybeSingle(),
+      admin
+        .from('progress')
+        .select(
+          'formula_id, status, quiz_best, first_read_at, practiced_at, mastered_at, last_reviewed_at, next_review_at, review_interval_days, is_decayed, review_count'
+        )
+        .eq('user_id', user.id)
+        .order('formula_id', { ascending: true }),
+      admin
+        .from('events')
+        .select('id, formula_id, type, payload, client_event_id, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
+      admin
+        .from('quiz_attempts')
+        .select('id, formula_id, answers, score, passed, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
+      admin
+        .from('streaks')
+        .select('current, longest, last_active_date, freezes_available, freeze_refilled_on')
+        .eq('user_id', user.id)
+        .maybeSingle(),
+      admin
+        .from('user_badges')
+        .select('badge_id, awarded_at')
+        .eq('user_id', user.id)
+        .order('awarded_at', { ascending: false }),
+    ])
+
+  const firstError =
+    profileRes.error ??
+    progressRes.error ??
+    eventsRes.error ??
+    quizAttemptsRes.error ??
+    streakRes.error ??
+    badgesRes.error
+
+  if (firstError) {
+    return { status: 500, body: { error: 'Failed to export account data' } }
+  }
+
+  return {
+    status: 200,
+    body: {
+      exportedAt: now.toISOString(),
+      account: {
+        id: user.id,
+      },
+      profile: profileRes.data ?? null,
+      progress: progressRes.data ?? [],
+      events: eventsRes.data ?? [],
+      quiz_attempts: quizAttemptsRes.data ?? [],
+      streaks: streakRes.data ?? null,
+      user_badges: badgesRes.data ?? [],
+    },
+  }
+}
+
+/**
+ * Deletes the authenticated Supabase Auth user (`auth.admin.deleteUser`) after validating
+ * exact typed confirmation. Foreign keys with `ON DELETE CASCADE` cascade across
+ * `profiles`, `progress`, `events`, `quiz_attempts`, `streaks`, `user_badges`, and `formula_votes`.
+ */
+export async function deleteUserAccount(
+  rawBody: unknown,
+  deps: ProfileRouteDeps
+): Promise<ProfileRouteResult> {
+  const user = await deps.getAuthenticatedUser()
+  if (!user) {
+    return { status: 401, body: { error: 'Authentication required' } }
+  }
+
+  const parsed = deleteAccountSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return {
+      status: 400,
+      body: {
+        error: parsed.error.issues[0]?.message ?? 'Typed account deletion confirmation is required',
+      },
+    }
+  }
+
+  const admin = deps.getAdminClient()
+  const { error } = await admin.auth.admin.deleteUser(user.id)
+  if (error) {
+    return { status: 500, body: { error: 'Failed to delete auth account' } }
+  }
+
+  return {
+    status: 200,
+    body: {
+      deleted: true,
+      userId: user.id,
+    },
+  }
+}
+
+/**
+ * Fetches opted-in leaderboard rows strictly filtered to `leaderboard_opt_in = true`.
+ * Returns empty list safely when Supabase isn't configured or no learners have opted in.
+ */
+export async function getOptInLeaderboard(deps: {
+  getAdminClient: () => SupabaseClient<Database>
+  limit?: number
+}): Promise<LeaderboardEntry[]> {
+  const admin = deps.getAdminClient()
+  const limit = Math.max(1, Math.min(100, deps.limit ?? 50))
+  const { data, error } = await admin.rpc('get_opt_in_leaderboard', { p_limit: limit })
+  if (error || !data) {
+    return []
+  }
+
+  return data.map((row, idx) => {
+    const safeSlug = row.is_public && row.public_slug ? row.public_slug : null
+    const fallbackSlug = row.public_slug ?? `learner-${idx + 1}`
+    return {
+      rank: Number(row.rank_position ?? idx + 1),
+      displayName: formatPublicDisplayName(row.display_name, fallbackSlug),
+      publicSlug: safeSlug,
+      isPublic: Boolean(row.is_public),
+      masteredCount: Number(row.mastered_count ?? 0),
+      currentStreak: Number(row.current_streak ?? 0),
+      longestStreak: Number(row.longest_streak ?? 0),
+    }
+  })
 }

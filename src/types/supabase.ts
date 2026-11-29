@@ -16,6 +16,7 @@ export interface Database {
           display_name: string | null
           public_slug: string | null
           is_public: boolean
+          leaderboard_opt_in: boolean
           timezone: string
           created_at: string
         }
@@ -24,6 +25,7 @@ export interface Database {
           display_name?: string | null
           public_slug?: string | null
           is_public?: boolean
+          leaderboard_opt_in?: boolean
           timezone?: string
           created_at?: string
         }
@@ -32,6 +34,7 @@ export interface Database {
           display_name?: string | null
           public_slug?: string | null
           is_public?: boolean
+          leaderboard_opt_in?: boolean
           timezone?: string
           created_at?: string
         }
@@ -313,6 +316,18 @@ export interface Database {
         }
         Relationships: []
       }
+      opt_in_leaderboard_view: {
+        Row: {
+          rank_position: number
+          display_name: string
+          public_slug: string | null
+          is_public: boolean
+          mastered_count: number
+          current_streak: number
+          longest_streak: number
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_get_active_users: {
@@ -393,6 +408,20 @@ export interface Database {
           retained_day7: number
           retention_rate: number | null
           is_mature: boolean
+        }[]
+      }
+      get_opt_in_leaderboard: {
+        Args: {
+          p_limit?: number
+        }
+        Returns: {
+          rank_position: number
+          display_name: string
+          public_slug: string | null
+          is_public: boolean
+          mastered_count: number
+          current_streak: number
+          longest_streak: number
         }[]
       }
     }

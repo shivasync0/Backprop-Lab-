@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { SectionHeader } from '@/components/layout'
+import { OptInLeaderboardPanel } from '@/components/leaderboard'
 import { ReviewQueue } from '@/components/review'
 import { ProgressBlock, Tag } from '@/components/ui'
 import type { DashboardData, EarnedBadgeItem } from '@/lib/server/dashboard-service'
@@ -451,6 +452,14 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
               )}
             </div>
           </div>
+        </section>
+
+        {/* ── BAND 4: OPT-IN LEADERBOARD (HIDDEN BY DEFAULT) ─────────────── */}
+        <section
+          aria-labelledby="dashboard-leaderboard-heading"
+          className="border-t-3 border-border p-4 sm:p-6 lg:p-8"
+        >
+          <OptInLeaderboardPanel />
         </section>
       </div>
     </main>

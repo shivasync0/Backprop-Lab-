@@ -3,6 +3,8 @@ import type { SectionProgressSummary } from '@/lib/dashboard'
 
 export const PUBLIC_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
+export const DELETE_ACCOUNT_CONFIRMATION = 'DELETE MY ACCOUNT'
+
 export const RESERVED_PUBLIC_SLUGS = new Set([
   'admin',
   'analytics',
@@ -10,8 +12,10 @@ export const RESERVED_PUBLIC_SLUGS = new Set([
   'auth',
   'dashboard',
   'design',
+  'leaderboard',
   'learn',
   'null',
+  'privacy',
   'profile',
   'review',
   'settings',
@@ -35,9 +39,31 @@ export const profileSettingsSchema = z.object({
     .regex(PUBLIC_SLUG_REGEX, 'Slug must use lowercase letters, numbers, and hyphens only')
     .refine((slug) => !RESERVED_PUBLIC_SLUGS.has(slug), 'That slug is reserved'),
   is_public: z.boolean(),
+  leaderboard_opt_in: z.boolean().optional(),
+})
+
+export const deleteAccountSchema = z.object({
+  confirmation: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === DELETE_ACCOUNT_CONFIRMATION,
+      `Type "${DELETE_ACCOUNT_CONFIRMATION}" to confirm account deletion`
+    ),
 })
 
 export type ProfileSettingsInput = z.infer<typeof profileSettingsSchema>
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>
+
+export interface LeaderboardEntry {
+  rank: number
+  displayName: string
+  publicSlug: string | null
+  isPublic: boolean
+  masteredCount: number
+  currentStreak: number
+  longestStreak: number
+}
 
 export interface ShareCopyInput {
   origin: string

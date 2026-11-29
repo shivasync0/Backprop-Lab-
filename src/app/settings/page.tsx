@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SectionHeader } from '@/components/layout'
-import { ProfileSettingsForm } from '@/components/settings'
+import { AccountPrivacyControls, ProfileSettingsForm } from '@/components/settings'
 import { FORMULAS_INDEX } from '@/lib/generated'
 import { getUser } from '@/lib/server/auth'
 import { getDashboardDataForUser } from '@/lib/server/dashboard-service'
@@ -28,6 +28,7 @@ async function loadSettingsSnapshot(): Promise<SettingsSnapshot> {
       display_name: '',
       public_slug: '',
       is_public: false,
+      leaderboard_opt_in: false,
       timezone: 'Asia/Kolkata',
     },
     masteredCount: 0,
@@ -87,14 +88,39 @@ export default async function SettingsPage() {
               currentStreak={snapshot.currentStreak}
             />
 
-            <div className="border-t-3 border-border pt-4">
+            <div className="flex flex-wrap gap-4 border-t-3 border-border pt-4 font-mono text-label font-bold uppercase">
+              <Link
+                href="/privacy"
+                className="focus-ring text-ink underline-offset-4 hover:underline"
+              >
+                PRIVACY &amp; RETENTION POLICY →
+              </Link>
+              <Link
+                href="/leaderboard"
+                className="focus-ring text-ink underline-offset-4 hover:underline"
+              >
+                OPT-IN LEADERBOARD →
+              </Link>
               <Link
                 href="/dashboard"
-                className="focus-ring font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
+                className="focus-ring text-ink underline-offset-4 hover:underline"
               >
                 ← BACK TO DASHBOARD
               </Link>
             </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="account-privacy-heading">
+          <SectionHeader
+            number={2}
+            id="account-privacy-heading"
+            title="DATA EXPORT &amp; ACCOUNT DELETION"
+            kicker="PORTABLE JSON ARCHIVE // CASCADE DELETE AUTH USER"
+          />
+
+          <div className="p-4 sm:p-6 lg:p-8">
+            <AccountPrivacyControls />
           </div>
         </section>
       </div>

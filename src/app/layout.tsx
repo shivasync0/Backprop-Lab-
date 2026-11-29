@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Space_Grotesk, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
 import 'katex/dist/katex.min.css'
-import { BadgeToastHost, TopBar } from '@/components/layout'
+import { BadgeToastHost, FirstVisitNotice, TopBar } from '@/components/layout'
 import './globals.css'
 
 /* ─── Fonts via next/font (self-hosted, display: swap) ──────────────── */
@@ -49,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <TopBar />
+        <FirstVisitNotice />
         {children}
         <BadgeToastHost />
       </body>

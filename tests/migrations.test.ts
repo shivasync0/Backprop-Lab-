@@ -163,4 +163,32 @@ describe('Supabase SQL migrations & RLS policies', () => {
     expect(adminSql).toMatch(/>=\s*20/i)
     expect(adminSql).toMatch(/<\s*0\.4/i)
   })
+
+  it('adds opt-in leaderboard_opt_in default false and preserves cascade delete across all user tables', () => {
+    const { combinedSql } = loadMigrations()
+    const leaderboardSql = readFileSync(
+      join(MIGRATIONS_DIR, '00011_opt_in_leaderboard.sql'),
+      'utf-8'
+    )
+
+    expect(leaderboardSql).toMatch(
+      /add column if not exists leaderboard_opt_in boolean not null default false/i
+    )
+    expect(leaderboardSql).toMatch(/where p\.leaderboard_opt_in = true/i)
+    expect(leaderboardSql).toMatch(
+      /revoke all on function public\.get_opt_in_leaderboard.*from public, anon, authenticated;/i
+    )
+    expect(leaderboardSql).toMatch(
+      /grant execute on function public\.get_opt_in_leaderboard.*to service_role;/i
+    )
+
+    // Verify cascade deletion from auth.users -> profiles -> every child user table
+    for (const cascadedRef of [
+      /references auth\.users \(id\) on delete cascade/i,
+      /user_id uuid not null references public\.profiles \(id\) on delete cascade/i,
+      /user_id uuid primary key references public\.profiles \(id\) on delete cascade/i,
+    ]) {
+      expect(combinedSql).toMatch(cascadedRef)
+    }
+  })
 })

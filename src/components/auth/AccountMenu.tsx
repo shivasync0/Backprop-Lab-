@@ -192,6 +192,14 @@ export function AccountMenu() {
               >
                 PUBLIC PROFILE SETTINGS
               </Link>
+              <Link
+                href="/privacy"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="focus-ring mt-1 block w-full px-2 py-1.5 text-left font-mono text-label font-bold uppercase hover:bg-yellow hover:text-on-yellow"
+              >
+                PRIVACY &amp; DATA
+              </Link>
               <button
                 type="button"
                 role="menuitem"

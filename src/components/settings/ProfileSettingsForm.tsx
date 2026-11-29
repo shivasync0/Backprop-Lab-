@@ -28,6 +28,9 @@ export function ProfileSettingsForm({
   const [displayName, setDisplayName] = useState(initialProfile.display_name)
   const [publicSlug, setPublicSlug] = useState(initialProfile.public_slug)
   const [isPublic, setIsPublic] = useState(initialProfile.is_public)
+  const [leaderboardOptIn, setLeaderboardOptIn] = useState(
+    Boolean(initialProfile.leaderboard_opt_in)
+  )
   const [savedProfile, setSavedProfile] = useState<ProfileSettingsRecord>(initialProfile)
   const [saving, setSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -47,6 +50,7 @@ export function ProfileSettingsForm({
           display_name: displayName,
           public_slug: publicSlug,
           is_public: isPublic,
+          leaderboard_opt_in: leaderboardOptIn,
         }),
       })
 
@@ -64,6 +68,9 @@ export function ProfileSettingsForm({
       setDisplayName(json.profile.display_name)
       setPublicSlug(json.profile.public_slug)
       setIsPublic(json.profile.is_public)
+      if (typeof json.profile.leaderboard_opt_in === 'boolean') {
+        setLeaderboardOptIn(json.profile.leaderboard_opt_in)
+      }
       setSavedProfile(json.profile)
       setSavedBanner(true)
       setSaving(false)
@@ -134,6 +141,38 @@ export function ProfileSettingsForm({
               />
               <Tag variant={isPublic ? 'mastered' : 'default'}>
                 {isPublic ? 'PUBLIC' : 'PRIVATE (404)'}
+              </Tag>
+            </div>
+          </label>
+        </div>
+
+        {/* Opt-in leaderboard toggle */}
+        <div className="rounded-none border-3 border-border bg-paper p-4">
+          <label className="flex cursor-pointer flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="block font-mono text-label font-bold uppercase text-ink">
+                OPT-IN LEADERBOARD (LEADERBOARD_OPT_IN)
+              </span>
+              <span className="block max-w-prose font-serif text-prose text-ink">
+                Hidden by default. Only enable this if you want your public handle, mastered count,
+                and streak listed in the opt-in leaderboard.
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <input
+                type="checkbox"
+                role="switch"
+                name="leaderboard_opt_in"
+                data-testid="leaderboard-opt-in-switch"
+                aria-checked={leaderboardOptIn}
+                aria-label="Enable opt-in leaderboard"
+                checked={leaderboardOptIn}
+                onChange={(e) => setLeaderboardOptIn(e.target.checked)}
+                className="h-6 w-6 cursor-pointer accent-[#00E676]"
+              />
+              <Tag variant={leaderboardOptIn ? 'mastered' : 'default'}>
+                {leaderboardOptIn ? 'OPTED IN' : 'HIDDEN BY DEFAULT'}
               </Tag>
             </div>
           </label>
