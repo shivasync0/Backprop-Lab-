@@ -58,7 +58,14 @@
     ".next-e2e-54486/types/**/*.ts",
     ".next-e2e-51266/types/**/*.ts",
     ".next-e2e-54032/types/**/*.ts",
-    ".next-e2e-51858/types/**/*.ts"
+    ".next-e2e-51858/types/**/*.ts",
+    ".next-e2e-58477/types/**/*.ts",
+    ".next-e2e-59279/types/**/*.ts",
+    ".next-e2e-58651/types/**/*.ts",
+    ".next-e2e-60981/types/**/*.ts",
+    ".next-e2e-52572/types/**/*.ts",
+    ".next-e2e-64908/types/**/*.ts",
+    ".next-e2e-63648/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

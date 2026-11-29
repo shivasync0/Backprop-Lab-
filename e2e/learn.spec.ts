@@ -65,9 +65,9 @@ test.describe('Learning routes (/learn, /learn/[section], /learn/[section]/[form
     const stampTransform = await stamp.evaluate((el) => getComputedStyle(el).transform)
     expect(stampTransform).not.toBe('none')
 
-    // White equation slab with EQUATION corner label and KaTeX output
+    // White equation slab with Copy LaTeX button and KaTeX output
     const eqBlock = page.locator('#block-02')
-    await expect(eqBlock.getByText('EQUATION', { exact: true }).nth(1)).toBeVisible()
+    await expect(eqBlock.getByTestId('copy-latex-button')).toBeVisible()
     await expect(eqBlock.locator('.katex').first()).toBeVisible()
 
     // CodeMirror 6 Python runner in block-06 with Run, Reset, Copy and browser-only note

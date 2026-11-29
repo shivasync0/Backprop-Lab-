@@ -33,13 +33,13 @@
 
 ## 4. Explicit Anti-Patterns (Never Ship)
 
-| Anti-Pattern | Rule |
-| :--- | :--- |
-| **Wobbly equations** | Never apply `feTurbulence`, displacement filters, or rotation to KaTeX math. Equations sit inside clean, high-contrast notebook cards. |
-| **Handwriting in paragraphs** | Never use `Caveat Brush` or `Patrick Hand` for prose paragraphs, quiz questions/options, or code. |
+| Anti-Pattern                       | Rule                                                                                                                                                              |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Wobbly equations**               | Never apply `feTurbulence`, displacement filters, or rotation to KaTeX math. Equations sit inside clean, high-contrast notebook cards.                            |
+| **Handwriting in paragraphs**      | Never use `Caveat Brush` or `Patrick Hand` for prose paragraphs, quiz questions/options, or code.                                                                 |
 | **Decoration that blocks content** | No rotated sticky notes or doodles overlapping text, no floating banners covering mobile primary CTAs without clearance, and zero horizontal overflow at `360px`. |
-| **More than one idea per screen** | Landing hero has one promise, one primary CTA (`START LEARNING`), and one attention-matrix preview. Formula slabs keep one focused concept per card. |
-| **Fake progress** | No client-writable mastery, no inflated completion percentages, and explicit copy when a formula is only read (`NOT MASTERED YET. YOU READ IT. NOW PROVE IT.`). |
+| **More than one idea per screen**  | Landing hero has one promise, one primary CTA (`START LEARNING`), and one attention-matrix preview. Formula slabs keep one focused concept per card.              |
+| **Fake progress**                  | No client-writable mastery, no inflated completion percentages, and explicit copy when a formula is only read (`NOT MASTERED YET. YOU READ IT. NOW PROVE IT.`).   |
 
 ---
 
@@ -47,9 +47,9 @@
 
 - **Stage 2 (Tokens & Fonts):** Light paper `#FBF7EE` + faint `24px` CSS graph-paper grid; Dark chalkboard `#1B2230` + `#F2EFE6`; all foreground/background pairs verified against WCAG AA (`>= 4.5:1` normal text, `>= 3.0:1` UI/large) via `tests/contrast.test.ts`; Readable Mode persisted in `localStorage` via `data-readable="true"` on `<html>`.
 - **Stage 3 (Three-Tier Drawing System):**
-  - *Tier 1 (CSS):* Irregular hand-drawn radii (`255px 15px 225px 15px / 15px 225px 15px 255px`) + `2px` ink borders for repeated tags, list rows, and table cells.
-  - *Tier 2 (`roughjs` SVG):* Deterministic `seed` derived from a stable `id` hash so SSR and client initial SVG match (`ResizeObserver` redraws only when dimensions change), guarded by a page-level `<= 40` rough-shape cap.
-  - *Tier 3 (Inline SVG Doodles):* 12 hand-coded inline SVG components (`arrow`, `loop-arrow`, `star`, `circled-highlight`, `bracket`, `spiral`, `lightbulb`, `neural-net`, `attention-matrix`, `tape-strip`, `sticky-note`, `tally-marks`), zero external/stock/AI assets.
+  - _Tier 1 (CSS):_ Irregular hand-drawn radii (`255px 15px 225px 15px / 15px 225px 15px 255px`) + `2px` ink borders for repeated tags, list rows, and table cells.
+  - _Tier 2 (`roughjs` SVG):_ Deterministic `seed` derived from a stable `id` hash so SSR and client initial SVG match (`ResizeObserver` redraws only when dimensions change), guarded by a page-level `<= 40` rough-shape cap.
+  - _Tier 3 (Inline SVG Doodles):_ 12 hand-coded inline SVG components (`arrow`, `loop-arrow`, `star`, `circled-highlight`, `bracket`, `spiral`, `lightbulb`, `neural-net`, `attention-matrix`, `tape-strip`, `sticky-note`, `tally-marks`), zero external/stock/AI assets.
 - **Stage 4 (Components):** Notebook `Button`, `Card` (with optional masking tape), `Tag`, `Tabs` (index tabs), `Dialog` & `Toast` (sticky notes), `Input` (pen underline + `3px` pen-blue focus ring), `Skeleton` (pencil scribble shimmer), `ProgressBlock` (scribble-hatched square + text), `TallyStreak` (groups of 5), `Stamp` (`<= 3deg`), and `CommandPalette` (`Cmd/Ctrl+K`).
 - **Stage 5 (Pages & Flows):** Desktop top bar + mobile 4-item bottom tab bar (`Learn`, `Review`, `Dashboard`, `Profile`, `>= 44px` targets, bottom padding clearance); 3-step skippable onboarding; 3-column desktop / drawer mobile formula page with Copy LaTeX + 3-step hint ladder + mastery stamp stars; 20-stop SVG trail map dashboard + dot heatmap; friendly doodle 404/500/empty states.
 - **Stage 6 (Motion):** `120–300ms` hover wiggle (`1deg`), `stroke-dashoffset` line-draw reveal, sticky-note peel, and stamp thud; all disabled or instant under `prefers-reduced-motion: reduce`.

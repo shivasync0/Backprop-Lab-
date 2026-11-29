@@ -32,9 +32,7 @@ export function TopBar() {
           >
             LEARN
           </Link>
-          <div className="hidden sm:block">
-            <NavReviewLink />
-          </div>
+          <NavReviewLink />
           <Link
             href="/dashboard"
             className="focus-ring hidden min-h-[44px] min-w-[44px] items-center justify-center px-1.5 font-hand text-label font-bold text-on-band underline-offset-4 hover:underline md:inline-flex"

@@ -223,7 +223,7 @@ test.describe('Full authenticated lifecycle (anon -> read -> practiced -> master
 
     await expect(quizBlock.getByTestId('quiz-results')).toBeVisible({ timeout: 15_000 })
     await expect(quizBlock.getByTestId('quiz-score')).toContainText('0 / 3')
-    await expect(quizBlock).toContainText('NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT.')
+    await expect(quizBlock).toContainText('NOT MASTERED YET. YOU READ IT. NOW PROVE IT.')
     await expect(page.getByTestId('formula-state-stamp')).toHaveText('PRACTICED')
 
     // Second attempt: pass (3/3) -> Q1=0, Q2=2, Q3=2

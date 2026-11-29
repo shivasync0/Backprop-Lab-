@@ -31,13 +31,10 @@ const CELL_STYLES: Record<ProgressCellState, string> = {
 }
 
 const CELL_HATCH: Record<ProgressCellState, string | undefined> = {
-  mastered:
-    'repeating-linear-gradient(-45deg, rgba(13,21,38,0.22) 0 2px, transparent 2px 6px)',
-  practiced:
-    'repeating-linear-gradient(45deg, rgba(255,255,255,0.25) 0 2px, transparent 2px 6px)',
+  mastered: 'repeating-linear-gradient(-45deg, rgba(13,21,38,0.22) 0 2px, transparent 2px 6px)',
+  practiced: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.25) 0 2px, transparent 2px 6px)',
   read: 'repeating-linear-gradient(0deg, rgba(31,42,68,0.16) 0 1px, transparent 1px 5px)',
-  overdue:
-    'repeating-linear-gradient(-45deg, rgba(13,21,38,0.28) 0 2px, transparent 2px 5px)',
+  overdue: 'repeating-linear-gradient(-45deg, rgba(13,21,38,0.28) 0 2px, transparent 2px 5px)',
   empty: undefined,
 }
 
@@ -88,10 +85,7 @@ export function ProgressBlock({
       0,
       Math.min(safeCounts.overdue ?? 0, total - masteredCount - practicedCount - readCount)
     )
-    emptyCount = Math.max(
-      0,
-      total - masteredCount - practicedCount - readCount - overdueCount
-    )
+    emptyCount = Math.max(0, total - masteredCount - practicedCount - readCount - overdueCount)
     cells = [
       ...Array<ProgressCellState>(masteredCount).fill('mastered'),
       ...Array<ProgressCellState>(practicedCount).fill('practiced'),

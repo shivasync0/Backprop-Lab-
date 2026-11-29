@@ -114,7 +114,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                 <Link
                   href="/learn/attention-mechanisms/scaled-dot-product-attention"
                   data-testid="empty-start-cta"
-                  className="focus-ring rounded-none border-3 border-border bg-yellow px-3 py-1.5 font-mono text-label font-bold uppercase text-on-yellow shadow-hard-sm"
+                  className="focus-ring inline-flex min-h-[44px] items-center rounded-wobbly-sm border-2 border-border bg-yellow px-3 py-1.5 font-hand text-label font-bold text-on-yellow shadow-hard-sm"
                 >
                   NOTHING READ YET. START WITH ATTENTION.
                 </Link>

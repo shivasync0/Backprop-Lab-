@@ -14,10 +14,7 @@ export function Skeleton({ label = 'Loading', className, ...props }: SkeletonPro
       role="status"
       aria-label={label}
       aria-busy="true"
-      className={cn(
-        'hazard-stripes rounded-wobbly-sm border-2 border-border bg-paper',
-        className
-      )}
+      className={cn('hazard-stripes rounded-wobbly-sm border-2 border-border bg-paper', className)}
       {...props}
     >
       <span className="sr-only">{label}</span>

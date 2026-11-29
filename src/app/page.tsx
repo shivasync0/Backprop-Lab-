@@ -15,8 +15,8 @@ import { ProgressBlock, Stamp, Tag } from '@/components/ui'
 export default function HomePage() {
   return (
     <RoughShapeBudgetProvider>
-      <main id="main" className="min-h-screen bg-transparent text-ink">
-        <div className="mx-auto max-w-7xl border-x-0 border-border bg-paper/95 xl:border-x-2">
+      <main id="main" className="min-h-screen overflow-x-hidden bg-transparent text-ink">
+        <div className="bg-paper/95 mx-auto max-w-7xl border-x-0 border-border xl:border-x-2">
           {/* ── HERO: ONE CLEAR PROMISE, ONE PRIMARY CTA, ATTENTION SKETCH ── */}
           <section
             aria-labelledby="hero-heading"
@@ -55,8 +55,8 @@ export default function HomePage() {
 
               <p className="max-w-prose font-serif text-prose text-ink">
                 Most engineers nod at an attention equation and move on. Backprop Lab pairs worked
-                numbers, in-browser NumPy execution, and server-graded checks so only proven
-                mastery turns green. No login wall to start.
+                numbers, in-browser NumPy execution, and server-graded checks so only proven mastery
+                turns green. No login wall to start.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">

@@ -13,13 +13,11 @@ test.describe('Home page printed-form layout', () => {
       backgroundColor: getComputedStyle(el).backgroundColor,
     }))
     expect(topBarStyles.position).toBe('sticky')
-    expect(topBarStyles.backgroundColor).toBe('rgb(0, 0, 0)')
+    expect(topBarStyles.backgroundColor).toBe('rgb(31, 42, 68)')
 
-    // Asymmetric hero with single -3deg decorative sticker
-    const sticker = page.getByTestId('hero-sticker')
-    await expect(sticker).toBeVisible()
-    const stickerTransform = await sticker.evaluate((el) => getComputedStyle(el).transform)
-    expect(stickerTransform).not.toBe('none')
+    // Asymmetric hero with attention matrix sketch
+    await expect(page.getByTestId('landing-live-demo')).toBeVisible()
+    await expect(page.getByTestId('landing-dashboard-preview')).toBeVisible()
 
     // Outline-stroked section numerals behind headers
     const numeral = page.getByTestId('section-numeral-01')
@@ -29,7 +27,7 @@ test.describe('Home page printed-form layout', () => {
       webkitTextStrokeWidth: getComputedStyle(el).getPropertyValue('-webkit-text-stroke-width'),
     }))
     expect(numeralStroke.color).toBe('rgba(0, 0, 0, 0)')
-    expect(numeralStroke.webkitTextStrokeWidth).toBe('2px')
+    expect(numeralStroke.webkitTextStrokeWidth).toBe('1.5px')
 
     // Prose paragraphs must stay flat and quiet
     const proseRotations = await page.evaluate(() =>

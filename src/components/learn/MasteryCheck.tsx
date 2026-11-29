@@ -659,8 +659,8 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
           )}
           {hintStep >= 3 && (
             <p className="mt-1 font-hand text-base text-pencil">
-              Full worked explanation unlocks right after you click SUBMIT CHECK (graded
-              server-side so answers stay honest).
+              Full worked explanation unlocks right after you click SUBMIT CHECK (graded server-side
+              so answers stay honest).
             </p>
           )}
         </div>

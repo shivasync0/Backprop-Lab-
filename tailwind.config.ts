@@ -50,8 +50,14 @@ const config: Config = {
       },
       // Modular 1.25 type scale anchored at 16px / 18px prose
       fontSize: {
-        display: ['clamp(2.44rem,5vw + 1rem,4.77rem)', { lineHeight: '1.02', letterSpacing: '0.01em' }],
-        h1: ['clamp(1.95rem,3.5vw + 0.75rem,3.05rem)', { lineHeight: '1.08', letterSpacing: '0.01em' }],
+        display: [
+          'clamp(2.44rem,5vw + 1rem,4.77rem)',
+          { lineHeight: '1.02', letterSpacing: '0.01em' },
+        ],
+        h1: [
+          'clamp(1.95rem,3.5vw + 0.75rem,3.05rem)',
+          { lineHeight: '1.08', letterSpacing: '0.01em' },
+        ],
         h2: ['clamp(1.56rem,2.5vw + 0.5rem,2.44rem)', { lineHeight: '1.15' }],
         h3: ['clamp(1.25rem,1.5vw + 0.5rem,1.56rem)', { lineHeight: '1.22' }],
         label: ['0.875rem', { lineHeight: '1.35', letterSpacing: '0.03em' }],

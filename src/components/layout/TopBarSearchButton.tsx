@@ -24,10 +24,10 @@ export function TopBarSearchButton() {
         data-testid="topbar-search-button"
         onClick={() => setOpen(true)}
         aria-label="Search formulas and sections"
-        className="focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-wobbly-sm border-2 border-on-band bg-band px-2.5 py-1 font-hand text-label font-bold text-on-band hover:bg-yellow hover:text-on-yellow"
+        className="focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-wobbly-sm border-2 border-on-band bg-band px-2 py-1 font-hand text-label font-bold text-on-band hover:bg-yellow hover:text-on-yellow"
       >
-        <span>SEARCH</span>
-        <kbd className="hidden font-mono text-xs opacity-80 lg:inline">⌘K</kbd>
+        <span className="hidden sm:inline">SEARCH</span>
+        <kbd className="font-mono text-xs opacity-90">⌘K</kbd>
       </button>
 
       <CommandPalette open={open} onClose={() => setOpen(false)} />

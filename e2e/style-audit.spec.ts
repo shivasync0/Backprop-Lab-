@@ -102,7 +102,9 @@ test.describe('STYLE.md visual, mobile tap-target & reduced-motion audit', () =>
   })
 
   test('captures screenshots at 360px, 768px, and 1280px', async ({ page }) => {
+    test.setTimeout(90_000)
     mkdirSync(SCREENSHOT_DIR, { recursive: true })
+    mkdirSync(join(process.cwd(), 'docs', 'after'), { recursive: true })
 
     const viewports = [
       { name: '360', width: 360, height: 800 },
@@ -111,6 +113,7 @@ test.describe('STYLE.md visual, mobile tap-target & reduced-motion audit', () =>
     ]
     const pages = [
       { slug: 'home', route: '/' },
+      { slug: 'learn', route: '/learn' },
       { slug: 'formula', route: '/learn/probability-and-entropy/cross-entropy' },
       { slug: 'dashboard', route: '/dashboard' },
       { slug: 'design', route: '/design' },
@@ -125,6 +128,15 @@ test.describe('STYLE.md visual, mobile tap-target & reduced-motion audit', () =>
           path: join(SCREENSHOT_DIR, `${target.slug}-${vp.name}.png`),
           fullPage: false,
         })
+        if (
+          (vp.name === '360' || vp.name === '1280') &&
+          ['home', 'learn', 'formula', 'dashboard'].includes(target.slug)
+        ) {
+          await page.screenshot({
+            path: join(process.cwd(), 'docs', 'after', `${target.slug}-${vp.name}.png`),
+            fullPage: true,
+          })
+        }
       }
     }
   })

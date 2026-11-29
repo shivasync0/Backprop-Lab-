@@ -6,16 +6,16 @@ export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
 
 const CELL_HEX: Record<ProgressCellState, string> = {
-  mastered: '#00E676',
-  practiced: '#3D5AFE',
-  read: '#FFD600',
-  overdue: '#FF3B30',
-  empty: '#F4F0E6',
+  mastered: '#1FA463',
+  practiced: '#2F6FED',
+  read: '#FFE066',
+  overdue: '#E5484D',
+  empty: '#FBF7EE',
 }
 
 /**
  * Pure Satori-compatible flexbox JSX for the 1200x630 public profile Open Graph card:
- * - Paper background (#F4F0E6), thick black border, hard offset shadow
+ * - Warm notebook paper background (#FBF7EE), pen-ink border (#1F2A44), offset shadow
  * - Display name in monospace
  * - Stamped BACKPROP LAB wordmark in top-right corner
  * - Giant mastered count
@@ -30,9 +30,9 @@ export function renderPublicProfileOgElement(profile: PublicProfileData) {
         width: '1200px',
         height: '630px',
         display: 'flex',
-        backgroundColor: '#F4F0E6',
+        backgroundColor: '#FBF7EE',
         padding: '32px',
-        color: '#000000',
+        color: '#1F2A44',
         fontFamily: 'sans-serif',
       }}
     >
@@ -43,9 +43,10 @@ export function renderPublicProfileOgElement(profile: PublicProfileData) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#F4F0E6',
-          border: '6px solid #000000',
-          boxShadow: '12px 12px 0 #000000',
+          backgroundColor: '#FBF7EE',
+          border: '4px solid #1F2A44',
+          borderRadius: '24px 6px 20px 6px / 6px 20px 6px 24px',
+          boxShadow: '10px 10px 0 #1F2A44',
           padding: '34px 40px',
         }}
       >

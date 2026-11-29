@@ -5,6 +5,7 @@ export type StampStatus = 'UNSEEN' | 'READ' | 'PRACTICED' | 'MASTERED' | 'OVERDU
 export interface StampProps {
   status: StampStatus
   animate?: boolean
+  testId?: string
   className?: string
 }
 
@@ -19,10 +20,10 @@ const STAMP_CLASSES: Record<StampStatus, string> = {
 /**
  * Hand-stamped status badge rotated at most 3 degrees.
  */
-export function Stamp({ status, animate = false, className }: StampProps) {
+export function Stamp({ status, animate = false, testId, className }: StampProps) {
   return (
     <span
-      data-testid="formula-state-stamp"
+      data-testid={testId}
       data-state={status}
       className={cn(
         'inline-flex shrink-0 select-none items-center rounded-wobbly-sm border-2 border-border px-3 py-1 font-hand text-label font-bold uppercase shadow-hard-sm',

@@ -313,9 +313,9 @@ describe('Open Graph ImageResponse (1200x630 brutalist card)', () => {
     }
 
     const elementJson = JSON.stringify(renderPublicProfileOgElement(profile))
-    expect(elementJson).toContain('#F4F0E6') // paper background
-    expect(elementJson).toContain('#000000') // thick black border
-    expect(elementJson).toContain('12px 12px 0 #000000') // offset shadow
+    expect(elementJson).toContain('#FBF7EE') // notebook paper background
+    expect(elementJson).toContain('#1F2A44') // pen-ink border
+    expect(elementJson).toContain('10px 10px 0 #1F2A44') // offset shadow
     expect(elementJson).toContain('BACKPROP LAB') // corner stamped wordmark
     expect(elementJson).toContain('ADA LOVELACE') // mono display name
 

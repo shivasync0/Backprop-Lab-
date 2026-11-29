@@ -8,12 +8,15 @@ import {
   Input,
   ProgressBlock,
   Skeleton,
+  Stamp,
   Tabs,
   Tag,
+  TallyStreak,
   Toast,
   type ToastVariant,
 } from '@/components/ui'
-import { SectionHeader } from '@/components/layout'
+import { DoodleAttentionMatrix, DoodleLightbulb, DoodleStar } from '@/components/drawing'
+import { ReadableModeToggle, SectionHeader } from '@/components/layout'
 import { ALL_CONTRAST_PAIRS, contrastRatio } from '@/lib/design-tokens'
 import { cn } from '@/lib/utils'
 
@@ -376,7 +379,27 @@ function ThemeSpecimen({ theme, widthMode }: ThemeSpecimenProps) {
             </div>
           </div>
 
-          {/* 12. Section Header (Outline-stroked numerals 01–20) */}
+          {/* 12. TallyStreak, Stamps & SVG Doodles */}
+          <div className="space-y-3 border-t-2 border-border pt-6">
+            <h3 className="font-hand text-h3 font-bold text-ink">
+              12. TallyStreak, Stamps &amp; Static Doodles
+            </h3>
+            <div className="flex flex-wrap items-center gap-4">
+              <TallyStreak days={7} freezes={1} />
+              <Stamp status="UNSEEN" />
+              <Stamp status="READ" />
+              <Stamp status="PRACTICED" />
+              <Stamp status="MASTERED" />
+              <Stamp status="OVERDUE" />
+            </div>
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <DoodleAttentionMatrix className="h-20 w-20" />
+              <DoodleLightbulb />
+              <DoodleStar />
+            </div>
+          </div>
+
+          {/* 13. Section Header (Outline-stroked numerals 01–20) */}
           <div className="space-y-3 border-t-3 border-border pt-6">
             <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
               12. Section Headers (01–20)
@@ -417,25 +440,26 @@ export function DesignShowcase() {
     <main id="main" className="min-h-screen bg-paper px-4 py-6 text-ink sm:px-6 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-7xl space-y-8">
         {/* Top Hero Banner */}
-        <header className="space-y-4 border-b-3 border-border pb-6">
+        <header className="space-y-4 border-b-2 border-border pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Tag variant="read">BACKPROP LAB · STYLE.MD</Tag>
             <span className="font-mono text-label uppercase text-ink">
-              0PX RADIUS · 3PX BORDER · 6PX SHADOW
+              NOTEBOOK PAPER · WOBBLY 2PX INK · 1.25 SCALE
             </span>
           </div>
 
-          <h1 className="font-heading text-display font-bold uppercase tracking-heading text-ink">
-            DESIGN SYSTEM
-          </h1>
+          <h1 className="font-display text-display tracking-heading text-ink">DESIGN SYSTEM</h1>
 
           <p className="max-w-prose font-serif text-prose text-ink">
-            Neo-brutalist component showcase. Built mobile-first at 360px and verified for WCAG AA
-            contrast across both light and inverted dark themes.
+            Hand-drawn notebook component showcase. Built mobile-first at 360px and verified for
+            WCAG AA contrast across light paper, dark chalkboard, and Readable sans mode.
           </p>
 
           {/* Interactive Filter Controls */}
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              <ReadableModeToggle />
+            </div>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Theme view">
               <span className="font-mono text-label font-bold uppercase text-ink">THEME:</span>
               {(['both', 'light', 'dark'] as const).map((option) => (

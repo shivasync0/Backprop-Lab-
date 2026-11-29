@@ -57,8 +57,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     if (!q) return all.slice(0, 10)
     return all
       .filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) || item.subtitle.toLowerCase().includes(q)
+        (item) => item.title.toLowerCase().includes(q) || item.subtitle.toLowerCase().includes(q)
       )
       .slice(0, 12)
   }, [query])
@@ -98,7 +97,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       aria-modal="true"
       aria-label="Search formulas and sections"
       data-testid="command-palette"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-band/60 px-4 pt-16 sm:pt-24"
+      className="bg-band/60 fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

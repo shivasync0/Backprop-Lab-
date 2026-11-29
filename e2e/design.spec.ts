@@ -14,12 +14,12 @@ test.describe('/design showcase', () => {
     )
     expect(overflow).toBe(true)
 
-    // Verify neo-brutalist zero border-radius rule on buttons & cards
+    // Verify notebook wobbly border-radius on buttons
     const buttonRadius = await page
       .getByRole('button', { name: 'PRIMARY YELLOW' })
       .first()
       .evaluate((el) => getComputedStyle(el).borderRadius)
-    expect(buttonRadius).toBe('0px')
+    expect(buttonRadius).toContain('125px')
   })
 
   test('supports interactive tabs, dialog, and live toast', async ({ page }) => {

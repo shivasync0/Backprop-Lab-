@@ -159,12 +159,54 @@ export function DoodleNeuralNet({ className }: DoodleProps) {
         strokeWidth="1.6"
         strokeLinecap="round"
       />
-      <circle cx="18" cy="16" r="5" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="18" cy="48" r="5" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="48" cy="12" r="5" fill="var(--color-blue)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="48" cy="32" r="5" fill="var(--color-blue)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="48" cy="52" r="5" fill="var(--color-blue)" stroke="currentColor" strokeWidth="2" />
-      <circle cx="78" cy="32" r="6" fill="var(--color-green)" stroke="currentColor" strokeWidth="2" />
+      <circle
+        cx="18"
+        cy="16"
+        r="5"
+        fill="var(--color-yellow)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        cx="18"
+        cy="48"
+        r="5"
+        fill="var(--color-yellow)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        cx="48"
+        cy="12"
+        r="5"
+        fill="var(--color-blue)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        cx="48"
+        cy="32"
+        r="5"
+        fill="var(--color-blue)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        cx="48"
+        cy="52"
+        r="5"
+        fill="var(--color-blue)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        cx="78"
+        cy="32"
+        r="6"
+        fill="var(--color-green)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
     </svg>
   )
 }
@@ -178,25 +220,153 @@ export function DoodleAttentionMatrix({ className }: DoodleProps) {
       fill="none"
       className={cn('h-32 w-32 text-ink', className)}
     >
-      <rect x="14" y="14" width="24" height="24" fill="var(--color-green)" stroke="currentColor" strokeWidth="2" />
-      <rect x="40" y="14" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
-      <rect x="66" y="14" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
-      <rect x="92" y="14" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
+      <rect
+        x="14"
+        y="14"
+        width="24"
+        height="24"
+        fill="var(--color-green)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="40"
+        y="14"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="66"
+        y="14"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="92"
+        y="14"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
 
-      <rect x="14" y="40" width="24" height="24" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" />
-      <rect x="40" y="40" width="24" height="24" fill="var(--color-green)" stroke="currentColor" strokeWidth="2" />
-      <rect x="66" y="40" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
-      <rect x="92" y="40" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
+      <rect
+        x="14"
+        y="40"
+        width="24"
+        height="24"
+        fill="var(--color-yellow)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="40"
+        y="40"
+        width="24"
+        height="24"
+        fill="var(--color-green)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="66"
+        y="40"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="92"
+        y="40"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
 
-      <rect x="14" y="66" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
-      <rect x="40" y="66" width="24" height="24" fill="var(--color-blue)" stroke="currentColor" strokeWidth="2" />
-      <rect x="66" y="66" width="24" height="24" fill="var(--color-green)" stroke="currentColor" strokeWidth="2" />
-      <rect x="92" y="66" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
+      <rect
+        x="14"
+        y="66"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="40"
+        y="66"
+        width="24"
+        height="24"
+        fill="var(--color-blue)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="66"
+        y="66"
+        width="24"
+        height="24"
+        fill="var(--color-green)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="92"
+        y="66"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
 
-      <rect x="14" y="92" width="24" height="24" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" />
-      <rect x="40" y="92" width="24" height="24" fill="var(--color-paper)" stroke="currentColor" strokeWidth="2" />
-      <rect x="66" y="92" width="24" height="24" fill="var(--color-blue)" stroke="currentColor" strokeWidth="2" />
-      <rect x="92" y="92" width="24" height="24" fill="var(--color-green)" stroke="currentColor" strokeWidth="2" />
+      <rect
+        x="14"
+        y="92"
+        width="24"
+        height="24"
+        fill="var(--color-yellow)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="40"
+        y="92"
+        width="24"
+        height="24"
+        fill="var(--color-paper)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="66"
+        y="92"
+        width="24"
+        height="24"
+        fill="var(--color-blue)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="92"
+        y="92"
+        width="24"
+        height="24"
+        fill="var(--color-green)"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
     </svg>
   )
 }
@@ -249,10 +419,7 @@ export function DoodleStickyNote({ className }: DoodleProps) {
 }
 
 /** 12. Hand-drawn tally marks (up to 5 per group) */
-export function DoodleTallyMarks({
-  count = 5,
-  className,
-}: DoodleProps & { count?: number }) {
+export function DoodleTallyMarks({ count = 5, className }: DoodleProps & { count?: number }) {
   const clamped = Math.max(0, Math.min(5, count))
   const xs = [6, 12, 18, 24]
   return (
@@ -272,12 +439,7 @@ export function DoodleTallyMarks({
         />
       ))}
       {clamped >= 5 && (
-        <path
-          d="M3 21 L29 7"
-          stroke="var(--color-red)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
+        <path d="M3 21 L29 7" stroke="var(--color-red)" strokeWidth="2.5" strokeLinecap="round" />
       )}
     </svg>
   )

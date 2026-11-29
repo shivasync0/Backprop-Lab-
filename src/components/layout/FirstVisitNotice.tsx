@@ -54,7 +54,7 @@ export function FirstVisitNotice({ forceVisibleForTest = false }: FirstVisitNoti
     <aside
       aria-label="First-visit tracking notice"
       data-testid="first-visit-notice"
-      className="fixed inset-x-0 bottom-[68px] z-30 w-full border-t-2 border-border bg-yellow px-3 py-3 text-on-yellow shadow-hard sm:px-6 md:bottom-0 lg:px-8"
+      className="relative z-30 w-full border-b-2 border-border bg-yellow px-3 py-3 text-on-yellow shadow-hard sm:px-6 md:fixed md:inset-x-0 md:bottom-0 md:z-40 md:border-b-0 md:border-t-2 lg:px-8"
     >
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 space-y-1">

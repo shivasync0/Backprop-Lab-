@@ -136,7 +136,7 @@ export function FormulaReaderShell({
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl border-x-0 border-border bg-paper/95 xl:border-x-2">
+      <div className="bg-paper/95 mx-auto max-w-7xl border-x-0 border-border xl:border-x-2">
         {/* Mobile collapsible contents drawer */}
         <div className="border-b-2 border-border p-3 lg:hidden">
           <button

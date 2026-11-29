@@ -133,14 +133,20 @@ export function RoughBox({
     const gen = rough.generator()
     const seed = hashSeed(id)
     const pad = 3
-    const rect = gen.rectangle(pad, pad, Math.max(8, size.w - pad * 2), Math.max(8, size.h - pad * 2), {
-      seed,
-      stroke,
-      strokeWidth,
-      roughness,
-      bowing: 1.1,
-      ...(fill ? { fill, fillStyle, hachureGap: 6 } : {}),
-    })
+    const rect = gen.rectangle(
+      pad,
+      pad,
+      Math.max(8, size.w - pad * 2),
+      Math.max(8, size.h - pad * 2),
+      {
+        seed,
+        stroke,
+        strokeWidth,
+        roughness,
+        bowing: 1.1,
+        ...(fill ? { fill, fillStyle, hachureGap: 6 } : {}),
+      }
+    )
     return drawableToPaths(gen, rect, stroke)
   }, [allowed, id, size.w, size.h, stroke, strokeWidth, roughness, fill, fillStyle])
 
@@ -149,11 +155,7 @@ export function RoughBox({
       ref={containerRef}
       data-rough-id={id}
       data-rough-fallback={allowed ? undefined : 'tier1'}
-      className={cn(
-        'relative',
-        !allowed && 'notebook-wobbly bg-paper',
-        className
-      )}
+      className={cn('relative', !allowed && 'notebook-wobbly bg-paper', className)}
     >
       {allowed && (
         <svg

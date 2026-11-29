@@ -107,19 +107,12 @@ export function OnboardingWizard() {
   const rec = RECOMMENDATIONS[goal][level]
 
   return (
-    <Card
-      taped
-      data-testid="onboarding-wizard"
-      className="mx-4 my-6 sm:mx-6 lg:mx-8"
-      padding="md"
-    >
+    <Card taped data-testid="onboarding-wizard" className="mx-4 my-6 sm:mx-6 lg:mx-8" padding="md">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-border pb-3">
         <div className="flex items-center gap-2">
           <DoodleLightbulb className="h-6 w-6 shrink-0" />
           <Tag variant="read">STEP {step} OF 3</Tag>
-          <span className="font-hand text-label font-bold text-ink">
-            PICK YOUR STUDY PATH
-          </span>
+          <span className="font-hand text-label font-bold text-ink">PICK YOUR STUDY PATH</span>
         </div>
         <button
           type="button"
@@ -132,9 +125,7 @@ export function OnboardingWizard() {
 
       {step === 1 && (
         <div className="mt-4 space-y-4">
-          <h3 className="font-hand text-h3 font-bold text-ink">
-            WHAT ARE YOU STUDYING FOR?
-          </h3>
+          <h3 className="font-hand text-h3 font-bold text-ink">WHAT ARE YOU STUDYING FOR?</h3>
           <div className="flex flex-wrap gap-3">
             {(
               [

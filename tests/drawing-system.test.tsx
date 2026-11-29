@@ -61,9 +61,15 @@ describe('Three-tier notebook drawing system', () => {
       </RoughShapeBudgetProvider>
     )
 
-    expect(container.querySelector('[data-rough-id="b1"]')?.getAttribute('data-rough-fallback')).toBeNull()
-    expect(container.querySelector('[data-rough-id="b2"]')?.getAttribute('data-rough-fallback')).toBeNull()
-    expect(container.querySelector('[data-rough-id="b3"]')?.getAttribute('data-rough-fallback')).toBe('tier1')
+    expect(
+      container.querySelector('[data-rough-id="b1"]')?.getAttribute('data-rough-fallback')
+    ).toBeNull()
+    expect(
+      container.querySelector('[data-rough-id="b2"]')?.getAttribute('data-rough-fallback')
+    ).toBeNull()
+    expect(
+      container.querySelector('[data-rough-id="b3"]')?.getAttribute('data-rough-fallback')
+    ).toBe('tier1')
   })
 
   it('renders all 12 static inline SVG doodles with aria-hidden="true" and zero feTurbulence filters', () => {

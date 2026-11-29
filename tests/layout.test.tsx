@@ -50,7 +50,9 @@ describe('Editorial layout primitives', () => {
   it('renders HomePage notebook layout with live demo, dashboard preview, and flat prose', () => {
     const { container } = render(<HomePage />)
 
-    expect(screen.getByRole('heading', { name: /READ THE MATH\. RUN IT\. PROVE IT\./i })).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: /READ THE MATH\. RUN IT\. PROVE IT\./i })
+    ).toBeTruthy()
     expect(screen.getByTestId('landing-live-demo')).toBeTruthy()
     expect(screen.getByTestId('landing-dashboard-preview')).toBeTruthy()
     expect(screen.getByTestId('section-numeral-01')).toBeTruthy()
