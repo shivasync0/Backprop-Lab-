@@ -68,6 +68,31 @@ export function gradeNumeric(question: NumericQuizQuestion, answer: SubmittedAns
 }
 
 /**
+ * Grades a single quiz question (used by both 3-question mastery checks and 1-question reviews).
+ */
+export function gradeSingleQuestion(
+  question: FormulaQuizQuestion,
+  answer: SubmittedAnswer,
+  questionIndex: number
+): QuestionResult {
+  if (question.type === 'mcq') {
+    return {
+      questionIndex,
+      correct: gradeMcq(question, answer),
+      explanation: question.explanation ?? null,
+      correctIndex: question.correctIndex,
+    }
+  }
+
+  return {
+    questionIndex,
+    correct: gradeNumeric(question, answer),
+    explanation: question.explanation,
+    correctAnswer: question.answer,
+  }
+}
+
+/**
  * Grades a full 3-question quiz strictly on the server against `questions`
  * loaded from the server-side content index.
  */
@@ -81,27 +106,11 @@ export function gradeQuiz(
     )
   }
 
-  const results = questions.map((question, i): QuestionResult => {
-    const answer = answers[i]!
-
-    if (question.type === 'mcq') {
-      const correct = gradeMcq(question, answer)
-      return {
-        questionIndex: i,
-        correct,
-        explanation: question.explanation ?? null,
-        correctIndex: question.correctIndex,
-      }
-    }
-
-    const correct = gradeNumeric(question, answer)
-    return {
-      questionIndex: i,
-      correct,
-      explanation: question.explanation,
-      correctAnswer: question.answer,
-    }
-  }) as [QuestionResult, QuestionResult, QuestionResult]
+  const results = questions.map((question, i) => gradeSingleQuestion(question, answers[i]!, i)) as [
+    QuestionResult,
+    QuestionResult,
+    QuestionResult,
+  ]
 
   const score = results.filter((r) => r.correct).length
 

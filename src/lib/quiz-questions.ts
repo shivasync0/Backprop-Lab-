@@ -72,3 +72,16 @@ export function shuffleMcqOptions(
 
   return items
 }
+
+const STRICT_NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/
+
+/**
+ * Parses a numeric answer string strictly, rejecting empty strings, whitespace,
+ * trailing non-numeric characters (e.g. "2abc"), NaN, and Infinity.
+ */
+export function parseStrictFiniteNumber(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (!trimmed || !STRICT_NUMBER_RE.test(trimmed)) return null
+  const num = Number(trimmed)
+  return Number.isFinite(num) ? num : null
+}

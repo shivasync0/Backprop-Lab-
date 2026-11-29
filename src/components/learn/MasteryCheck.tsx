@@ -5,6 +5,7 @@ import { Button } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
 import { trackQuizStart, trackQuizSubmit } from '@/lib/client/eventTracker'
 import {
+  parseStrictFiniteNumber,
   shuffleMcqOptions,
   type ClientMcqQuestion,
   type ClientNumericQuestion,
@@ -36,15 +37,6 @@ interface QuizSubmitResponse {
   attemptsRemaining?: number
   results: QuestionResult[]
   error?: string
-}
-
-const STRICT_NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/
-
-function parseStrictFiniteNumber(raw: string): number | null {
-  const trimmed = raw.trim()
-  if (!trimmed || !STRICT_NUMBER_RE.test(trimmed)) return null
-  const num = Number(trimmed)
-  return Number.isFinite(num) ? num : null
 }
 
 function unshuffledOptions(
@@ -305,10 +297,14 @@ function ResultsPanel({
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent('backprop:formula-state', {
-        detail: { formulaId, state: response.newState },
+        detail: {
+          formulaId,
+          state: response.newState,
+          decayed: response.passed ? false : undefined,
+        },
       })
     )
-  }, [formulaId, response.newState])
+  }, [formulaId, response.newState, response.passed])
 
   return (
     <div className="space-y-6" data-testid="quiz-results">

@@ -32,8 +32,8 @@ function mapProgressStatus(status: string | null | undefined): FormulaLearningSt
 }
 
 /**
- * Hydrates the formula's persisted learning state from Supabase (if configured)
- * and promotes UNSEEN -> READ immediately when useReadTracker emits read_complete.
+ * Hydrates the formula's persisted learning state (and decayed flag) from Supabase (if configured)
+ * and promotes UNSEEN -> READ -> PRACTICED -> MASTERED immediately on client events.
  */
 export function LiveFormulaStateStamp({
   formulaId,
@@ -41,9 +41,11 @@ export function LiveFormulaStateStamp({
   className,
 }: LiveFormulaStateStampProps) {
   const [state, setState] = useState<FormulaLearningState>(initialState)
+  const [decayed, setDecayed] = useState<boolean>(false)
 
   useEffect(() => {
     setState(initialState)
+    setDecayed(false)
   }, [formulaId, initialState])
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export function LiveFormulaStateStamp({
         if (!active || !data.user) return
         const { data: progressRow } = await supabase
           .from('progress')
-          .select('status')
+          .select('status, is_decayed')
           .eq('user_id', data.user.id)
           .eq('formula_id', formulaId)
           .maybeSingle()
@@ -63,15 +65,26 @@ export function LiveFormulaStateStamp({
         if (!active || !progressRow) return
         const mapped = mapProgressStatus(progressRow.status)
         setState((prev) => (STATE_RANK[mapped] > STATE_RANK[prev] ? mapped : prev))
+        setDecayed(Boolean(progressRow.is_decayed))
       })
     }
 
     function handleStateEvent(event: Event) {
-      const detail = (event as CustomEvent<{ formulaId?: string; state?: FormulaLearningState }>)
-        .detail
-      if (!detail || detail.formulaId !== formulaId || !detail.state) return
-      const nextState = detail.state
-      setState((prev) => (STATE_RANK[nextState] > STATE_RANK[prev] ? nextState : prev))
+      const detail = (
+        event as CustomEvent<{
+          formulaId?: string
+          state?: FormulaLearningState
+          decayed?: boolean
+        }>
+      ).detail
+      if (!detail || detail.formulaId !== formulaId) return
+      if (detail.state) {
+        const nextState = detail.state
+        setState((prev) => (STATE_RANK[nextState] > STATE_RANK[prev] ? nextState : prev))
+      }
+      if (typeof detail.decayed === 'boolean') {
+        setDecayed(detail.decayed)
+      }
     }
 
     window.addEventListener('backprop:formula-state', handleStateEvent)
@@ -81,5 +94,17 @@ export function LiveFormulaStateStamp({
     }
   }, [formulaId])
 
-  return <FormulaStateStamp state={state} className={className} />
+  return (
+    <div className="flex shrink-0 flex-col items-end gap-2">
+      <FormulaStateStamp state={state} className={className} />
+      {decayed && (
+        <span
+          data-testid="formula-decayed-badge"
+          className="inline-block rounded-none border-2 border-border bg-red px-2 py-0.5 font-mono text-label font-bold uppercase text-on-red"
+        >
+          DECAYED
+        </span>
+      )}
+    </div>
+  )
 }

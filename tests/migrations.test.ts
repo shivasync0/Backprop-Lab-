@@ -63,6 +63,8 @@ describe('Supabase SQL migrations & RLS policies', () => {
     expect(combinedSql).toMatch(/on public\.events \(user_id, created_at\)/i)
     expect(combinedSql).toMatch(/on public\.events \(formula_id, type\)/i)
     expect(combinedSql).toMatch(/freezes_available int not null default 1/i)
+    expect(combinedSql).toMatch(/review_interval_days int not null default 1/i)
+    expect(combinedSql).toMatch(/is_decayed boolean not null default false/i)
     expect(combinedSql).toMatch(/primary key \(user_id, badge_id\)/i)
     expect(combinedSql).toMatch(/primary key \(user_id, topic\)/i)
   })

@@ -48,6 +48,9 @@ export interface Database {
           mastered_at: string | null
           last_reviewed_at: string | null
           next_review_at: string | null
+          review_interval_days: number
+          is_decayed: boolean
+          review_count: number
         }
         Insert: {
           user_id: string
@@ -59,6 +62,9 @@ export interface Database {
           mastered_at?: string | null
           last_reviewed_at?: string | null
           next_review_at?: string | null
+          review_interval_days?: number
+          is_decayed?: boolean
+          review_count?: number
         }
         Update: {
           user_id?: string
@@ -70,6 +76,9 @@ export interface Database {
           mastered_at?: string | null
           last_reviewed_at?: string | null
           next_review_at?: string | null
+          review_interval_days?: number
+          is_decayed?: boolean
+          review_count?: number
         }
         Relationships: []
       }

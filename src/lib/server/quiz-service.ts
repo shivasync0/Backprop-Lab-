@@ -134,6 +134,12 @@ export async function updateProgressAfterQuiz(
       mastered_at: nextMasteredAt,
       last_reviewed_at: lastReviewedAt,
       next_review_at: nextReviewAt,
+      ...(passed
+        ? {
+            review_interval_days: 1,
+            is_decayed: false,
+          }
+        : {}),
     },
     { onConflict: 'user_id,formula_id' }
   )
