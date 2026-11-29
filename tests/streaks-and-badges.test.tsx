@@ -33,6 +33,8 @@ import type { Database } from '@/types'
 vi.mock('server-only', () => ({}))
 
 import { recordQualifyingActivity } from '@/lib/server/gamification-service'
+import { processEventsBatch } from '@/lib/server/events-service'
+import { processQuizSubmission } from '@/lib/server/quiz-service'
 
 afterEach(() => {
   cleanup()
@@ -259,6 +261,56 @@ describe('Streak pure calendar date logic & freeze rules', () => {
     expect(day17.freezeRefilled).toBe(true)
     expect(day17.freezeRefilledOn).toBe('2026-11-17')
   })
+
+  it('handles DST transitions (23h spring-forward and 25h fall-back), UTC+13 rollover, and invalid timezone fallback', () => {
+    // America/New_York Spring Forward on 2026-03-08 (23-hour day) & Fall Back on 2026-11-01 (25-hour day)
+    const beforeSpring = computeUpdatedStreak(
+      {
+        current: 2,
+        longest: 2,
+        lastActiveDate: '2026-03-07',
+        freezesAvailable: 1,
+        freezeRefilledOn: '2026-03-01',
+      },
+      '2026-03-09T03:30:00Z', // 23:30 EDT on 2026-03-08 -> next local day (+1)
+      'America/New_York'
+    )
+    expect(beforeSpring.lastActiveDate).toBe('2026-03-08')
+    expect(beforeSpring.outcome).toBe('incremented')
+    expect(beforeSpring.current).toBe(3)
+
+    const fallBack = computeUpdatedStreak(
+      beforeSpring,
+      '2026-11-01T05:30:00Z', // 01:30 EDT on 2026-11-01 -> missed months -> reset
+      'America/New_York'
+    )
+    const fallBackLateSameDay = computeUpdatedStreak(
+      fallBack,
+      '2026-11-02T04:30:00Z', // 23:30 EST on 2026-11-01 -> STILL 2026-11-01 in NY despite 23h UTC difference!
+      'America/New_York'
+    )
+    expect(fallBackLateSameDay.lastActiveDate).toBe('2026-11-01')
+    expect(fallBackLateSameDay.outcome).toBe('same-day')
+
+    // Pacific/Auckland (+13:00 DST): 2026-11-29T10:30:00Z is already 2026-11-29 23:30; 11:30Z is 2026-11-30 00:30
+    const aucklandNext = computeUpdatedStreak(
+      {
+        current: 4,
+        longest: 4,
+        lastActiveDate: '2026-11-29',
+        freezesAvailable: 1,
+        freezeRefilledOn: '2026-11-01',
+      },
+      '2026-11-29T11:30:00Z',
+      'Pacific/Auckland'
+    )
+    expect(aucklandNext.lastActiveDate).toBe('2026-11-30')
+    expect(aucklandNext.outcome).toBe('incremented')
+
+    // Invalid timezone falls back safely to default Asia/Kolkata (+05:30)
+    const invalidTz = computeUpdatedStreak(null, '2026-11-28T19:00:00Z', 'Mars/Olympus_Mons')
+    expect(invalidTz.lastActiveDate).toBe('2026-11-29')
+  })
 })
 
 // ── Badge Definitions & Evaluator Tests ──────────────────────────────────────
@@ -478,5 +530,166 @@ describe('recordQualifyingActivity server persistence & BadgeToastHost', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }))
     expect(screen.queryByTestId('badge-sticker-toast')).toBeNull()
+  })
+
+  it('invokes streak & badge server updater only on qualifying events (read_complete, snippet_run, passed quiz)', async () => {
+    const recordedKinds: string[] = []
+    const recordActivity = vi.fn(
+      async (_admin: SupabaseClient<Database>, _userId: string, kind: string) => {
+        recordedKinds.push(kind)
+        return {
+          streak: {
+            current: 1,
+            longest: 1,
+            lastActiveDate: '2026-11-29',
+            freezesAvailable: 1,
+            freezeRefilledOn: '2026-11-29',
+            outcome: 'initialized' as const,
+            freezeRefilled: false,
+            freezeConsumed: false,
+          },
+          awardedBadges: [],
+        }
+      }
+    )
+
+    const eventsAdmin = {
+      from: (table: string) => {
+        if (table === 'events') {
+          return { upsert: async () => ({ error: null }) }
+        }
+        if (table === 'progress') {
+          return {
+            upsert: () => ({
+              select: async () => ({ data: [{ formula_id: 'cross-entropy' }], error: null }),
+            }),
+            update: () => {
+              const chain = {
+                eq: () => chain,
+                in: () => chain,
+                select: async () => ({ data: [], error: null }),
+              }
+              return chain
+            },
+          }
+        }
+        throw new Error(`Unexpected table ${table}`)
+      },
+    } as unknown as SupabaseClient<Database>
+
+    // Non-qualifying events -> recordActivity NOT called
+    await processEventsBatch(
+      {
+        events: [
+          {
+            client_event_id: '11111111-1111-4111-8111-111111111111',
+            type: 'page_view',
+            formula_id: 'cross-entropy',
+          },
+          {
+            client_event_id: '22222222-2222-4222-8222-222222222222',
+            type: 'snippet_edit',
+            formula_id: 'cross-entropy',
+          },
+        ],
+      },
+      {
+        getAuthenticatedUser: async () => ({ id: 'user-q' }),
+        getAdminClient: () => eventsAdmin,
+        recordActivity,
+      }
+    )
+    expect(recordActivity).not.toHaveBeenCalled()
+
+    // Qualifying read_complete & snippet_run -> recordActivity called for both
+    await processEventsBatch(
+      {
+        events: [
+          {
+            client_event_id: '33333333-3333-4333-8333-333333333333',
+            type: 'read_complete',
+            formula_id: 'cross-entropy',
+          },
+          {
+            client_event_id: '44444444-4444-4444-8444-444444444444',
+            type: 'snippet_run',
+            formula_id: 'cross-entropy',
+          },
+        ],
+      },
+      {
+        getAuthenticatedUser: async () => ({ id: 'user-q' }),
+        getAdminClient: () => eventsAdmin,
+        recordActivity,
+      }
+    )
+    expect(recordedKinds).toEqual(['read_complete', 'snippet_run'])
+
+    // Quiz fail (< 2/3) does NOT call recordActivity; quiz pass (>= 2/3) DOES call recordActivity('quiz_pass')
+    const quizAdmin = {
+      from: (table: string) => {
+        if (table === 'quiz_attempts') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  gte: async () => ({ count: 0, error: null }),
+                }),
+              }),
+            }),
+            insert: async () => ({ error: null }),
+          }
+        }
+        if (table === 'progress') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: async () => ({ data: null, error: null }),
+                }),
+              }),
+            }),
+            upsert: async () => ({ error: null }),
+          }
+        }
+        throw new Error(`Unexpected quiz table ${table}`)
+      },
+    } as unknown as SupabaseClient<Database>
+
+    const failQuiz = await processQuizSubmission(
+      {
+        formulaId: 'cross-entropy',
+        answers: [
+          { type: 'mcq', selectedIndex: 3 },
+          { type: 'mcq', selectedIndex: 0 },
+          { type: 'numeric', value: 99 },
+        ],
+      },
+      {
+        getAuthenticatedUser: async () => ({ id: 'user-q' }),
+        getAdminClient: () => quizAdmin,
+        recordActivity,
+      }
+    )
+    expect(failQuiz.status).toBe(200)
+    expect(recordedKinds).toEqual(['read_complete', 'snippet_run'])
+
+    const passQuiz = await processQuizSubmission(
+      {
+        formulaId: 'cross-entropy',
+        answers: [
+          { type: 'mcq', selectedIndex: 0 },
+          { type: 'mcq', selectedIndex: 2 },
+          { type: 'numeric', value: 2 },
+        ],
+      },
+      {
+        getAuthenticatedUser: async () => ({ id: 'user-q' }),
+        getAdminClient: () => quizAdmin,
+        recordActivity,
+      }
+    )
+    expect(passQuiz.status).toBe(200)
+    expect(recordedKinds).toEqual(['read_complete', 'snippet_run', 'quiz_pass'])
   })
 })
