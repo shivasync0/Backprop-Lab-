@@ -9,8 +9,8 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /**
- * Heavy bottom-border neo-brutalist text input with a 4px solid blue focus
- * outline offset by 2px and high-contrast error badge.
+ * Pen-underline notebook input with a 3px solid pen-blue focus ring offset 2px
+ * and red-pencil error state.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
@@ -39,10 +39,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div className={cn('w-full space-y-2', containerClassName)}>
       {label && (
-        <label
-          htmlFor={inputId}
-          className="block font-mono text-label font-bold uppercase text-ink"
-        >
+        <label htmlFor={inputId} className="block font-hand text-label font-bold text-ink">
           {label}
         </label>
       )}
@@ -54,8 +51,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'w-full rounded-none border-0 border-b-4 bg-paper px-3 py-2.5 font-mono text-base text-ink placeholder:text-ink placeholder:opacity-65',
-          'focus:outline focus:outline-4 focus:outline-offset-2 focus:outline-blue',
+          'min-h-[44px] w-full rounded-none border-0 border-b-3 bg-transparent px-3 py-2 font-mono text-base text-ink placeholder:text-pencil',
+          'focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-blue',
           error ? 'border-b-red focus:border-b-red' : 'border-b-border focus:border-b-blue',
           disabled && 'cursor-not-allowed opacity-50',
           className
@@ -64,7 +61,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       />
 
       {hint && !error && (
-        <p id={hintId} className="font-mono text-label uppercase text-ink">
+        <p id={hintId} className="font-hand text-label text-pencil">
           {hint}
         </p>
       )}
@@ -73,7 +70,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         <p
           id={errorId}
           role="alert"
-          className="inline-block rounded-none border-3 border-border bg-red px-2.5 py-1 font-mono text-label font-bold uppercase text-on-red"
+          className="inline-block rounded-wobbly-sm border-2 border-border bg-red px-2.5 py-1 font-hand text-label font-bold text-on-red"
         >
           {error}
         </p>

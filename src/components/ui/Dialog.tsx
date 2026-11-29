@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { DoodleTapeStrip } from '@/components/drawing'
 import { cn } from '@/lib/utils'
 
 export interface DialogProps {
@@ -8,22 +9,21 @@ export interface DialogProps {
   onClose: () => void
   title: string
   description?: string
-  children: ReactNode
   footer?: ReactNode
+  children?: ReactNode
   className?: string
 }
 
 /**
- * Native HTML <dialog> modal with hard 6px offset shadow, 3px border,
- * built-in Escape/focus-trap behavior via showModal(), and backdrop dismiss.
+ * Sticky-note modal dialog using native <dialog>.showModal() for focus trap & Escape.
  */
 export function Dialog({
   open,
   onClose,
   title,
   description,
-  children,
   footer,
+  children,
   className,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -31,27 +31,27 @@ export function Dialog({
   const descriptionId = useId()
 
   useEffect(() => {
-    const el = dialogRef.current
-    if (!el) return
+    const dialog = dialogRef.current
+    if (!dialog) return
 
     if (open) {
-      if (!el.open) {
-        if (typeof el.showModal === 'function') {
-          el.showModal()
+      if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal()
         } else {
-          el.setAttribute('open', '')
+          dialog.setAttribute('open', '')
         }
       }
-    } else if (el.open) {
-      if (typeof el.close === 'function') {
-        el.close()
+    } else if (dialog.open) {
+      if (typeof dialog.close === 'function') {
+        dialog.close()
       } else {
-        el.removeAttribute('open')
+        dialog.removeAttribute('open')
       }
     }
   }, [open])
 
-  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+  function handleBackdropClick(event: React.MouseEvent<HTMLDialogElement>) {
     if (event.target === dialogRef.current) {
       onClose()
     }
@@ -68,22 +68,26 @@ export function Dialog({
       }}
       onClick={handleBackdropClick}
       className={cn(
-        'rounded-none border-3 border-border bg-paper p-0 text-ink shadow-hard',
+        'm-auto overflow-visible rounded-wobbly border-2 border-border bg-paper text-ink shadow-hard',
         className
       )}
     >
-      <div className="flex items-center justify-between gap-4 border-b-3 border-border bg-paper px-4 py-3 sm:px-6">
-        <h2
-          id={titleId}
-          className="font-heading text-lg font-bold uppercase tracking-heading text-ink sm:text-xl"
-        >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2"
+      >
+        <DoodleTapeStrip />
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-b-2 border-border px-4 py-3 sm:px-6 sm:py-4">
+        <h2 id={titleId} className="font-display text-h3 tracking-heading text-ink">
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-none border-3 border-border bg-paper px-2.5 py-2 font-mono text-label font-bold uppercase text-ink shadow-hard-sm hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+          className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-wobbly-sm border-2 border-border bg-paper px-3 py-1.5 font-hand text-label font-bold text-ink shadow-hard-sm hover:rotate-1 hover:shadow-none active:translate-x-[2px] active:translate-y-[2px]"
         >
           CLOSE [X]
         </button>
@@ -99,7 +103,7 @@ export function Dialog({
       </div>
 
       {footer && (
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t-3 border-border bg-paper px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-end gap-3 border-t-2 border-border px-4 py-3 sm:px-6 sm:py-4">
           {footer}
         </div>
       )}

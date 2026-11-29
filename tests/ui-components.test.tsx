@@ -3,12 +3,15 @@ import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import {
   Button,
   Card,
+  CommandPalette,
   Dialog,
   Input,
   ProgressBlock,
   Skeleton,
+  Stamp,
   Tabs,
   Tag,
+  TallyStreak,
   Toast,
 } from '@/components/ui'
 import { DesignShowcase } from '@/components/design/DesignShowcase'
@@ -18,8 +21,8 @@ afterEach(() => {
   cleanup()
 })
 
-describe('Neo-brutalist UI components', () => {
-  it('renders Button variants with hard border/shadow classes and zero radius', () => {
+describe('Notebook UI components', () => {
+  it('renders Button variants with notebook wobbly border, hover wiggle, and 2px sink', () => {
     render(
       <div>
         <Button variant="primary">Run Python</Button>
@@ -34,19 +37,21 @@ describe('Neo-brutalist UI components', () => {
 
     expect(primary.className).toContain('bg-yellow')
     expect(primary.className).toContain('text-on-yellow')
-    expect(primary.className).toContain('rounded-none')
-    expect(primary.className).toContain('border-3')
+    expect(primary.className).toContain('rounded-wobbly-sm')
+    expect(primary.className).toContain('border-2')
     expect(primary.className).toContain('shadow-hard')
+    expect(primary.className).toContain('hover:rotate-1')
+    expect(primary.className).toContain('active:translate-x-[2px]')
 
     expect(secondary.className).toContain('bg-paper')
     expect(danger.className).toContain('bg-red')
   })
 
-  it('renders Card static and interactive physics classes', () => {
+  it('renders Card static, taped, and interactive physics classes', () => {
     render(
       <div>
         <Card data-testid="static-card">Static</Card>
-        <Card data-testid="interactive-card" interactive>
+        <Card data-testid="interactive-card" interactive taped>
           Interactive
         </Card>
       </div>
@@ -55,13 +60,30 @@ describe('Neo-brutalist UI components', () => {
     const staticCard = screen.getByTestId('static-card')
     const interactiveCard = screen.getByTestId('interactive-card')
 
-    expect(staticCard.className).toContain('border-3')
+    expect(staticCard.className).toContain('border-2')
+    expect(staticCard.className).toContain('rounded-wobbly')
     expect(staticCard.className).toContain('shadow-hard')
     expect(staticCard.className).not.toContain('transition-interact')
 
     expect(interactiveCard.className).toContain('transition-interact')
-    expect(interactiveCard.className).toContain('hover:translate-x-[3px]')
-    expect(interactiveCard.className).toContain('active:translate-x-[6px]')
+    expect(interactiveCard.className).toContain('hover:rotate-[0.5deg]')
+    expect(interactiveCard.className).toContain('active:translate-x-[2px]')
+    expect(interactiveCard.querySelector('svg')).toBeTruthy()
+  })
+
+  it('renders TallyStreak, Stamp, and CommandPalette', () => {
+    const onClose = vi.fn()
+    render(
+      <div>
+        <TallyStreak days={7} freezes={1} />
+        <Stamp status="MASTERED" />
+        <CommandPalette open onClose={onClose} />
+      </div>
+    )
+
+    expect(screen.getByRole('group', { name: /7 day streak, 1 freeze available/i })).toBeTruthy()
+    expect(screen.getByText('MASTERED')).toBeTruthy()
+    expect(screen.getByTestId('command-palette')).toBeTruthy()
   })
 
   it('renders Tag variants with accessible foreground tokens', () => {
@@ -137,8 +159,8 @@ describe('Neo-brutalist UI components', () => {
     render(<Input label="Formula ID" error="Required field" />)
 
     const input = screen.getByLabelText('Formula ID')
-    expect(input.className).toContain('border-b-4')
-    expect(input.className).toContain('focus:outline-4')
+    expect(input.className).toContain('border-b-3')
+    expect(input.className).toContain('focus:outline-[3px]')
     expect(input.className).toContain('focus:outline-blue')
     expect(input.className).toContain('focus:outline-offset-2')
     expect(input.getAttribute('aria-invalid')).toBe('true')

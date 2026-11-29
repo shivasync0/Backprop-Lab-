@@ -16,13 +16,13 @@ const VARIANT_CLASSES: Record<TagVariant, string> = {
 }
 
 /**
- * Uppercase JetBrains Mono 12px metadata and learning-state badge.
+ * Tier 1 CSS hand-drawn metadata tag and learning-state badge.
  */
 export function Tag({ variant = 'default', className, children, ...props }: TagProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-none border-3 border-border px-2.5 py-1 font-mono text-label font-bold uppercase',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-wobbly-sm border-2 border-border px-2.5 py-0.5 font-hand text-label font-bold',
         VARIANT_CLASSES[variant],
         className
       )}

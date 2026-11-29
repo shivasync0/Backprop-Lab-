@@ -16,14 +16,14 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-[44px] min-w-[44px] px-3 py-2 text-sm',
-  md: 'min-h-[44px] min-w-[44px] px-5 py-2.5 text-base',
-  lg: 'min-h-[44px] min-w-[44px] px-7 py-3.5 text-lg',
+  sm: 'min-h-[44px] min-w-[44px] px-3 py-2 text-base',
+  md: 'min-h-[44px] min-w-[44px] px-5 py-2.5 text-lg',
+  lg: 'min-h-[44px] min-w-[44px] px-7 py-3 text-xl',
 }
 
 /**
- * Neo-brutalist button with 3px border, hard 6px offset shadow,
- * 80ms press translation, and 4px blue focus ring.
+ * Hand-drawn notebook button: marker-filled, wobbly 2px pen-ink border,
+ * 1deg wiggle on hover, 2px pressed sink, and 3px pen-blue focus ring.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -43,12 +43,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled}
       className={cn(
-        'focus-ring inline-flex items-center justify-center gap-2 rounded-none border-3 border-border font-heading font-bold uppercase tracking-heading shadow-hard',
+        'focus-ring inline-flex items-center justify-center gap-2 rounded-wobbly-sm border-2 border-border font-hand font-bold tracking-label shadow-hard',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         disabled
-          ? 'cursor-not-allowed opacity-50'
-          : 'transition-interact cursor-pointer hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-hard-sm active:translate-x-[6px] active:translate-y-[6px] active:shadow-none',
+          ? 'cursor-not-allowed opacity-50 shadow-none'
+          : 'transition-interact cursor-pointer hover:rotate-1 hover:shadow-hard-sm active:translate-x-[2px] active:translate-y-[2px] active:rotate-0 active:shadow-none',
         className
       )}
       {...props}

@@ -6,15 +6,18 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Diagonal black-and-paper hazard-stripe placeholder for loading states.
+ * Pencil-scribble shimmer placeholder with wobbly 2px border.
  */
 export function Skeleton({ label = 'Loading', className, ...props }: SkeletonProps) {
   return (
     <div
       role="status"
-      aria-busy="true"
       aria-label={label}
-      className={cn('hazard-stripes rounded-none border-3 border-border bg-paper', className)}
+      aria-busy="true"
+      className={cn(
+        'hazard-stripes rounded-wobbly-sm border-2 border-border bg-paper',
+        className
+      )}
       {...props}
     >
       <span className="sr-only">{label}</span>

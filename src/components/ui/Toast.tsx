@@ -1,17 +1,18 @@
 'use client'
 
 import { useEffect } from 'react'
+import { DoodleStickyNote } from '@/components/drawing'
 import { cn } from '@/lib/utils'
 
-export type ToastVariant = 'info' | 'success' | 'warning' | 'error'
+export type ToastVariant = 'info' | 'success' | 'error' | 'warning'
 
 export interface ToastProps {
-  message: string
-  title?: string
-  variant?: ToastVariant
   open?: boolean
-  onDismiss?: () => void
+  title?: string
+  message: string
+  variant?: ToastVariant
   inline?: boolean
+  onDismiss?: () => void
   durationMs?: number
   className?: string
 }
@@ -19,60 +20,68 @@ export interface ToastProps {
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
   info: 'bg-blue text-on-blue',
   success: 'bg-green text-on-green',
-  warning: 'bg-yellow text-on-yellow',
   error: 'bg-red text-on-red',
+  warning: 'bg-yellow text-on-yellow',
 }
 
 /**
- * Slanted sticker notification (-2deg rotation) with WCAG-AA foregrounds.
- * Use `inline` when embedding directly inside a layout or showcase; default floats bottom-right.
+ * Sticky-note toast rotated -2deg with peel motion (supports fixed or inline rendering).
  */
 export function Toast({
-  message,
-  title,
-  variant = 'info',
   open = true,
-  onDismiss,
+  title,
+  message,
+  variant = 'info',
   inline = false,
-  durationMs,
+  onDismiss,
+  durationMs = 4000,
   className,
 }: ToastProps) {
   useEffect(() => {
-    if (!open || !onDismiss || !durationMs) return
+    if (!open || inline || !onDismiss || !durationMs) return
     const timer = window.setTimeout(onDismiss, durationMs)
     return () => window.clearTimeout(timer)
-  }, [open, onDismiss, durationMs])
+  }, [open, inline, onDismiss, durationMs])
 
   if (!open) return null
 
-  return (
+  const card = (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
       className={cn(
-        'w-full max-w-sm -rotate-2 rounded-none border-3 border-border px-4 py-3 font-mono text-label font-bold uppercase shadow-hard',
+        'animate-peel pointer-events-auto w-full max-w-sm -rotate-2 rounded-wobbly-sm border-2 border-border px-4 py-3 font-hand text-label font-bold shadow-hard',
         VARIANT_CLASSES[variant],
-        !inline && 'fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)] sm:max-w-sm',
         className
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          {title && <p className="font-heading text-sm font-bold tracking-heading">{title}</p>}
-          <p className="break-words">{message}</p>
+        <div className="flex items-start gap-2">
+          <DoodleStickyNote className="mt-0.5 h-6 w-6 shrink-0" />
+          <div className="space-y-0.5">
+            {title && <p className="font-hand text-sm font-bold uppercase">{title}</p>}
+            <p className="font-hand text-label">{message}</p>
+          </div>
         </div>
-
         {onDismiss && (
           <button
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss notification"
-            className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-none border-3 border-border bg-paper px-2 py-1 font-mono text-label font-bold uppercase text-ink hover:translate-x-[2px] hover:translate-y-[2px]"
+            className="transition-interact focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-wobbly-sm border-2 border-border bg-paper px-2 py-1 font-hand text-label font-bold text-ink hover:rotate-1"
           >
             X
           </button>
         )}
       </div>
+    </div>
+  )
+
+  if (inline) return card
+
+  return (
+    <div className="pointer-events-none fixed bottom-20 right-4 z-50 flex max-w-sm justify-end p-2 sm:bottom-6 sm:right-6">
+      {card}
     </div>
   )
 }

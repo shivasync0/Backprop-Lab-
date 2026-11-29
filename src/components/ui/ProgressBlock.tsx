@@ -2,26 +2,27 @@ import { cn } from '@/lib/utils'
 
 export type ProgressCellState = 'mastered' | 'practiced' | 'read' | 'overdue' | 'empty'
 
-export interface ProgressCounts {
+export interface ProgressBlockCounts {
   total: number
-  mastered?: number
-  practiced?: number
-  read?: number
+  mastered: number
+  practiced: number
+  read: number
   overdue?: number
 }
 
 export type ProgressBlockSize = 'sm' | 'md' | 'lg'
 
 export interface ProgressBlockProps {
-  cells?: ProgressCellState[]
-  counts?: ProgressCounts
   title?: string
   label?: string
+  counts?: ProgressBlockCounts
+  cells?: ProgressCellState[]
   size?: ProgressBlockSize
+  ariaLabel?: string
   className?: string
 }
 
-const CELL_COLORS: Record<ProgressCellState, string> = {
+const CELL_STYLES: Record<ProgressCellState, string> = {
   mastered: 'bg-green',
   practiced: 'bg-blue',
   read: 'bg-yellow',
@@ -29,82 +30,91 @@ const CELL_COLORS: Record<ProgressCellState, string> = {
   empty: 'bg-paper',
 }
 
-const SIZE_CLASSES: Record<ProgressBlockSize, string> = {
-  sm: 'w-28',
-  md: 'w-40',
-  lg: 'w-52',
+const CELL_HATCH: Record<ProgressCellState, string | undefined> = {
+  mastered:
+    'repeating-linear-gradient(-45deg, rgba(13,21,38,0.22) 0 2px, transparent 2px 6px)',
+  practiced:
+    'repeating-linear-gradient(45deg, rgba(255,255,255,0.25) 0 2px, transparent 2px 6px)',
+  read: 'repeating-linear-gradient(0deg, rgba(31,42,68,0.16) 0 1px, transparent 1px 5px)',
+  overdue:
+    'repeating-linear-gradient(-45deg, rgba(13,21,38,0.28) 0 2px, transparent 2px 5px)',
+  empty: undefined,
 }
 
-function expandCounts(counts: ProgressCounts): ProgressCellState[] {
-  const total = Math.max(1, counts.total)
-  const result: ProgressCellState[] = []
-
-  const pushState = (state: ProgressCellState, n = 0) => {
-    const safeCount = Math.max(0, Math.min(n, total - result.length))
-    for (let i = 0; i < safeCount; i++) {
-      result.push(state)
-    }
-  }
-
-  pushState('mastered', counts.mastered)
-  pushState('practiced', counts.practiced)
-  pushState('read', counts.read)
-  pushState('overdue', counts.overdue)
-
-  while (result.length < total) {
-    result.push('empty')
-  }
-
-  return result
+const SIZE_CLASSES: Record<ProgressBlockSize, string> = {
+  sm: 'w-20 sm:w-24',
+  md: 'w-28 sm:w-36',
+  lg: 'w-36 sm:w-44',
 }
 
 /**
- * Square grid of cells filled with learning-state colors and an accessible text label.
+ * Hand-drawn square ProgressBlock filled with scribble hatching in each state colour,
+ * paired with a clear text label and screen-reader summary (never colour alone).
  */
 export function ProgressBlock({
-  cells,
-  counts,
   title,
   label,
+  counts,
+  cells: explicitCells,
   size = 'md',
+  ariaLabel,
   className,
 }: ProgressBlockProps) {
-  const cellList = cells && cells.length > 0 ? cells : expandCounts(counts ?? { total: 9 })
-  const cols = Math.max(1, Math.ceil(Math.sqrt(cellList.length)))
-  const totalSlots = cols * cols
+  const displayTitle = title ?? label ?? 'Progress'
 
-  const tallies = cellList.reduce(
-    (acc, state) => {
-      acc[state] += 1
-      return acc
-    },
-    { mastered: 0, practiced: 0, read: 0, overdue: 0, empty: 0 }
-  )
+  let cells: ProgressCellState[]
+  let masteredCount = 0
+  let practicedCount = 0
+  let readCount = 0
+  let overdueCount = 0
+  let emptyCount = 0
 
-  const defaultSummary = [
-    `${tallies.mastered}/${cellList.length} mastered`,
-    tallies.practiced > 0 ? `${tallies.practiced} practiced` : null,
-    tallies.read > 0 ? `${tallies.read} read` : null,
-    tallies.overdue > 0 ? `${tallies.overdue} overdue` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  if (explicitCells && explicitCells.length > 0) {
+    cells = explicitCells
+    for (const c of explicitCells) {
+      if (c === 'mastered') masteredCount += 1
+      else if (c === 'practiced') practicedCount += 1
+      else if (c === 'read') readCount += 1
+      else if (c === 'overdue') overdueCount += 1
+      else emptyCount += 1
+    }
+  } else {
+    const safeCounts = counts ?? { total: 1, mastered: 0, practiced: 0, read: 0, overdue: 0 }
+    const total = Math.max(1, safeCounts.total)
+    masteredCount = Math.max(0, Math.min(safeCounts.mastered, total))
+    practicedCount = Math.max(0, Math.min(safeCounts.practiced, total - masteredCount))
+    readCount = Math.max(0, Math.min(safeCounts.read, total - masteredCount - practicedCount))
+    overdueCount = Math.max(
+      0,
+      Math.min(safeCounts.overdue ?? 0, total - masteredCount - practicedCount - readCount)
+    )
+    emptyCount = Math.max(
+      0,
+      total - masteredCount - practicedCount - readCount - overdueCount
+    )
+    cells = [
+      ...Array<ProgressCellState>(masteredCount).fill('mastered'),
+      ...Array<ProgressCellState>(practicedCount).fill('practiced'),
+      ...Array<ProgressCellState>(readCount).fill('read'),
+      ...Array<ProgressCellState>(overdueCount).fill('overdue'),
+      ...Array<ProgressCellState>(emptyCount).fill('empty'),
+    ]
+  }
 
-  const accessibleAria = `${title ? `${title}: ` : ''}${tallies.mastered} mastered, ${tallies.practiced} practiced, ${tallies.read} read, ${tallies.overdue} overdue, ${tallies.empty} unread out of ${cellList.length}`
+  const total = cells.length
+  const cols = Math.ceil(Math.sqrt(total))
+  const rows = Math.ceil(total / cols)
+  const accessibleAria =
+    ariaLabel ??
+    `${displayTitle}: ${masteredCount} mastered, ${practicedCount} practiced, ${readCount} read, ${overdueCount} overdue, ${emptyCount} unread out of ${total} formulas`
 
   return (
-    <figure className={cn('inline-block max-w-full', className)}>
-      {title && (
-        <figcaption className="mb-2 font-mono text-label font-bold uppercase text-ink">
-          {title}
-        </figcaption>
-      )}
-
+    <div className={cn('inline-flex flex-col gap-2', className)}>
       <div
         role="img"
         aria-label={accessibleAria}
         className={cn(
-          'aspect-square max-w-full rounded-none border-3 border-border bg-paper p-1.5 shadow-hard',
+          'aspect-square max-w-full rounded-wobbly border-2 border-border bg-paper p-1.5 shadow-hard',
           SIZE_CLASSES[size]
         )}
       >
@@ -113,27 +123,28 @@ export function ProgressBlock({
           className="grid h-full w-full gap-1"
           style={{
             gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
           }}
         >
-          {cellList.map((state, index) => (
-            <div
-              key={index}
+          {cells.map((state, idx) => (
+            <span
+              key={idx}
               data-state={state}
-              className={cn('rounded-none border-2 border-border', CELL_COLORS[state])}
+              style={CELL_HATCH[state] ? { backgroundImage: CELL_HATCH[state] } : undefined}
+              className={cn(
+                'block h-full w-full rounded-wobbly-sm border border-border',
+                CELL_STYLES[state]
+              )}
             />
-          ))}
-          {Array.from({ length: totalSlots - cellList.length }).map((_, padIndex) => (
-            <div key={`pad-${padIndex}`} aria-hidden="true" />
           ))}
         </div>
       </div>
 
       <span className="sr-only">{accessibleAria}</span>
 
-      <p className="mt-3 font-mono text-label font-bold uppercase text-ink">
-        {label ?? defaultSummary}
+      <p className="font-hand text-label font-bold text-ink">
+        {displayTitle}: {masteredCount}/{total} MASTERED
       </p>
-    </figure>
+    </div>
   )
 }

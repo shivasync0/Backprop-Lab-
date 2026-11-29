@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 export interface TabItem {
@@ -12,74 +12,66 @@ export interface TabItem {
 
 export interface TabsProps {
   items: TabItem[]
-  defaultTab?: string
-  value?: string
-  onChange?: (tabId: string) => void
+  defaultTabId?: string
+  activeTabId?: string
+  onTabChange?: (tabId: string) => void
   ariaLabel?: string
   className?: string
 }
 
 /**
- * Chunky folder tabs matching the WAI-ARIA Tabs pattern.
- * Active tab overlaps the panel's top 3px border to create a physical folder silhouette.
+ * Notebook index tabs with overlapping active tab, wobbly 2px borders,
+ * 44px minimum tap targets, and ArrowLeft / ArrowRight / Home / End navigation.
  */
 export function Tabs({
   items,
-  defaultTab,
-  value,
-  onChange,
-  ariaLabel = 'Sections',
+  defaultTabId,
+  activeTabId,
+  onTabChange,
+  ariaLabel = 'Notebook section tabs',
   className,
 }: TabsProps) {
   const baseId = useId()
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
-
   const firstEnabled = items.find((item) => !item.disabled)?.id ?? items[0]?.id ?? ''
-  const [internalTab, setInternalTab] = useState<string>(defaultTab ?? firstEnabled)
+  const [internalId, setInternalId] = useState(defaultTabId ?? firstEnabled)
 
-  const activeId = value ?? internalTab
-  const activeItem = items.find((item) => item.id === activeId) ?? items[0]
+  const currentId = activeTabId ?? internalId
+  const activeItem = items.find((item) => item.id === currentId) ?? items[0]
 
   function selectTab(nextId: string) {
-    if (value === undefined) {
-      setInternalTab(nextId)
+    if (activeTabId === undefined) {
+      setInternalId(nextId)
     }
-    onChange?.(nextId)
+    onTabChange?.(nextId)
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
-    const enabledIndices = items
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const enabledIndexes = items
       .map((item, idx) => (item.disabled ? -1 : idx))
       .filter((idx) => idx !== -1)
 
-    if (enabledIndices.length === 0) return
+    if (enabledIndexes.length === 0) return
 
-    const pos = enabledIndices.indexOf(currentIndex)
-    let nextIndex: number | undefined
+    const pos = enabledIndexes.indexOf(index)
+    let nextIdx: number | undefined
 
-    switch (event.key) {
-      case 'ArrowRight':
-        nextIndex = enabledIndices[(pos + 1) % enabledIndices.length]
-        break
-      case 'ArrowLeft':
-        nextIndex = enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length]
-        break
-      case 'Home':
-        nextIndex = enabledIndices[0]
-        break
-      case 'End':
-        nextIndex = enabledIndices[enabledIndices.length - 1]
-        break
-      default:
-        return
+    if (event.key === 'ArrowRight') {
+      nextIdx = enabledIndexes[(pos + 1) % enabledIndexes.length]
+    } else if (event.key === 'ArrowLeft') {
+      nextIdx = enabledIndexes[(pos - 1 + enabledIndexes.length) % enabledIndexes.length]
+    } else if (event.key === 'Home') {
+      nextIdx = enabledIndexes[0]
+    } else if (event.key === 'End') {
+      nextIdx = enabledIndexes[enabledIndexes.length - 1]
     }
 
-    if (nextIndex !== undefined) {
+    if (nextIdx !== undefined) {
       event.preventDefault()
-      const nextItem = items[nextIndex]
-      if (nextItem) {
-        selectTab(nextItem.id)
-        tabRefs.current[nextIndex]?.focus()
+      const targetItem = items[nextIdx]
+      if (targetItem) {
+        selectTab(targetItem.id)
+        const nextBtn = document.getElementById(`${baseId}-tab-${targetItem.id}`)
+        nextBtn?.focus()
       }
     }
   }
@@ -95,12 +87,9 @@ export function Tabs({
           return (
             <button
               key={item.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el
-              }}
               id={tabId}
-              role="tab"
               type="button"
+              role="tab"
               disabled={item.disabled}
               aria-selected={isActive}
               aria-controls={panelId}
@@ -108,10 +97,10 @@ export function Tabs({
               onClick={() => !item.disabled && selectTab(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={cn(
-                'focus-ring min-h-[44px] min-w-[44px] rounded-none border-3 border-border font-heading text-xs font-bold uppercase tracking-heading sm:text-sm',
+                'focus-ring min-h-[44px] min-w-[44px] rounded-wobbly-sm border-2 border-border font-hand text-base font-bold sm:text-lg',
                 isActive
-                  ? 'relative z-10 -mb-[3px] border-b-0 bg-paper px-3 pb-[calc(0.5rem+3px)] pt-2.5 text-ink sm:px-4'
-                  : 'transition-interact bg-ink px-3 py-2 text-paper hover:-translate-y-[2px] sm:px-4',
+                  ? 'relative z-10 -mb-[2px] border-b-0 bg-paper px-4 pb-[calc(0.5rem+2px)] pt-2 text-ink'
+                  : 'transition-interact bg-ink px-4 py-2 text-paper hover:-translate-y-[2px]',
                 item.disabled && 'cursor-not-allowed opacity-50 hover:translate-y-0'
               )}
             >
@@ -127,7 +116,7 @@ export function Tabs({
           role="tabpanel"
           aria-labelledby={`${baseId}-tab-${activeItem.id}`}
           tabIndex={0}
-          className="focus-ring relative z-0 rounded-none border-3 border-border bg-paper p-4 text-ink shadow-hard sm:p-6"
+          className="focus-ring relative z-0 rounded-wobbly border-2 border-border bg-paper p-4 text-ink shadow-hard sm:p-6"
         >
           {activeItem.content}
         </div>
