@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { AccountMenu } from '@/components/auth'
+import { CommunityPulse } from './CommunityPulse'
 import { NavReviewLink } from './NavReviewLink'
 import { ThemeToggle } from './ThemeToggle'
 import { TopBarSearchButton } from './TopBarSearchButton'
@@ -40,6 +41,7 @@ export function TopBar() {
             DASHBOARD
           </Link>
           <TopBarSearchButton />
+          <CommunityPulse />
           <ThemeToggle className="hidden sm:inline-flex" />
           <AccountMenu />
         </nav>

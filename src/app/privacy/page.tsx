@@ -97,6 +97,11 @@ export default function PrivacyPage() {
               switch. Data is processed strictly for your requested learning progress and can be
               exported or permanently erased at any time.
             </p>
+            <p className="mt-3 max-w-prose font-serif text-prose text-ink">
+              The header Community Pulse indicator displays only anonymous, cached aggregate
+              counters (total learners, active learners this week, and formulas mastered) with no
+              user IDs, names, or emails.
+            </p>
           </div>
         </section>
 

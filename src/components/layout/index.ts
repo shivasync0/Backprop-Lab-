@@ -1,4 +1,5 @@
 export { TopBar } from './TopBar'
+export { CommunityPulse, type CommunityPulseProps } from './CommunityPulse'
 export { NavReviewLink, type NavReviewLinkProps } from './NavReviewLink'
 export { BadgeToastHost } from './BadgeToastHost'
 export { FirstVisitNotice, FIRST_VISIT_NOTICE_STORAGE_KEY } from './FirstVisitNotice'
