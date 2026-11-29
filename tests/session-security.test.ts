@@ -69,7 +69,9 @@ describe('2026 security & DPDP headers in next.config.mjs', () => {
     expect(headerRules).toBeDefined()
 
     const globalRule = headerRules?.find((r: { source: string }) => r.source === '/(.*)')
-    const apiRule = headerRules?.find((r: { source: string }) => r.source === '/api/(.*)')
+    const apiRule = headerRules?.find(
+      (r: { source: string }) => r.source === '/api/((?!community-stats).*)'
+    )
     const authRule = headerRules?.find((r: { source: string }) => r.source === '/auth/(.*)')
 
     expect(globalRule?.headers).toEqual(

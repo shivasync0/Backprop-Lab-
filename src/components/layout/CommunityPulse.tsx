@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import {
   COMMUNITY_PULSE_ANIMATION_DURATION_MS,
-  COMMUNITY_PULSE_MIN_LEARNERS,
   COMMUNITY_PULSE_POLL_INTERVAL_MS,
   formatCompactCount,
   shouldShowCompactCount,
@@ -226,7 +225,7 @@ export function CommunityPulse({ initialData, className }: CommunityPulseProps) 
                 buttonRef.current?.focus()
               }}
               aria-label="Close community pulse"
-              className="focus-ring inline-flex min-h-[32px] items-center rounded-wobbly-sm border-2 border-border bg-paper px-2 font-hand text-caption font-bold text-ink hover:bg-yellow hover:text-on-yellow"
+              className="focus-ring inline-flex min-h-[32px] items-center rounded-wobbly-sm border-2 border-border bg-paper px-2 font-hand text-caption font-bold text-ink hover:bg-band hover:text-on-band"
             >
               CLOSE
             </button>
