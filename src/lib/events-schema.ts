@@ -22,7 +22,11 @@ export const trackEventSchema = z.object({
     .nullable()
     .optional()
     .default(null),
-  payload: z.record(z.string(), z.unknown()).optional().default({}),
+  payload: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .default({})
+    .refine((obj) => JSON.stringify(obj).length <= 4096, 'Event payload cannot exceed 4096 bytes'),
   created_at: z.string().datetime().optional(),
 })
 

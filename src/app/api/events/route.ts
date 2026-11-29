@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getUser } from '@/lib/server/auth'
 import { createSupabaseAdminClient } from '@/lib/server/supabaseAdmin'
 import { processEventsBatch } from '@/lib/server/events-service'
+import { checkRateLimit } from '@/lib/server/rate-limit'
 
 /**
  * POST /api/events
@@ -19,11 +20,19 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const user = await getUser()
+  if (user) {
+    const limit = checkRateLimit(`events:${user.id}`, { maxRequests: 60, windowMs: 60_000 })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'EVENT RATE LIMIT HIT. WAIT A MOMENT BEFORE SENDING MORE EVENTS.' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+      )
+    }
+  }
+
   const result = await processEventsBatch(rawBody, {
-    getAuthenticatedUser: async () => {
-      const user = await getUser()
-      return user ? { id: user.id } : null
-    },
+    getAuthenticatedUser: async () => (user ? { id: user.id } : null),
     getAdminClient: () => createSupabaseAdminClient(),
   })
 

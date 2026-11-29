@@ -171,7 +171,7 @@ test.describe('Full authenticated lifecycle (anon -> read -> practiced -> master
 
     // Pause clock and advance fake time past 20s active read threshold + 5s event flush interval
     const readNow = await page.evaluate(() => Date.now())
-    await page.clock.pauseAt(readNow + 50)
+    await page.clock.pauseAt(readNow + 2_000)
     await page.clock.runFor(12_000)
     await page.mouse.move(140, 220)
     await page.clock.runFor(10_000)
@@ -199,7 +199,7 @@ test.describe('Full authenticated lifecycle (anon -> read -> practiced -> master
     await expect(page.getByTestId('formula-state-stamp')).toHaveText('PRACTICED')
 
     const runNow = await page.evaluate(() => Date.now())
-    await page.clock.pauseAt(runNow + 50)
+    await page.clock.pauseAt(runNow + 2_000)
     await page.clock.runFor(6_000)
     await page.clock.resume()
     await expect

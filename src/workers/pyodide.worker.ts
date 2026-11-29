@@ -19,9 +19,53 @@ interface WorkerGlobalScopeLike {
   ) => void
 }
 
-const workerScope = self as unknown as WorkerGlobalScopeLike
+const workerScope = self as unknown as WorkerGlobalScopeLike & {
+  fetch?: typeof fetch
+  XMLHttpRequest?: unknown
+  WebSocket?: unknown
+  EventSource?: unknown
+  importScripts?: (...urls: string[]) => void
+}
 
 let pyodidePromise: Promise<PyodideInstance> | null = null
+let sandboxInstalled = false
+
+function isAllowedPyodideAssetUrl(input: RequestInfo | URL): boolean {
+  try {
+    const raw =
+      typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    const parsed = new URL(raw)
+    return parsed.href.startsWith(PYODIDE_INDEX_URL)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Blocks same-origin and arbitrary network requests from user Python code so snippets
+ * executed in the Web Worker can never reach API routes or transmit session cookies.
+ */
+function installNetworkSandbox(): void {
+  if (sandboxInstalled) return
+  sandboxInstalled = true
+
+  const originalFetch = workerScope.fetch?.bind(workerScope)
+  workerScope.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    if (originalFetch && isAllowedPyodideAssetUrl(input)) {
+      return originalFetch(input, init)
+    }
+    return Promise.reject(new Error('Network access is disabled inside the Python sandbox'))
+  }
+
+  const blocked = function blockedNetworkApi() {
+    throw new Error('Network access is disabled inside the Python sandbox')
+  }
+
+  workerScope.XMLHttpRequest = blocked
+  workerScope.WebSocket = blocked
+  workerScope.EventSource = blocked
+  workerScope.importScripts = blocked
+}
 
 async function getOrInitPyodide(requestId: string): Promise<PyodideInstance> {
   if (!pyodidePromise) {
@@ -67,6 +111,7 @@ workerScope.addEventListener('message', async (event: MessageEvent<PyodideWorker
 
   try {
     const pyodide = await getOrInitPyodide(message.id)
+    installNetworkSandbox()
 
     pyodide.setStdout({
       batched: (line: string) => {

@@ -5,6 +5,7 @@ import {
   getOwnProfileSettings,
   updateOwnProfileSettings,
 } from '@/lib/server/profile-service'
+import { checkRateLimit } from '@/lib/server/rate-limit'
 import { createSupabaseAdminClient } from '@/lib/server/supabaseAdmin'
 import { createSupabaseServerClient } from '@/lib/server/supabaseServer'
 
@@ -33,11 +34,22 @@ export async function PATCH(request: NextRequest) {
     )
   }
 
+  const user = await getUser()
+  if (user) {
+    const limit = checkRateLimit(`profile-patch:${user.id}`, {
+      maxRequests: 15,
+      windowMs: 60_000,
+    })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'TOO MANY PROFILE UPDATES. WAIT A MINUTE AND SAVE AGAIN.' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+      )
+    }
+  }
+
   const res = await updateOwnProfileSettings(rawBody, {
-    getAuthenticatedUser: async () => {
-      const user = await getUser()
-      return user ? { id: user.id } : null
-    },
+    getAuthenticatedUser: async () => (user ? { id: user.id } : null),
     getAdminClient: () => createSupabaseAdminClient(),
   })
 
@@ -55,11 +67,22 @@ export async function DELETE(request: NextRequest) {
     )
   }
 
+  const user = await getUser()
+  if (user) {
+    const limit = checkRateLimit(`profile-delete:${user.id}`, {
+      maxRequests: 5,
+      windowMs: 60_000,
+    })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'TOO MANY DELETION REQUESTS. WAIT A MINUTE AND TRY AGAIN.' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+      )
+    }
+  }
+
   const res = await deleteUserAccount(rawBody, {
-    getAuthenticatedUser: async () => {
-      const user = await getUser()
-      return user ? { id: user.id } : null
-    },
+    getAuthenticatedUser: async () => (user ? { id: user.id } : null),
     getAdminClient: () => createSupabaseAdminClient(),
   })
 

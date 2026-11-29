@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getUser } from '@/lib/server/auth'
+import { checkRateLimit } from '@/lib/server/rate-limit'
 import { createSupabaseAdminClient } from '@/lib/server/supabaseAdmin'
 import { processReviewSubmission } from '@/lib/server/reviews-service'
 
@@ -19,11 +20,19 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const user = await getUser()
+  if (user) {
+    const limit = checkRateLimit(`review:${user.id}`, { maxRequests: 30, windowMs: 60_000 })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'REVIEW RATE LIMIT HIT. WAIT A MINUTE AND SUBMIT AGAIN.' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+      )
+    }
+  }
+
   const result = await processReviewSubmission(rawBody, {
-    getAuthenticatedUser: async () => {
-      const user = await getUser()
-      return user ? { id: user.id } : null
-    },
+    getAuthenticatedUser: async () => (user ? { id: user.id } : null),
     getAdminClient: () => createSupabaseAdminClient(),
   })
 

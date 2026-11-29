@@ -8,6 +8,7 @@ import {
   type QualifyingActivityResult,
 } from '@/lib/server/gamification-service'
 import type { QualifyingEventKind } from '@/lib/streaks'
+import { FORMULAS_BY_ID } from '@/lib/generated'
 import type { Database, Json } from '@/types'
 
 export interface EventsRouteDeps {
@@ -157,10 +158,23 @@ export async function processEventsBatch(
     }
   }
 
+  const unknownFormulaEvent = parsed.data.events.find(
+    (evt) => evt.formula_id != null && !FORMULAS_BY_ID[evt.formula_id]
+  )
+  if (unknownFormulaEvent) {
+    return {
+      status: 400,
+      body: {
+        error: `UNKNOWN FORMULA "${unknownFormulaEvent.formula_id}". SEND ONLY VALID CURRICULUM IDS.`,
+      },
+    }
+  }
+
   const admin = deps.getAdminClient()
   const nowDate = deps.now ? deps.now() : new Date()
   const nowIso = nowDate.toISOString()
 
+  // Always stamp created_at server-side so clients cannot backdate streaks or heatmap history.
   const rows: Database['public']['Tables']['events']['Insert'][] = parsed.data.events.map(
     (evt: TrackEventInput) => ({
       user_id: user.id,
@@ -168,7 +182,7 @@ export async function processEventsBatch(
       type: evt.type,
       payload: evt.payload as Json,
       client_event_id: evt.client_event_id,
-      created_at: evt.created_at ?? nowIso,
+      created_at: nowIso,
     })
   )
 

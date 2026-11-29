@@ -1,16 +1,34 @@
 import { NextResponse } from 'next/server'
 import { getUser } from '@/lib/server/auth'
 import { exportUserData } from '@/lib/server/profile-service'
+import { checkRateLimit } from '@/lib/server/rate-limit'
 import { createSupabaseAdminClient } from '@/lib/server/supabaseAdmin'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
+  const user = await getUser()
+  if (user) {
+    const limit = checkRateLimit(`profile-export:${user.id}`, {
+      maxRequests: 10,
+      windowMs: 60_000,
+    })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'EXPORT RATE LIMIT HIT. WAIT A MINUTE AND TRY AGAIN.' },
+        {
+          status: 429,
+          headers: {
+            'Cache-Control': 'no-store',
+            'Retry-After': String(limit.retryAfterSeconds),
+          },
+        }
+      )
+    }
+  }
+
   const res = await exportUserData({
-    getAuthenticatedUser: async () => {
-      const user = await getUser()
-      return user ? { id: user.id } : null
-    },
+    getAuthenticatedUser: async () => (user ? { id: user.id } : null),
     getAdminClient: () => createSupabaseAdminClient(),
   })
 
