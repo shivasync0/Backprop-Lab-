@@ -9,7 +9,7 @@ test.describe('/dashboard brutalist control panel', () => {
 
     const headline = page.getByTestId('dashboard-mastery-headline')
     await expect(headline).toBeVisible()
-    await expect(headline).toContainText('0 / 2')
+    await expect(headline).toContainText('0 / 3')
 
     if (viewport && viewport.width >= 1024) {
       const fontSize = await headline.evaluate((el) => getComputedStyle(el).fontSize)

@@ -59,6 +59,68 @@ export const FORMULAS_INDEX: readonly FormulaIndexEntry[] = [
     sectionTitle: 'Probability & Entropy',
   },
   {
+    id: 'softmax',
+    title: 'Softmax',
+    section: 'probability-and-entropy',
+    order: 2,
+    prerequisites: [],
+    difficulty: 1,
+    estMinutes: 8,
+    sources: [
+      {
+        title:
+          'On the Properties of the Softmax Function with Application in Game Theory and Reinforcement Learning (Gao & Pavel, 2017)',
+        url: 'https://arxiv.org/abs/1704.00805',
+      },
+      {
+        title: 'Online Normalizer Calculation for Softmax (Milakov & Gimelshein, 2018)',
+        url: 'https://arxiv.org/abs/1805.02867',
+      },
+    ],
+    quiz: [
+      {
+        type: 'mcq',
+        prompt:
+          'Why does a numerically stable softmax implementation subtract max(z) from every logit before exponentiating?',
+        options: [
+          'Exponentiating large positive logits can overflow to infinity, whereas subtracting max(z) caps all exponents at <= 0 without changing the output probabilities',
+          'Subtracting max(z) forces all output probabilities toward a uniform 1/K distribution',
+          'Subtracting max(z) eliminates the need to divide by the sum of exponentials afterward',
+          'Subtracting max(z) guarantees every exponent becomes a positive integer before normalization',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Factoring out exp(m) cancels identically in numerator and denominator, while shifting z_i - max(z) <= 0 keeps every exp(z_i - m) inside (0, 1] and prevents overflow.',
+      },
+      {
+        type: 'mcq',
+        prompt:
+          'If you add a constant c = 50 to every component of a logit vector z, what happens to softmax(z + 50) in exact arithmetic?',
+        options: [
+          'Every output probability grows proportionally by exp(50)',
+          'Only the largest logit keeps nonzero probability while all others vanish',
+          'The output probability distribution remains identical to softmax(z)',
+          'Each probability shifts upward by 50 / K',
+        ],
+        correctIndex: 2,
+        explanation:
+          'Softmax is translation-invariant: adding c multiplies both exp(z_i) and sum_j exp(z_j) by exp(c), so the factor cancels cleanly.',
+      },
+      {
+        type: 'numeric',
+        prompt:
+          'Consider the two-class logit vector z = [1000.0, 1000.0]. Using the max-shifted numerically stable softmax formula, what probability is assigned to class 0?',
+        answer: 0.5,
+        tolerance: 0.001,
+        explanation:
+          'Subtracting m = max(z) = 1000.0 produces shifted logits [0.0, 0.0]; exp(0) / (exp(0) + exp(0)) = 1 / 2 = 0.5 without floating-point overflow.',
+      },
+    ],
+    filePath: 'content/formulas/softmax.mdx',
+    sectionNumber: 2,
+    sectionTitle: 'Probability & Entropy',
+  },
+  {
     id: 'scaled-dot-product-attention',
     title: 'Scaled Dot-Product Attention',
     section: 'attention-mechanisms',

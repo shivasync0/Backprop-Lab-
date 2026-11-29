@@ -9,7 +9,7 @@ test.describe('Learning routes (/learn, /learn/[section], /learn/[section]/[form
     await expect(sectionCards).toHaveCount(20)
 
     const crossEntropySection = page.locator('[data-section-card="probability-and-entropy"]')
-    await expect(crossEntropySection).toContainText('1 FORMULA')
+    await expect(crossEntropySection).toContainText('2 FORMULAS')
 
     const noOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth
@@ -25,7 +25,7 @@ test.describe('Learning routes (/learn, /learn/[section], /learn/[section]/[form
     await expect(
       page.getByRole('heading', { name: 'Probability & Entropy', exact: true })
     ).toBeVisible()
-    await expect(page.getByText('DIFFICULTY 1/3')).toBeVisible()
+    await expect(page.getByText('DIFFICULTY 1/3').first()).toBeVisible()
 
     await page.getByRole('link', { name: /Cross-Entropy Loss/i }).click()
     await expect(page).toHaveURL('/learn/probability-and-entropy/cross-entropy')

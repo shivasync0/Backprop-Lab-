@@ -52,10 +52,11 @@ print(1 + 2)
     expect(parsed.numpySnippet).not.toContain('```')
   })
 
-  it('returns 20 static section params and 2 static formula params', () => {
+  it('returns 20 static section params and 3 static formula params', () => {
     expect(getAllSectionParams()).toHaveLength(20)
     expect(getAllFormulaParams()).toEqual([
       { section: 'probability-and-entropy', formula: 'cross-entropy' },
+      { section: 'probability-and-entropy', formula: 'softmax' },
       { section: 'attention-mechanisms', formula: 'scaled-dot-product-attention' },
     ])
   })

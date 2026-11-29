@@ -173,8 +173,8 @@ describe('Dashboard pure selection & 52-week timezone heatmap logic', () => {
 
     const sec2 = sections.find((s) => s.section.id === 'probability-and-entropy')!
     const sec6 = sections.find((s) => s.section.id === 'attention-mechanisms')!
-    expect(sec2.cells).toEqual(['mastered'])
-    expect(sec2.counts).toMatchObject({ total: 1, mastered: 1 })
+    expect(sec2.cells).toEqual(['mastered', 'empty'])
+    expect(sec2.counts).toMatchObject({ total: 2, mastered: 1 })
     expect(sec6.cells).toEqual(['practiced'])
     expect(sec6.counts).toMatchObject({ total: 1, practiced: 1 })
 
@@ -182,7 +182,7 @@ describe('Dashboard pure selection & 52-week timezone heatmap logic', () => {
       mastered: 1,
       practiced: 1,
       read: 0,
-      unseen: 0,
+      unseen: FORMULAS_INDEX.length - 2,
       total: FORMULAS_INDEX.length,
     })
   })
@@ -299,7 +299,7 @@ describe('Dashboard server data loader (getDashboardDataForUser)', () => {
     expect(data.authenticated).toBe(true)
     expect(data.timeZone).toBe('UTC')
     expect(data.mastery.mastered).toBe(1)
-    expect(data.nextBestFormula?.id).toBe('scaled-dot-product-attention')
+    expect(data.nextBestFormula?.id).toBe('softmax')
     expect(data.streak).toMatchObject({ current: 5, longest: 9 })
     expect(data.dueReviews).toHaveLength(1)
     expect(data.dueReviews[0]!.formulaId).toBe('cross-entropy')
@@ -324,7 +324,7 @@ describe('Dashboard UI control panel & skeleton loader', () => {
 
     render(<DashboardControlPanel data={emptyData} />)
 
-    expect(screen.getByTestId('dashboard-mastery-headline').textContent).toBe('0 / 2')
+    expect(screen.getByTestId('dashboard-mastery-headline').textContent).toBe('0 / 3')
     expect(screen.getByTestId('honest-mastery-note').textContent).toContain(
       'Mastered requires passing the check'
     )

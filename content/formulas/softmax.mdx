@@ -1,0 +1,75 @@
+---
+id: "softmax"
+title: "Softmax"
+section: "probability-and-entropy"
+order: 2
+prerequisites: []
+difficulty: 1
+estMinutes: 8
+sources:
+  - title: "On the Properties of the Softmax Function with Application in Game Theory and Reinforcement Learning (Gao & Pavel, 2017)"
+    url: "https://arxiv.org/abs/1704.00805"
+  - title: "Online Normalizer Calculation for Softmax (Milakov & Gimelshein, 2018)"
+    url: "https://arxiv.org/abs/1805.02867"
+quiz:
+  - type: "mcq"
+    prompt: "Why does a numerically stable softmax implementation subtract max(z) from every logit before exponentiating?"
+    options:
+      - "Exponentiating large positive logits can overflow to infinity, whereas subtracting max(z) caps all exponents at <= 0 without changing the output probabilities"
+      - "Subtracting max(z) forces all output probabilities toward a uniform 1/K distribution"
+      - "Subtracting max(z) eliminates the need to divide by the sum of exponentials afterward"
+      - "Subtracting max(z) guarantees every exponent becomes a positive integer before normalization"
+    correctIndex: 0
+    explanation: "Factoring out exp(m) cancels identically in numerator and denominator, while shifting z_i - max(z) <= 0 keeps every exp(z_i - m) inside (0, 1] and prevents overflow."
+  - type: "mcq"
+    prompt: "If you add a constant c = 50 to every component of a logit vector z, what happens to softmax(z + 50) in exact arithmetic?"
+    options:
+      - "Every output probability grows proportionally by exp(50)"
+      - "Only the largest logit keeps nonzero probability while all others vanish"
+      - "The output probability distribution remains identical to softmax(z)"
+      - "Each probability shifts upward by 50 / K"
+    correctIndex: 2
+    explanation: "Softmax is translation-invariant: adding c multiplies both exp(z_i) and sum_j exp(z_j) by exp(c), so the factor cancels cleanly."
+  - type: "numeric"
+    prompt: "Consider the two-class logit vector z = [1000.0, 1000.0]. Using the max-shifted numerically stable softmax formula, what probability is assigned to class 0?"
+    answer: 0.5
+    tolerance: 0.001
+    explanation: "Subtracting m = max(z) = 1000.0 produces shifted logits [0.0, 0.0]; exp(0) / (exp(0) + exp(0)) = 1 / 2 = 0.5 without floating-point overflow."
+---
+
+## Equation
+
+$$\text{softmax}(z)_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}} = \frac{e^{z_i - m}}{\sum_{j=1}^{K} e^{z_j - m}}, \qquad m = \max_j z_j$$
+
+Subtracting $m = \max_j z_j$ before exponentiating matters because naive $e^{z_i}$ overflows floating-point precision (`inf / inf = NaN`) even for modest logits (around $z_i > 709$ in float64 or $z_i > 88$ in float32), whereas shifting ensures every exponent satisfies $z_i - m \le 0$ so $e^{z_i - m} \in (0, 1]$ while leaving the exact mathematical ratios unchanged.
+
+## Plain Explanation
+
+Softmax converts a vector of arbitrary real scores (logits) into positive probabilities that sum to $1$, amplifying larger entries exponentially relative to smaller ones. Subtracting the maximum score from every entry before taking exponentials keeps each exponential bounded at $1$ or less, preventing floating-point overflow without changing the final probabilities.
+
+## Where a Model Uses It
+
+Transformers and classifiers apply softmax both to transform final vocabulary logits into next-token probabilities and to normalize query-key scores into attention weights inside every attention head.
+
+## Worked Numeric Example
+
+Take raw logits $z = [2.0, 1.0, 0.0]$:
+
+1. **Subtract max for stability:** $m = \max(2.0, 1.0, 0.0) = 2.0$, giving shifted logits $z - m = [0.0, -1.0, -2.0]$.
+2. **Exponentiate:** $e^{0.0} = 1.0000$, $e^{-1.0} \approx 0.3679$, and $e^{-2.0} \approx 0.1353$.
+3. **Sum exponentials:** $S = 1.0000 + 0.3679 + 0.1353 = 1.5032$.
+4. **Divide by the sum:**
+
+$$\text{softmax}([2.0, 1.0, 0.0]) = \left[\frac{1.0000}{1.5032},\; \frac{0.3679}{1.5032},\; \frac{0.1353}{1.5032}\right] \approx [0.6652,\; 0.2447,\; 0.0900]$$
+
+## NumPy Snippet
+
+```python
+import numpy as np
+
+logits = np.array([2.0, 1.0, 0.0])
+shifted = logits - np.max(logits)
+exps = np.exp(shifted)
+probs = exps / np.sum(exps)
+print(np.array2string(probs, precision=4, floatmode="fixed"))  # [0.6652 0.2447 0.0900]
+```

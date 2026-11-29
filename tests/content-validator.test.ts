@@ -261,6 +261,7 @@ describe('Repository MDX formula content & emitted indexes', () => {
     expect(result.valid, result.errors.join('\n')).toBe(true)
     expect(result.formulas.map((f) => f.id)).toEqual([
       'cross-entropy',
+      'softmax',
       'scaled-dot-product-attention',
     ])
     expect(result.sections).toHaveLength(20)
@@ -269,8 +270,12 @@ describe('Repository MDX formula content & emitted indexes', () => {
     expect(FORMULAS_INDEX).toEqual(result.formulas)
     expect(SECTIONS_INDEX).toEqual(result.sections)
     expect(FORMULAS_BY_ID['cross-entropy']?.section).toBe('probability-and-entropy')
+    expect(FORMULAS_BY_ID['softmax']?.section).toBe('probability-and-entropy')
     expect(FORMULAS_BY_ID['scaled-dot-product-attention']?.section).toBe('attention-mechanisms')
-    expect(SECTIONS_BY_ID['probability-and-entropy'].formulaIds).toEqual(['cross-entropy'])
+    expect(SECTIONS_BY_ID['probability-and-entropy'].formulaIds).toEqual([
+      'cross-entropy',
+      'softmax',
+    ])
     expect(SECTIONS_BY_ID['attention-mechanisms'].formulaIds).toEqual([
       'scaled-dot-product-attention',
     ])
@@ -282,7 +287,11 @@ describe('Repository MDX formula content & emitted indexes', () => {
     const remarkMath = (await import('remark-math')).default
     const rehypeKatex = (await import('rehype-katex')).default
 
-    for (const fileName of ['cross-entropy.mdx', 'scaled-dot-product-attention.mdx']) {
+    for (const fileName of [
+      'cross-entropy.mdx',
+      'softmax.mdx',
+      'scaled-dot-product-attention.mdx',
+    ]) {
       const mdxPath = join(process.cwd(), 'content', 'formulas', fileName)
       const source = readFileSync(mdxPath, 'utf-8')
       const compiled = String(

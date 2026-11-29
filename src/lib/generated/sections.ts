@@ -22,9 +22,9 @@ export const SECTIONS_INDEX: readonly SectionIndexEntry[] = [
     title: 'Probability & Entropy',
     track: 'shared',
     description: 'Softmax, log-sum-exp, Shannon entropy, and cross-entropy loss.',
-    formulaIds: ['cross-entropy'],
-    formulaCount: 1,
-    totalEstMinutes: 8,
+    formulaIds: ['cross-entropy', 'softmax'],
+    formulaCount: 2,
+    totalEstMinutes: 16,
   },
   {
     id: 'information-divergence',

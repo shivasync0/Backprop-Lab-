@@ -352,12 +352,13 @@ describe('Badge definitions, blunt names & evaluation logic', () => {
     expect(runBadges).toContain('first-run')
     expect(runBadges).not.toContain('first-mastery')
 
-    // 3. Mastering cross-entropy earns FIRST BLOOD + section-complete-probability-and-entropy
+    // 3. Mastering every formula in section 02 (cross-entropy + softmax) earns FIRST BLOOD + section-complete-probability-and-entropy
     //    AND does NOT award section-complete for empty unauthored sections!
     const masteryBadges = evaluateEligibleBadges({
       eventKind: 'quiz_pass',
       progressRows: [
         { formula_id: 'cross-entropy', status: 'mastered', first_read_at: '2026-11-29T00:00:00Z' },
+        { formula_id: 'softmax', status: 'mastered', first_read_at: '2026-11-29T00:05:00Z' },
       ],
       hasSnippetRunEvent: true,
       streak: { current: 7, longest: 7 },
@@ -429,6 +430,11 @@ describe('recordQualifyingActivity server persistence & BadgeToastHost', () => {
                     formula_id: 'cross-entropy',
                     status: 'mastered',
                     first_read_at: '2026-11-28T10:00:00Z',
+                  },
+                  {
+                    formula_id: 'softmax',
+                    status: 'mastered',
+                    first_read_at: '2026-11-28T10:15:00Z',
                   },
                 ],
                 error: null,
