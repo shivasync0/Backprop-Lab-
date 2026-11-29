@@ -454,6 +454,15 @@ export interface Database {
           longest_streak: number
         }[]
       }
+      community_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          learners_total: number
+          learners_7d: number
+          formulas_mastered_total: number
+          sessions_today: number
+        }[]
+      }
     }
     Enums: {
       progress_status: ProgressStatus

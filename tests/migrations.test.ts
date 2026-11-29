@@ -191,4 +191,27 @@ describe('Supabase SQL migrations & RLS policies', () => {
       expect(combinedSql).toMatch(cascadedRef)
     }
   })
+
+  it('defines public.community_stats() as SECURITY DEFINER returning only integer aggregate columns', () => {
+    const communitySql = readFileSync(join(MIGRATIONS_DIR, '00014_community_stats.sql'), 'utf-8')
+
+    expect(communitySql).toMatch(/create or replace function public\.community_stats\(\)/i)
+    expect(communitySql).toMatch(/security definer/i)
+    expect(communitySql).toMatch(/set search_path = public/i)
+    expect(communitySql).toMatch(/grant execute on function public\.community_stats\(\) to anon, authenticated;/i)
+
+    const returnsMatch = communitySql.match(/returns table\s*\(([\s\S]*?)\)\s*language/i)
+    expect(returnsMatch).not.toBeNull()
+    const returnCols = (returnsMatch?.[1] ?? '')
+      .split(',')
+      .map((col) => col.trim())
+      .filter(Boolean)
+
+    expect(returnCols).toEqual([
+      'learners_total integer',
+      'learners_7d integer',
+      'formulas_mastered_total integer',
+      'sessions_today integer',
+    ])
+  })
 })
