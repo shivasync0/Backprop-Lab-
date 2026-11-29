@@ -5,18 +5,20 @@ import {
   FormulaReaderShell,
   FormulaSlab,
   LiveFormulaStateStamp,
+  MasteryCheck,
   PythonRunner,
   flatProseMdxComponents,
   whiteSlabMdxComponents,
   type TocBlockItem,
 } from '@/components/learn'
-import { Button, Card, Tag } from '@/components/ui'
+import { Card, Tag } from '@/components/ui'
 import {
   compileMathMdx,
   getAllFormulaParams,
   getFormulaDocument,
   toPlainSummary,
 } from '@/lib/formula-content'
+import { toClientQuizQuestions } from '@/lib/quiz-questions'
 import { FORMULAS_BY_ID } from '@/lib/generated'
 
 export const dynamicParams = false
@@ -90,8 +92,7 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
     compileMathMdx(sections.workedExample),
   ])
 
-  const mcqCount = meta.quiz.filter((q) => q.type === 'mcq').length
-  const numericCount = meta.quiz.filter((q) => q.type === 'numeric').length
+  const clientQuizQuestions = toClientQuizQuestions(meta.quiz)
 
   return (
     <main id="main" className="min-h-screen bg-paper text-ink">
@@ -139,6 +140,7 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
                   {meta.prerequisites.map((prereqId) => {
                     const prereq = FORMULAS_BY_ID[prereqId]
                     if (!prereq) return null
+
                     return (
                       <Link
                         key={prereq.id}
@@ -215,36 +217,9 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
           </ul>
         </FormulaSlab>
 
-        {/* ── 08. CHECK YOURSELF (PLACEHOLDER) ──────────────────────────────── */}
+        {/* ── 08. CHECK YOURSELF (MASTERY QUIZ) ──────────────────────────────── */}
         <FormulaSlab id="block-08" number="08" tabLabel="CHECK YOURSELF">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                <Tag variant="practiced">{meta.quiz.length} QUESTIONS</Tag>
-                <Tag variant="default">{mcqCount} MCQ</Tag>
-                <Tag variant="default">{numericCount} NUMERIC</Tag>
-              </div>
-              <Button variant="secondary" size="sm" disabled>
-                SUBMIT QUIZ (SOON)
-              </Button>
-            </div>
-
-            <p className="max-w-prose font-serif text-prose text-ink">
-              Interactive mastery check coming soon. Answers are graded strictly server-side to
-              update your READ → PRACTICED → MASTERED state and SM-2 review interval.
-            </p>
-
-            <ol className="divide-y-3 divide-border border-3 border-border">
-              {meta.quiz.map((question, idx) => (
-                <li key={idx} className="space-y-1 p-3 sm:p-4">
-                  <span className="font-mono text-label font-bold uppercase text-ink">
-                    Q{idx + 1} · {question.type.toUpperCase()}
-                  </span>
-                  <p className="max-w-prose font-serif text-prose text-ink">{question.prompt}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <MasteryCheck formulaId={meta.id} questions={clientQuizQuestions} />
         </FormulaSlab>
 
         {/* ── 09. NEXT UP (PREREQUISITE-LINKED FORMULA) ─────────────────────── */}

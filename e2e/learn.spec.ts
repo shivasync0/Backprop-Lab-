@@ -80,6 +80,23 @@ test.describe('Learning routes (/learn, /learn/[section], /learn/[section]/[form
       'CODE RUNS ONLY IN YOUR BROWSER'
     )
 
+    // Mastery check (block-08) renders 1 question at a time with progress and leaks zero answers
+    const quizBlock = page.locator('#block-08')
+    await expect(quizBlock.getByTestId('mastery-check')).toBeVisible()
+    await expect(quizBlock.getByTestId('quiz-progress-label')).toHaveText('QUESTION 1 / 3')
+    const initialHtml = await page.content()
+    expect(initialHtml).not.toContain('correctIndex')
+    expect(initialHtml).not.toContain('2^(-2)')
+
+    // Step through Q1 -> Q2 -> Q3 without server leak
+    await quizBlock.getByRole('radio').first().click()
+    await quizBlock.getByRole('button', { name: /NEXT QUESTION/i }).click()
+    await expect(quizBlock.getByTestId('quiz-progress-label')).toHaveText('QUESTION 2 / 3')
+    await quizBlock.getByRole('radio').first().click()
+    await quizBlock.getByRole('button', { name: /NEXT QUESTION/i }).click()
+    await expect(quizBlock.getByTestId('quiz-progress-label')).toHaveText('QUESTION 3 / 3')
+    await expect(quizBlock.getByLabel('Numeric answer')).toBeVisible()
+
     // 8px reading-progress bar
     const barHeight = await page
       .getByTestId('reading-progress-bar')
