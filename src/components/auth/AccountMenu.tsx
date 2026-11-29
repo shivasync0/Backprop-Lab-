@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import {
@@ -175,6 +176,14 @@ export function AccountMenu() {
               <p className="truncate border-b-3 border-border px-2 py-1.5 font-mono text-label uppercase text-ink">
                 {user.email ?? 'LINKED ACCOUNT'}
               </p>
+              <Link
+                href="/dashboard"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="focus-ring mt-1 block w-full px-2 py-1.5 text-left font-mono text-label font-bold uppercase hover:bg-yellow hover:text-on-yellow"
+              >
+                DASHBOARD
+              </Link>
               <button
                 type="button"
                 role="menuitem"

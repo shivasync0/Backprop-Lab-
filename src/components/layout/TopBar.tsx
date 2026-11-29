@@ -35,6 +35,12 @@ export function TopBar() {
           >
             LEARN
           </Link>
+          <Link
+            href="/dashboard"
+            className="focus-ring hidden font-mono text-label font-bold uppercase text-on-band underline-offset-4 hover:underline md:inline"
+          >
+            DASHBOARD
+          </Link>
           <NavReviewLink />
           <Link
             href="/design"
