@@ -146,7 +146,7 @@ function DueReviewRow({
     <article
       data-testid="review-queue-row"
       data-formula-id={item.formulaId}
-      className="space-y-4 rounded-none border-3 border-red bg-paper p-4 shadow-hard sm:p-6"
+      className="space-y-4 rounded-wobbly border-2 border-l-4 border-red bg-paper p-4 shadow-hard sm:p-6"
     >
       {/* Row Metadata Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b-3 border-border pb-3">

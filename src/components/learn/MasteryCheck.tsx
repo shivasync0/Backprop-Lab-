@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { Button } from '@/components/ui'
+import { DoodleLightbulb, DoodleStar } from '@/components/drawing'
+import { Button, Stamp } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
 import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
 import { trackQuizStart, trackQuizSubmit } from '@/lib/client/eventTracker'
@@ -311,15 +312,27 @@ function ResultsPanel({
   return (
     <div className="space-y-6" data-testid="quiz-results">
       {/* Score banner */}
-      <div className={cn('rounded-none border-3 border-border p-5 text-center', scoreColor)}>
-        <p className="font-mono text-label font-bold uppercase">SCORE</p>
-        <p className="font-heading text-h1 font-bold" data-testid="quiz-score">
+      <div
+        className={cn(
+          'rounded-wobbly border-2 border-border p-5 text-center shadow-hard-sm',
+          scoreColor
+        )}
+      >
+        {response.passed && (
+          <div className="mb-3 flex items-center justify-center gap-3">
+            <DoodleStar />
+            <Stamp status="MASTERED" animate />
+            <DoodleStar />
+          </div>
+        )}
+        <p className="font-hand text-label font-bold uppercase">SCORE</p>
+        <p className="font-display text-h1 font-bold" data-testid="quiz-score">
           {response.score} / {questions.length}
         </p>
-        <p className="mt-1 font-mono text-label font-bold uppercase">
+        <p className="mt-1 font-hand text-label font-bold">
           {response.passed
             ? 'MASTERED. FIRST REVIEW SCHEDULED IN 1 DAY.'
-            : 'NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'}
+            : 'NOT MASTERED YET. YOU READ IT. NOW PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'}
         </p>
       </div>
 
@@ -526,6 +539,12 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
     dispatch({ type: 'RETRY' })
   }, [])
 
+  const [hintStep, setHintStep] = useState<0 | 1 | 2 | 3>(0)
+
+  useEffect(() => {
+    setHintStep(0)
+  }, [state.currentQuestion])
+
   useEffect(() => {
     if (currentQ?.type === 'numeric' && state.phase === 'answering') {
       numericInputRef.current?.focus()
@@ -574,8 +593,8 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
         answeredCount={answeredCount}
       />
 
-      <div className="rounded-none border-3 border-border bg-paper p-4 sm:p-6">
-        <p className="mb-4 font-mono text-label font-bold uppercase text-ink">
+      <div className="rounded-wobbly border-2 border-border bg-paper p-4 sm:p-6">
+        <p className="mb-4 font-hand text-label font-bold uppercase text-ink">
           Q{state.currentQuestion + 1} · {currentQ.type.toUpperCase()}
         </p>
 
@@ -594,6 +613,57 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
             inputRef={numericInputRef}
           />
         ) : null}
+
+        {/* Progressive Hint Ladder (never reveals answer before server grading) */}
+        <div className="mt-5 border-t-2 border-border pt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <DoodleLightbulb className="h-5 w-5 shrink-0" />
+            <button
+              type="button"
+              onClick={() => setHintStep((prev) => (prev < 1 ? 1 : prev))}
+              className="focus-ring inline-flex min-h-[44px] cursor-pointer items-center rounded-wobbly-sm border-2 border-border bg-paper px-3 py-1.5 font-hand text-label font-bold text-ink"
+            >
+              HINT 1
+            </button>
+            <button
+              type="button"
+              onClick={() => setHintStep((prev) => (prev < 2 ? 2 : prev))}
+              disabled={hintStep < 1}
+              className="focus-ring inline-flex min-h-[44px] cursor-pointer items-center rounded-wobbly-sm border-2 border-border bg-paper px-3 py-1.5 font-hand text-label font-bold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              HINT 2
+            </button>
+            <button
+              type="button"
+              onClick={() => setHintStep(3)}
+              disabled={hintStep < 2}
+              className="focus-ring inline-flex min-h-[44px] cursor-pointer items-center rounded-wobbly-sm border-2 border-border bg-paper px-3 py-1.5 font-hand text-label font-bold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              SHOW EXPLANATION
+            </button>
+          </div>
+
+          {hintStep >= 1 && (
+            <p className="mt-3 font-hand text-base text-ink">
+              <strong>Hint 1:</strong>{' '}
+              {currentQ.type === 'numeric'
+                ? 'Plug the numbers into block 02 (Equation) and check base/units.'
+                : 'Check boundary cases (0, 1, or large inputs) against block 03 (What it means).'}
+            </p>
+          )}
+          {hintStep >= 2 && (
+            <p className="mt-1 font-hand text-base text-ink">
+              <strong>Hint 2:</strong> Compare your reasoning with the worked example in block 05 or
+              test it in the NumPy box above.
+            </p>
+          )}
+          {hintStep >= 3 && (
+            <p className="mt-1 font-hand text-base text-pencil">
+              Full worked explanation unlocks right after you click SUBMIT CHECK (graded
+              server-side so answers stay honest).
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

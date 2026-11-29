@@ -39,19 +39,19 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
           <span>LESS</span>
           <span
             title="0 events"
-            className="inline-block h-3.5 w-3.5 rounded-none border-2 border-border bg-paper"
+            className="inline-block h-3.5 w-3.5 rounded-full border-2 border-border bg-paper"
           />
           <span
             title="1-2 events"
-            className="inline-block h-3.5 w-3.5 rounded-none border-2 border-border bg-yellow"
+            className="inline-block h-3.5 w-3.5 rounded-full border-2 border-border bg-yellow"
           />
           <span
             title="3-5 events"
-            className="inline-block h-3.5 w-3.5 rounded-none border-2 border-border bg-blue"
+            className="inline-block h-3.5 w-3.5 rounded-full border-2 border-border bg-blue"
           />
           <span
             title="6+ events"
-            className="inline-block h-3.5 w-3.5 rounded-none border-2 border-border bg-green"
+            className="inline-block h-3.5 w-3.5 rounded-full border-2 border-border bg-green"
           />
           <span>MORE (0 / 1-2 / 3-5 / 6+)</span>
         </div>
@@ -61,15 +61,15 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
       <div
         tabIndex={0}
         aria-label="52-week activity heatmap grid"
-        className="focus-ring max-w-full overflow-x-auto rounded-none border-3 border-border bg-paper p-3"
+        className="focus-ring max-w-full overflow-x-auto rounded-wobbly border-2 border-border bg-paper p-3"
       >
         <div
           role="grid"
           aria-label={`52-week activity heatmap (${heatmap.cells.length} days)`}
-          className="flex w-max flex-col gap-1"
+          className="flex w-max flex-col gap-1.5"
         >
           {Array.from({ length: 7 }, (_, rowIndex) => (
-            <div key={rowIndex} role="row" className="flex gap-1">
+            <div key={rowIndex} role="row" className="flex gap-1.5">
               {heatmap.cells
                 .filter((_, idx) => idx % 7 === rowIndex)
                 .map((cell) => (
@@ -81,7 +81,7 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
                     aria-label={`${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}`}
                     title={`${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}`}
                     className={cn(
-                      'h-3 w-3 rounded-none border border-border',
+                      'h-3 w-3 rounded-full border border-border',
                       LEVEL_CLASSES[cell.level]
                     )}
                   />

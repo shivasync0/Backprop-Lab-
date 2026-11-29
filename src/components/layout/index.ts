@@ -5,3 +5,5 @@ export { FirstVisitNotice, FIRST_VISIT_NOTICE_STORAGE_KEY } from './FirstVisitNo
 export { SectionHeader, formatSectionNumber, type SectionHeaderProps } from './SectionHeader'
 export { FormulaMarquee, type FormulaMarqueeProps } from './FormulaMarquee'
 export { ReadableModeToggle, type ReadableModeToggleProps } from './ReadableModeToggle'
+export { ThemeToggle } from './ThemeToggle'
+export { MobileBottomNav } from './MobileBottomNav'

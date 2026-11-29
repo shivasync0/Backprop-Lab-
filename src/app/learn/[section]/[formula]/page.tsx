@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import 'katex/dist/katex.min.css'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { CopyLatexButton } from '@/components/learn/CopyLatexButton'
 import {
   FormulaReaderShell,
   FormulaSlab,
@@ -85,6 +86,8 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
   }
 
   const { meta, section, sections, prevInSection, nextInSection, nextUp, dependentFormulas } = doc
+  const rawEquationLatex =
+    sections.equation.match(/\$\$([\s\S]*?)\$\$/)?.[1]?.trim() ?? sections.equation.trim()
 
   const [EquationMdx, WhatItMeansMdx, WhereUsesMdx, WorkedExampleMdx] = await Promise.all([
     compileMathMdx(sections.equation),
@@ -168,20 +171,23 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
           </div>
         </FormulaSlab>
 
-        {/* ── 02. EQUATION (WHITE SLAB, CORNER LABEL, HORIZONTALLY SCROLLABLE) */}
+        {/* ── 02. EQUATION (WHITE SLAB, COPY LATEX, HORIZONTALLY SCROLLABLE) */}
         <FormulaSlab
           id="block-02"
           number="02"
           tabLabel="EQUATION"
           bodyClassName="relative bg-[#FFFFFF] text-[#000000] p-0"
         >
-          <span className="absolute right-0 top-0 z-10 border-b-3 border-l-3 border-[#000000] bg-yellow px-2.5 py-1 font-mono text-label font-bold uppercase text-on-yellow">
-            EQUATION
-          </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1F2A44] px-4 py-2.5">
+            <span className="font-hand text-label font-bold text-[#1F2A44]">
+              CRISP KATEX // NO DISTORTION
+            </span>
+            <CopyLatexButton latex={rawEquationLatex} />
+          </div>
           <div
             tabIndex={0}
             aria-label="Scrollable equation container"
-            className="focus-ring max-w-full overflow-x-auto px-4 pb-6 pt-12 sm:px-6"
+            className="focus-ring max-w-full overflow-x-auto px-4 py-6 sm:px-6"
           >
             <EquationMdx components={whiteSlabMdxComponents} />
           </div>

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { SectionHeader } from '@/components/layout'
 import { OptInLeaderboardPanel } from '@/components/leaderboard'
 import { ReviewQueue } from '@/components/review'
-import { ProgressBlock, Tag } from '@/components/ui'
+import { ProgressBlock, Tag, TallyStreak } from '@/components/ui'
 import type { DashboardData, EarnedBadgeItem } from '@/lib/server/dashboard-service'
 import { cn } from '@/lib/utils'
 import { ActivityHeatmap } from './ActivityHeatmap'
@@ -291,6 +291,19 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
               </span>
             </div>
 
+            {/* Winding SVG study trail path across all 20 stops */}
+            <div aria-hidden="true" className="mb-4 overflow-hidden">
+              <svg viewBox="0 0 800 36" fill="none" className="h-7 w-full text-pencil">
+                <path
+                  d="M8 18 Q 100 4, 200 18 T 400 18 T 600 18 T 792 18"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeDasharray="6 6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {sections.map(({ section, cells, counts }) => (
                 <Link
@@ -298,7 +311,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                   href={`/learn/${section.id}`}
                   data-testid="section-progress-card"
                   data-section-id={section.id}
-                  className="transition-interact focus-ring flex min-h-[15rem] flex-col justify-between gap-3 rounded-none border-3 border-border bg-paper p-4 shadow-hard hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-hard-sm sm:aspect-square"
+                  className="transition-interact focus-ring flex min-h-[15rem] flex-col justify-between gap-3 rounded-wobbly border-2 border-border bg-paper p-4 shadow-hard hover:rotate-[0.5deg] hover:shadow-hard-sm sm:aspect-square"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
@@ -352,18 +365,11 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                 STUDY STREAK
               </span>
 
-              <div>
-                <div
-                  data-testid="streak-stamp"
-                  className="inline-flex -rotate-2 items-baseline gap-2 rounded-none border-3 border-border bg-yellow px-4 py-3 text-on-yellow shadow-hard"
-                >
-                  <span
-                    data-testid="streak-days-value"
-                    className="font-heading text-h1 font-bold leading-none"
-                  >
-                    {streak.current}
-                  </span>
-                  <span className="font-mono text-label font-bold uppercase">DAYS</span>
+              <div data-testid="streak-stamp" className="space-y-3">
+                <TallyStreak days={streak.current} freezes={streak.freezesAvailable} />
+                <div className="inline-flex items-baseline gap-2 font-hand text-label font-bold text-ink">
+                  <span data-testid="streak-days-value">{streak.current}</span>
+                  <span>DAYS CURRENT</span>
                 </div>
               </div>
 

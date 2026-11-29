@@ -208,7 +208,7 @@ describe('MasteryCheck component', () => {
 
     expect(
       screen.getByText(
-        'NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'
+        'NOT MASTERED YET. YOU READ IT. NOW PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'
       )
     ).toBeTruthy()
   })

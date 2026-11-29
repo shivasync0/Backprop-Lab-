@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { DoodleBracket, DoodleLightbulb, DoodleNeuralNet } from '@/components/drawing'
 import { useReadTracker } from '@/hooks/useReadTracker'
 import { trackPageView } from '@/lib/client/eventTracker'
 import { cn } from '@/lib/utils'
@@ -33,6 +34,7 @@ export function FormulaReaderShell({
   const [scrollProgress, setScrollProgress] = useState(0)
   const [readIds, setReadIds] = useState<string[]>(() => (tocItems[0] ? [tocItems[0].id] : []))
   const [activeId, setActiveId] = useState<string>(tocItems[0]?.id ?? '')
+  const [mobileTocOpen, setMobileTocOpen] = useState(false)
 
   const sentinelIds = useMemo(() => tocItems.map((item) => item.id), [tocItems])
 
@@ -134,23 +136,63 @@ export function FormulaReaderShell({
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl border-x-0 border-border bg-paper xl:border-x-3">
-        <div className="grid grid-cols-12">
-          {/* Primary reading slabs */}
-          <div className="col-span-12 space-y-8 p-4 sm:p-6 lg:col-span-9 lg:border-r-3 lg:border-border lg:p-8">
-            {children}
-          </div>
+      <div className="mx-auto max-w-7xl border-x-0 border-border bg-paper/95 xl:border-x-2">
+        {/* Mobile collapsible contents drawer */}
+        <div className="border-b-2 border-border p-3 lg:hidden">
+          <button
+            type="button"
+            data-testid="mobile-toc-toggle"
+            aria-expanded={mobileTocOpen}
+            onClick={() => setMobileTocOpen((prev) => !prev)}
+            className="focus-ring flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-wobbly-sm border-2 border-border bg-paper px-3 py-2 font-hand text-label font-bold text-ink"
+          >
+            <span>
+              NOTEBOOK CONTENTS ({readIds.length}/{tocItems.length} READ)
+            </span>
+            <span>{mobileTocOpen ? 'HIDE ▲' : 'OPEN ▼'}</span>
+          </button>
 
-          {/* Desktop sticky TOC of numbered cells */}
+          {mobileTocOpen && (
+            <nav aria-label="Mobile formula table of contents" className="mt-3">
+              <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {tocItems.map((item) => {
+                  const isRead = readIds.includes(item.id)
+                  return (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        onClick={() => setMobileTocOpen(false)}
+                        className="focus-ring flex min-h-[44px] items-center gap-2 rounded-wobbly-sm border-2 border-border bg-paper px-3 py-2 font-hand text-label font-bold text-ink"
+                      >
+                        <span
+                          className={cn(
+                            'rounded-wobbly-sm border border-border px-1.5 py-0.5 font-mono text-xs',
+                            isRead ? 'bg-yellow text-on-yellow' : 'bg-paper text-ink'
+                          )}
+                        >
+                          {item.number}
+                        </span>
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ol>
+            </nav>
+          )}
+        </div>
+
+        <div className="grid grid-cols-12">
+          {/* Desktop Left Sticky Table of Contents */}
           <aside
             aria-label="Formula table of contents"
             data-testid="sticky-toc"
-            className="hidden lg:col-span-3 lg:block"
+            className="hidden lg:col-span-3 lg:block lg:border-r-2 lg:border-border"
           >
-            <div className="sticky top-20 p-6">
-              <div className="border-b-3 border-border pb-3">
-                <p className="font-mono text-label font-bold uppercase text-ink">CONTENTS</p>
-                <p className="mt-1 font-mono text-label uppercase text-ink">
+            <div className="sticky top-20 p-5">
+              <div className="border-b-2 border-border pb-3">
+                <p className="font-hand text-label font-bold text-ink">CONTENTS</p>
+                <p className="mt-1 font-mono text-xs text-pencil">
                   {readIds.length}/{tocItems.length} READ
                 </p>
               </div>
@@ -174,20 +216,20 @@ export function FormulaReaderShell({
                             )
                           }}
                           className={cn(
-                            'focus-ring transition-interact flex items-stretch border-3 border-border bg-paper text-ink hover:translate-x-[2px] hover:translate-y-[2px]',
+                            'focus-ring transition-interact flex min-h-[44px] items-stretch rounded-wobbly-sm border-2 border-border bg-paper text-ink hover:rotate-[0.5deg]',
                             isActive && 'shadow-hard-sm'
                           )}
                         >
                           <span
                             data-toc-number={item.number}
                             className={cn(
-                              'flex w-10 shrink-0 items-center justify-center border-r-3 border-border font-mono text-label font-bold',
+                              'flex w-10 shrink-0 items-center justify-center border-r-2 border-border font-mono text-xs font-bold',
                               isRead ? 'bg-yellow text-on-yellow' : 'bg-paper text-ink'
                             )}
                           >
                             {item.number}
                           </span>
-                          <span className="flex min-w-0 flex-1 items-center px-2.5 py-2 font-mono text-label font-bold uppercase text-ink">
+                          <span className="flex min-w-0 flex-1 items-center px-2.5 py-2 font-hand text-label font-bold text-ink">
                             <span className="truncate">{item.label}</span>
                           </span>
                         </a>
@@ -196,6 +238,49 @@ export function FormulaReaderShell({
                   })}
                 </ol>
               </nav>
+            </div>
+          </aside>
+
+          {/* Center Primary Reading Column */}
+          <div className="col-span-12 space-y-8 p-4 sm:p-6 lg:col-span-6 lg:border-r-2 lg:border-border lg:p-8">
+            {children}
+          </div>
+
+          {/* Desktop Right Margin-Notes Column */}
+          <aside
+            aria-label="Study margin notes"
+            data-testid="margin-notes-column"
+            className="hidden lg:col-span-3 lg:block"
+          >
+            <div className="sticky top-20 space-y-6 p-5">
+              <div className="rounded-wobbly border-2 border-border bg-paper p-4 shadow-hard-sm">
+                <div className="flex items-center gap-2">
+                  <DoodleLightbulb className="h-6 w-6 shrink-0" />
+                  <p className="font-hand text-label font-bold text-ink">MARGIN NOTE</p>
+                </div>
+                <p className="mt-2 font-hand text-base text-pencil">
+                  Read the equation first, check the dimensions on paper, then run the NumPy box
+                  before opening the quiz.
+                </p>
+              </div>
+
+              <div className="flex items-start gap-2 rounded-wobbly border-2 border-border bg-yellow p-4 text-on-yellow shadow-hard-sm">
+                <DoodleBracket className="h-14 w-4 shrink-0" />
+                <div className="space-y-1">
+                  <p className="font-hand text-label font-bold">HONEST PROGRESS</p>
+                  <p className="font-hand text-sm">
+                    70% reading marks READ. Running NumPy marks PRACTICED. Passing 2/3 marks
+                    MASTERED.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-2 rounded-wobbly border-2 border-border bg-paper p-4 text-center">
+                <DoodleNeuralNet />
+                <p className="font-hand text-xs text-pencil">
+                  Active block: {tocItems.find((t) => t.id === activeId)?.label ?? 'Title'}
+                </p>
+              </div>
             </div>
           </aside>
         </div>

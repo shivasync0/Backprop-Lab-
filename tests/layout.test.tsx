@@ -47,14 +47,14 @@ describe('Editorial layout primitives', () => {
     expect(container.querySelector('[aria-hidden="true"].motion-reduce\\:hidden')).toBeTruthy()
   })
 
-  it('renders HomePage skeleton with 12-col printed rules, -3deg hero sticker, and flat prose', () => {
+  it('renders HomePage notebook layout with live demo, dashboard preview, and flat prose', () => {
     const { container } = render(<HomePage />)
 
-    expect(screen.getByRole('heading', { name: 'READ THE MATH. RUN IT. PROVE IT.' })).toBeTruthy()
-    expect(screen.getByTestId('hero-sticker').className).toContain('-rotate-3')
+    expect(screen.getByRole('heading', { name: /READ THE MATH\. RUN IT\. PROVE IT\./i })).toBeTruthy()
+    expect(screen.getByTestId('landing-live-demo')).toBeTruthy()
+    expect(screen.getByTestId('landing-dashboard-preview')).toBeTruthy()
     expect(screen.getByTestId('section-numeral-01')).toBeTruthy()
     expect(screen.getByTestId('section-numeral-02')).toBeTruthy()
-    expect(screen.getByTestId('section-numeral-03')).toBeTruthy()
 
     // Ensure prose paragraphs stay flat (no rotation classes)
     const paragraphs = container.querySelectorAll('p')

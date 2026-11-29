@@ -31,7 +31,7 @@ export function FormulaSlab({
     >
       <div
         id={`${id}-tab`}
-        className="inline-flex items-center gap-2 rounded-none border-3 border-b-0 border-border bg-ink px-3 py-1 font-mono text-label font-bold uppercase text-paper"
+        className="inline-flex items-center gap-2 rounded-wobbly-sm border-2 border-b-0 border-border bg-ink px-3 py-1 font-hand text-label font-bold text-paper"
       >
         <span>{number}</span>
         <span aria-hidden="true">{'//'}</span>
@@ -39,7 +39,7 @@ export function FormulaSlab({
       </div>
       <div
         className={cn(
-          'rounded-none border-3 border-border bg-paper p-4 text-ink sm:p-6',
+          'rounded-wobbly border-2 border-border bg-paper p-4 text-ink shadow-hard-sm sm:p-6',
           bodyClassName
         )}
       >
