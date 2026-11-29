@@ -142,13 +142,16 @@ export default function SectionPage({ params }: SectionPageProps) {
           ) : (
             <div className="space-y-6 border-3 border-border bg-paper p-6">
               <p className="font-mono text-label font-bold uppercase text-ink">
-                SECTION {section.paddedNumber} {'//'} 0 FORMULAS YET
+                SECTION {section.paddedNumber} {'//'} NO FORMULAS AUTHORED YET
               </p>
               <p className="max-w-prose font-serif text-prose text-ink">
-                No formulas have been authored in this section yet. Explore active formulas in
-                Probability &amp; Entropy or Attention Mechanisms.
+                Nothing has shipped in this section yet. Open Probability &amp; Entropy or Attention
+                Mechanisms below to study live formulas now.
               </p>
-              <Skeleton label="Placeholder upcoming formulas" className="h-16 w-full" />
+              <Skeleton
+                label="Upcoming section formulas pending authoring"
+                className="h-16 w-full"
+              />
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/learn/probability-and-entropy"

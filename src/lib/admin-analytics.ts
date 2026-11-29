@@ -277,15 +277,21 @@ export function parseAdminDateRange(
   }
 
   if (!rawFrom || !rawTo) {
-    return { ok: false, error: 'Both `from` and `to` dates (YYYY-MM-DD) are required together.' }
+    return {
+      ok: false,
+      error: 'BOTH FROM AND TO DATES (YYYY-MM-DD) ARE REQUIRED. PICK A RANGE AND RETRY.',
+    }
   }
 
   if (!isValidIsoDate(rawFrom) || !isValidIsoDate(rawTo)) {
-    return { ok: false, error: 'Dates must be valid calendar dates formatted as YYYY-MM-DD.' }
+    return { ok: false, error: 'INVALID CALENDAR DATE. USE YYYY-MM-DD FOR BOTH DATES.' }
   }
 
   if (rawFrom > rawTo) {
-    return { ok: false, error: '`from` date cannot be after `to` date.' }
+    return {
+      ok: false,
+      error: 'FROM DATE CANNOT BE AFTER TO DATE. SWAP THE DATES AND APPLY AGAIN.',
+    }
   }
 
   const preset: AdminDatePreset =

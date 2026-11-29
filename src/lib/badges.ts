@@ -36,33 +36,39 @@ export interface BadgeEvaluationContext {
 export const CORE_BADGES: readonly BadgeDefinition[] = [
   {
     id: 'first-read',
-    name: 'INK STAINED',
-    description: 'Read your first formula cleanly.',
+    name: 'READ ONE',
+    description:
+      'Finished one formula page. Reading is not mastery. Run the code or pass the check next.',
   },
   {
     id: 'first-run',
-    name: 'COLD BOOT',
-    description: 'Ran your first in-browser NumPy snippet.',
+    name: 'CODE RAN',
+    description:
+      'Executed your first NumPy block in the browser. Next step: pass the 3-question check.',
   },
   {
     id: 'first-mastery',
     name: 'FIRST BLOOD',
-    description: 'Passed your first server-graded mastery check.',
+    description:
+      'Passed your first server-graded check. One formula proven. Open the next unlocked formula.',
   },
   {
     id: 'ten-mastered',
-    name: 'DOUBLE DIGITS',
-    description: 'Mastered 10 formulas with verified checks.',
+    name: 'TEN PROVEN',
+    description:
+      'Mastered 10 formulas with verified checks. Keep clearing overdue reviews so none decay.',
   },
   {
     id: 'seven-day-streak',
-    name: 'SEVEN STRAIGHT',
-    description: 'Held an active study streak for 7 days.',
+    name: 'SEVEN IN A ROW',
+    description:
+      'Studied on 7 consecutive local days. Read, run code, or pass a check tomorrow to hold it.',
   },
   {
     id: 'thirty-day-streak',
     name: 'NO DAYS OFF',
-    description: 'Held an unbroken study streak for 30 days.',
+    description:
+      'Held an unbroken 30-day study streak. Keep passing checks and clearing daily reviews.',
   },
 ] as const
 
@@ -73,8 +79,8 @@ export function getSectionCompleteBadgeId(sectionId: string): string {
 export function buildSectionCompleteBadge(section: SectionIndexEntry): BadgeDefinition {
   return {
     id: getSectionCompleteBadgeId(section.id),
-    name: `${section.paddedNumber} CLEARED`,
-    description: `Mastered every formula in ${section.title}.`,
+    name: `${section.paddedNumber} PROVEN`,
+    description: `Mastered every authored formula in ${section.title}. Move to the next unlocked section.`,
   }
 }
 

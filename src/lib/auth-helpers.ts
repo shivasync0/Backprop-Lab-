@@ -95,9 +95,9 @@ export function formatExistingAccountMessage(provider?: OAuthProvider | string |
     provider === 'google' || provider === 'github' ? PROVIDER_LABELS[provider] : 'that provider'
 
   return (
-    `An account with ${providerName} already exists. Linking was stopped so your current ` +
-    `guest progress stays safe. Choose "Switch to existing account" below only if you want ` +
-    `to leave this guest session behind, or keep studying as guest.`
+    `Account with ${providerName} already exists. Linking stopped so your current guest ` +
+    `progress stays safe. Pick "KEEP GUEST PROGRESS" to keep studying here, or switch to the ` +
+    `existing account below only if you want to leave this guest session behind.`
   )
 }
 
@@ -172,7 +172,7 @@ export async function upgradeAnonymousWithOAuth(
       ok: false,
       reason: 'no_client',
       provider,
-      message: 'Supabase authentication is not configured yet.',
+      message: 'AUTH NOT CONFIGURED ON THIS BUILD. SET SUPABASE ENV VARS OR STUDY LOCAL MDX PAGES.',
     }
   }
 
@@ -242,7 +242,7 @@ export async function signInToExistingOAuthAccount(
       ok: false,
       reason: 'no_client',
       provider,
-      message: 'Supabase authentication is not configured yet.',
+      message: 'AUTH NOT CONFIGURED ON THIS BUILD. SET SUPABASE ENV VARS OR STUDY LOCAL MDX PAGES.',
     }
   }
 
@@ -272,7 +272,7 @@ export async function signOutSession(
   onSignedOut?: () => void
 ): Promise<{ ok: boolean; error?: string }> {
   if (!client) {
-    return { ok: false, error: 'Supabase authentication is not configured.' }
+    return { ok: false, error: 'AUTH NOT CONFIGURED ON THIS BUILD. RELOAD AFTER ADDING ENV VARS.' }
   }
 
   const { error } = await client.auth.signOut()

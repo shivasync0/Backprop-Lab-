@@ -100,7 +100,7 @@ export function AuthModal({
 
   async function handleStartGuest() {
     if (!supabase) {
-      setErrorBanner('Supabase environment variables are not configured.')
+      setErrorBanner('AUTH NOT CONFIGURED ON THIS BUILD. SET SUPABASE ENV VARS FIRST.')
       return
     }
     setErrorBanner(null)
@@ -124,7 +124,7 @@ export function AuthModal({
     setBusyAction(null)
 
     if (!res.ok) {
-      setErrorBanner(res.error ?? 'Failed to sign out.')
+      setErrorBanner(res.error ?? 'SIGN OUT FAILED. RELOAD THE PAGE AND TRY AGAIN.')
       return
     }
     onConflictChange(null)

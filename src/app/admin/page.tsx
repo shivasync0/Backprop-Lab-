@@ -38,7 +38,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       }
     )
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unable to load admin analytics.'
+    const message =
+      err instanceof Error
+        ? err.message
+        : 'METRICS FAILED TO LOAD. CHECK ADMIN ENV CONFIG AND RELOAD /ADMIN.'
     return (
       <main id="main" className="min-h-screen bg-paper px-4 py-12 text-ink sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl rounded-none border-3 border-border bg-paper p-6 shadow-hard">
@@ -46,7 +49,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             ADMIN ERROR
           </div>
           <h1 className="font-heading text-h2 font-bold uppercase text-ink">
-            FAILED TO INITIALIZE TELEMETRY
+            TELEMETRY NOT INITIALIZED
           </h1>
           <p className="mt-3 font-serif text-prose text-ink">{message}</p>
           <Link
@@ -72,7 +75,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             HTTP {result.status} {'//'} QUERY ERROR
           </div>
           <h1 className="font-heading text-h2 font-bold uppercase text-ink">
-            FAILED TO LOAD ADMIN METRICS
+            METRICS QUERY FAILED
           </h1>
           <p className="mt-3 font-serif text-prose text-ink">{result.error}</p>
           <Link

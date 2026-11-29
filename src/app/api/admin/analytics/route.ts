@@ -13,7 +13,10 @@ export async function GET(request: Request) {
       getAdminClient: () => createSupabaseAdminClient(),
     })
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unexpected admin analytics error'
+    const message =
+      err instanceof Error
+        ? err.message
+        : 'METRICS QUERY CRASHED. RELOAD /ADMIN OR WIDEN THE DATE RANGE.'
     return NextResponse.json(
       { error: message },
       { status: 500, headers: { 'Cache-Control': 'no-store' } }

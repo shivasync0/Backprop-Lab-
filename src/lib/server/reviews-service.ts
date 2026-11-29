@@ -94,7 +94,10 @@ interface DueProgressRow {
 export async function getDueReviewsForUser(deps: ReviewRouteDeps): Promise<ReviewRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. RELOAD OR SIGN IN AS GUEST TO LOAD DUE REVIEWS.' },
+    }
   }
 
   const nowDate = deps.now ? deps.now() : new Date()
@@ -112,7 +115,10 @@ export async function getDueReviewsForUser(deps: ReviewRouteDeps): Promise<Revie
     .order('next_review_at', { ascending: true })
 
   if (error) {
-    return { status: 500, body: { error: 'Failed to load due reviews' } }
+    return {
+      status: 500,
+      body: { error: 'COULD NOT LOAD DUE REVIEWS. RELOAD THE PAGE IN A MOMENT.' },
+    }
   }
 
   const orderedRows = filterAndOrderDueReviews((data ?? []) as DueProgressRow[], nowDate)
@@ -169,7 +175,10 @@ export async function processReviewSubmission(
 ): Promise<ReviewRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. RELOAD OR SIGN IN AS GUEST TO SUBMIT THIS REVIEW.' },
+    }
   }
 
   const parsed = reviewSubmitBodySchema.safeParse(rawBody)
@@ -177,7 +186,7 @@ export async function processReviewSubmission(
     return {
       status: 400,
       body: {
-        error: 'Invalid review submission',
+        error: 'INVALID REVIEW SUBMISSION. PICK AN OPTION OR ENTER A NUMBER AND RETRY.',
         issues: parsed.error.issues.map((i) => ({
           path: i.path.join('.'),
           message: i.message,
@@ -189,19 +198,25 @@ export async function processReviewSubmission(
   const { formulaId, questionIndex, answer } = parsed.data
   const formula = deps.getFormulaById ? deps.getFormulaById(formulaId) : FORMULAS_BY_ID[formulaId]
   if (!formula) {
-    return { status: 404, body: { error: 'Formula not found' } }
+    return {
+      status: 404,
+      body: { error: 'FORMULA NOT FOUND. OPEN /REVIEW TO REFRESH YOUR QUEUE.' },
+    }
   }
 
   const question = formula.quiz[questionIndex]
   if (!question) {
-    return { status: 400, body: { error: 'Question index out of bounds' } }
+    return {
+      status: 400,
+      body: { error: 'REVIEW QUESTION INDEX INVALID. RELOAD /REVIEW FOR A FRESH PROMPT.' },
+    }
   }
 
   if (answer.type !== question.type) {
     return {
       status: 400,
       body: {
-        error: `Submitted answer type '${answer.type}' does not match expected type '${question.type}'`,
+        error: `ANSWER TYPE (${answer.type.toUpperCase()}) DOES NOT MATCH ${question.type.toUpperCase()}. RELOAD AND RETRY.`,
       },
     }
   }
@@ -217,12 +232,20 @@ export async function processReviewSubmission(
     .maybeSingle()
 
   if (selectError) {
-    return { status: 500, body: { error: 'Failed to load formula progress' } }
+    return {
+      status: 500,
+      body: { error: 'COULD NOT LOAD FORMULA STATE. WAIT A MOMENT AND SUBMIT AGAIN.' },
+    }
   }
 
   const existing = existingRow as DueProgressRow | null
   if (!existing || existing.status !== 'mastered') {
-    return { status: 409, body: { error: 'Formula must be mastered before reviewing' } }
+    return {
+      status: 409,
+      body: {
+        error: 'NOT MASTERED YET. PASS THE 3-QUESTION CHECK ON THIS FORMULA BEFORE REVIEWING.',
+      },
+    }
   }
 
   const gradeResult = gradeSingleQuestion(question, answer as SubmittedAnswer, questionIndex)
@@ -249,7 +272,10 @@ export async function processReviewSubmission(
     .eq('formula_id', formulaId)
 
   if (updateError) {
-    return { status: 500, body: { error: 'Failed to update review schedule' } }
+    return {
+      status: 500,
+      body: { error: 'COULD NOT SAVE REVIEW SCHEDULE. SUBMIT YOUR ANSWER AGAIN.' },
+    }
   }
 
   let activityResult: QualifyingActivityResult | null = null

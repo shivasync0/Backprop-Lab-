@@ -125,7 +125,7 @@ describe('MasteryCheck component', () => {
 
     // Score & all explanations rendered after submission
     expect(screen.getByTestId('quiz-score').textContent).toContain('2 / 3')
-    expect(screen.getByText('MASTERED ✓')).toBeTruthy()
+    expect(screen.getByText('MASTERED. FIRST REVIEW SCHEDULED IN 1 DAY.')).toBeTruthy()
     expect(screen.getByText('Beta is option index 1.')).toBeTruthy()
     expect(screen.getByText('Two is option index 1.')).toBeTruthy()
     expect(screen.getByText('7.999 is within ±0.001 of 8.')).toBeTruthy()
@@ -140,7 +140,8 @@ describe('MasteryCheck component', () => {
       ok: false,
       status: 429,
       json: async () => ({
-        error: 'Rate limit reached: max 10 quiz attempts per formula per day',
+        error:
+          'DAILY LIMIT HIT: MAX 10 ATTEMPTS PER FORMULA PER DAY. RE-READ THE WORKED EXAMPLE AND COME BACK TOMORROW.',
         attemptsToday: 10,
         attemptsRemaining: 0,
       }),
@@ -160,9 +161,55 @@ describe('MasteryCheck component', () => {
       expect(screen.getByTestId('quiz-error')).toBeTruthy()
     })
 
-    expect(screen.getByText('DAILY LIMIT REACHED')).toBeTruthy()
+    expect(screen.getByText('DAILY LIMIT HIT')).toBeTruthy()
     expect(
-      screen.getByText('Rate limit reached: max 10 quiz attempts per formula per day')
+      screen.getByText(
+        'DAILY LIMIT HIT: MAX 10 ATTEMPTS PER FORMULA PER DAY. RE-READ THE WORKED EXAMPLE AND COME BACK TOMORROW.'
+      )
+    ).toBeTruthy()
+  })
+
+  it('displays honest fail copy when score is below 2 of 3', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        score: 1,
+        passed: false,
+        newState: 'PRACTICED',
+        nextReviewAt: null,
+        attemptsToday: 1,
+        attemptsRemaining: 9,
+        results: [
+          { questionIndex: 0, correct: true, explanation: 'Beta is option index 1.' },
+          {
+            questionIndex: 1,
+            correct: false,
+            explanation: 'Two is option index 1.',
+            correctIndex: 1,
+          },
+          { questionIndex: 2, correct: false, explanation: 'Answer is 8.', correctAnswer: 8 },
+        ],
+      }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<MasteryCheck formulaId="cross-entropy" questions={CLIENT_QUESTIONS} />)
+
+    fireEvent.click(screen.getByRole('radio', { name: /Alpha/ }))
+    fireEvent.click(screen.getByRole('button', { name: /NEXT QUESTION/i }))
+    fireEvent.click(screen.getByRole('radio', { name: /One/ }))
+    fireEvent.click(screen.getByRole('button', { name: /NEXT QUESTION/i }))
+    fireEvent.change(screen.getByLabelText('Numeric answer'), { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: /SUBMIT ANSWERS/i }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('quiz-results')).toBeTruthy()
+    })
+
+    expect(
+      screen.getByText(
+        'NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'
+      )
     ).toBeTruthy()
   })
 })

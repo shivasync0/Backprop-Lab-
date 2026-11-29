@@ -317,7 +317,9 @@ function ResultsPanel({
           {response.score} / {questions.length}
         </p>
         <p className="mt-1 font-mono text-label font-bold uppercase">
-          {response.passed ? 'MASTERED ✓' : 'PRACTICED — NEED AT LEAST 2 OF 3 TO MASTER'}
+          {response.passed
+            ? 'MASTERED. FIRST REVIEW SCHEDULED IN 1 DAY.'
+            : 'NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'}
         </p>
       </div>
 
@@ -402,7 +404,7 @@ function ResultsPanel({
 
       {!response.passed && attemptsRemaining === 0 && (
         <p className="font-mono text-label font-bold uppercase text-ink">
-          DAILY LIMIT REACHED (10 / DAY) — COME BACK TOMORROW
+          DAILY LIMIT REACHED (10 / DAY). RE-READ THE WORKED EXAMPLE AND RETURN TOMORROW.
         </p>
       )}
     </div>
@@ -495,7 +497,9 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
       if (!res.ok) {
         dispatch({
           type: 'SUBMIT_ERROR',
-          message: json.error ?? `Server error ${res.status}`,
+          message:
+            json.error ??
+            `CHECK NOT GRADED (HTTP ${res.status}). RETRY SUBMISSION OR RELOAD THE PAGE.`,
           attemptsRemaining:
             typeof json.attemptsRemaining === 'number' ? json.attemptsRemaining : undefined,
         })
@@ -508,7 +512,10 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
     } catch (err) {
       dispatch({
         type: 'SUBMIT_ERROR',
-        message: err instanceof Error ? err.message : 'Network error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'CHECK NOT GRADED. CHECK YOUR CONNECTION AND SUBMIT AGAIN.',
       })
     }
   }, [formulaId, state.answers])
@@ -544,7 +551,7 @@ export function MasteryCheck({ formulaId, questions }: MasteryCheckProps) {
       <div className="space-y-4" data-testid="quiz-error">
         <div role="alert" className="space-y-2 rounded-none border-3 border-border bg-paper p-4">
           <span className="inline-block rounded-none border-2 border-border bg-red px-2 py-0.5 font-mono text-label font-bold uppercase text-on-red">
-            {rateLimited ? 'DAILY LIMIT REACHED' : 'SUBMISSION FAILED'}
+            {rateLimited ? 'DAILY LIMIT HIT' : 'CHECK NOT GRADED'}
           </span>
           <p className="font-serif text-prose text-ink">{state.errorMessage}</p>
         </div>

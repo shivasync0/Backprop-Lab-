@@ -74,8 +74,8 @@ export async function loadAdminAnalytics(
       reason: access.reason,
       error:
         access.reason === 'unauthenticated'
-          ? 'Sign in with an ADMIN_EMAILS account to access /admin.'
-          : 'Forbidden: your account email is not listed in ADMIN_EMAILS.',
+          ? 'NOT SIGNED IN. SIGN IN WITH AN ADMIN_EMAILS ACCOUNT TO OPEN /ADMIN.'
+          : 'ACCESS DENIED. YOUR EMAIL IS NOT ON THE SERVER ADMIN_EMAILS LIST.',
       email: access.email,
     }
   }
@@ -151,7 +151,9 @@ export async function loadAdminAnalytics(
       ok: false,
       status: 500,
       reason: 'query_error',
-      error: rpcErrors[0]?.message ?? 'Failed to execute admin analytics RPCs.',
+      error:
+        rpcErrors[0]?.message ??
+        'METRICS QUERY FAILED. WIDEN THE DATE RANGE OR REFRESH IN A MOMENT.',
       email: access.user.email,
     }
   }
@@ -230,14 +232,17 @@ export async function handleAdminAnalyticsRequest(
 
   if (format !== 'json' && format !== 'csv') {
     return NextResponse.json(
-      { error: 'Invalid `format` parameter. Expected json or csv.' },
+      { error: 'INVALID FORMAT. PASS FORMAT=JSON OR FORMAT=CSV.' },
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     )
   }
 
   if (!VALID_DATASETS.has(rawDataset as AdminCsvDataset)) {
     return NextResponse.json(
-      { error: 'Invalid `dataset` parameter.' },
+      {
+        error:
+          'INVALID DATASET. PICK ONE OF FULL, ACTIVE_USERS, SIGNUPS, FORMULAS, SECTIONS, OR COHORTS.',
+      },
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     )
   }

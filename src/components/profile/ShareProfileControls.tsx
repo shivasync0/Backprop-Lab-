@@ -88,7 +88,7 @@ export function ShareProfileControls({
           data-testid="copy-profile-link-btn"
           onClick={() => void copyText(profileUrl, 'link')}
         >
-          {copiedLink ? 'COPIED LINK!' : 'COPY LINK'}
+          {copiedLink ? 'LINK COPIED' : 'COPY LINK'}
         </Button>
 
         <span className="truncate font-mono text-label uppercase text-ink">{profileUrl}</span>
@@ -121,7 +121,7 @@ export function ShareProfileControls({
               data-testid="copy-post-text-btn"
               onClick={() => void copyText(editablePost, 'post')}
             >
-              {copiedPost ? 'COPIED POST!' : 'COPY POST TEXT'}
+              {copiedPost ? 'POST COPIED' : 'COPY POST TEXT'}
             </Button>
 
             <a

@@ -61,7 +61,10 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
       })
       const json = (await response.json()) as AdminAnalyticsSnapshot & { error?: string }
       if (!response.ok) {
-        setErrorMsg(json.error ?? `Request failed (${response.status})`)
+        setErrorMsg(
+          json.error ??
+            `METRICS DID NOT LOAD (HTTP ${response.status}). RETRY OR PICK ANOTHER RANGE.`
+        )
         return
       }
       setSnapshot(json)
@@ -73,7 +76,11 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
         window.history.replaceState({}, '', nextUrl)
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to refresh analytics')
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'METRICS REFRESH FAILED. CHECK YOUR CONNECTION AND RETRY.'
+      )
     } finally {
       setLoading(false)
     }
@@ -87,11 +94,11 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
   function handleApplyCustomRange(event: React.FormEvent) {
     event.preventDefault()
     if (!fromInput || !toInput) {
-      setErrorMsg('Select both FROM and TO dates.')
+      setErrorMsg('BOTH FROM AND TO DATES ARE REQUIRED. FILL BOTH INPUTS AND APPLY.')
       return
     }
     if (fromInput > toInput) {
-      setErrorMsg('`FROM` date cannot be after `TO` date.')
+      setErrorMsg('FROM DATE CANNOT BE AFTER TO DATE. SWAP THE DATES AND APPLY AGAIN.')
       return
     }
     const params = new URLSearchParams({
@@ -321,7 +328,8 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
 
           {flaggedFormulas.length === 0 ? (
             <div className="mt-4 rounded-none border-3 border-border bg-paper p-4 font-mono text-label uppercase text-ink">
-              NO FORMULAS CURRENTLY TRIGGER {NEEDS_EXPLANATION_FLAG} IN THIS WINDOW.
+              NONE FLAGGED IN THIS WINDOW. EVERY FORMULA CLEARS 40% PASS OR NEEDS 20 ATTEMPTS TO
+              EVALUATE.
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">

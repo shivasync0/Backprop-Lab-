@@ -13,7 +13,10 @@ export async function POST(request: NextRequest) {
     const text = await request.text()
     rawBody = JSON.parse(text)
   } catch {
-    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'MALFORMED JSON BODY. SEND A VALID EVENTS ARRAY AND RETRY.' },
+      { status: 400 }
+    )
   }
 
   const result = await processEventsBatch(rawBody, {

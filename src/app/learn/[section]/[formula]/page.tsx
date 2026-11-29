@@ -259,11 +259,11 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
           ) : (
             <div className="space-y-4">
               <p className="font-mono text-label font-bold uppercase text-ink">
-                END OF DEPENDENCY BRANCH
+                NO DOWNSTREAM FORMULAS YET
               </p>
               <p className="max-w-prose font-serif text-prose text-ink">
-                No downstream formulas list {meta.title} as a prerequisite yet. Continue browsing
-                all 20 curriculum sections.
+                Nothing downstream lists {meta.title} as a prerequisite yet. Open all 20 curriculum
+                sections to pick what to prove next.
               </p>
               <Link
                 href="/learn"

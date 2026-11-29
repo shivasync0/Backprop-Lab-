@@ -50,7 +50,7 @@ describe('Editorial layout primitives', () => {
   it('renders HomePage skeleton with 12-col printed rules, -3deg hero sticker, and flat prose', () => {
     const { container } = render(<HomePage />)
 
-    expect(screen.getByRole('heading', { name: 'BACKPROP LAB' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'READ THE MATH. RUN IT. PROVE IT.' })).toBeTruthy()
     expect(screen.getByTestId('hero-sticker').className).toContain('-rotate-3')
     expect(screen.getByTestId('section-numeral-01')).toBeTruthy()
     expect(screen.getByTestId('section-numeral-02')).toBeTruthy()

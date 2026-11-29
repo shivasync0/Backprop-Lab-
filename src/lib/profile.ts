@@ -28,16 +28,19 @@ export const profileSettingsSchema = z.object({
   display_name: z
     .string()
     .trim()
-    .min(1, 'Display name is required')
-    .max(60, 'Display name must be 60 characters or fewer'),
+    .min(1, 'DISPLAY NAME REQUIRED. ENTER HOW YOU WANT TO APPEAR ON /U/[SLUG].')
+    .max(60, 'DISPLAY NAME TOO LONG. KEEP IT TO 60 CHARACTERS OR FEWER.'),
   public_slug: z
     .string()
     .trim()
     .toLowerCase()
-    .min(3, 'Public slug must be at least 3 characters')
-    .max(40, 'Public slug must be 40 characters or fewer')
-    .regex(PUBLIC_SLUG_REGEX, 'Slug must use lowercase letters, numbers, and hyphens only')
-    .refine((slug) => !RESERVED_PUBLIC_SLUGS.has(slug), 'That slug is reserved'),
+    .min(3, 'SLUG TOO SHORT. ENTER AT LEAST 3 CHARACTERS.')
+    .max(40, 'SLUG TOO LONG. KEEP IT TO 40 CHARACTERS OR FEWER.')
+    .regex(
+      PUBLIC_SLUG_REGEX,
+      'INVALID SLUG CHARACTERS. USE ONLY LOWERCASE LETTERS, NUMBERS, AND HYPHENS.'
+    )
+    .refine((slug) => !RESERVED_PUBLIC_SLUGS.has(slug), 'THAT SLUG IS RESERVED. PICK ANOTHER ONE.'),
   is_public: z.boolean(),
   leaderboard_opt_in: z.boolean().optional(),
 })
@@ -48,7 +51,7 @@ export const deleteAccountSchema = z.object({
     .trim()
     .refine(
       (value) => value === DELETE_ACCOUNT_CONFIRMATION,
-      `Type "${DELETE_ACCOUNT_CONFIRMATION}" to confirm account deletion`
+      `CONFIRMATION MISMATCH. TYPE "${DELETE_ACCOUNT_CONFIRMATION}" EXACTLY TO DELETE.`
     ),
 })
 
@@ -153,7 +156,7 @@ export function buildPublicProfileShareCopy(input: ShareCopyInput): ShareCopyOut
   const cleanOrigin = input.origin.replace(/\/+$/, '')
   const profileUrl = `${cleanOrigin}/u/${input.slug}`
   const streakNote = input.currentStreak > 0 ? ` (${input.currentStreak}-day streak)` : ''
-  const postText = `Mastered ${input.mastered}/${input.total} ML & RL formulas on Backprop Lab${streakNote} — verified by server-graded checks: ${profileUrl}`
+  const postText = `${input.mastered}/${input.total} ML & RL formulas proven on Backprop Lab${streakNote}. No self-reported checkboxes — only server-graded checks: ${profileUrl}`
   const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(postText)}`
 
   return {

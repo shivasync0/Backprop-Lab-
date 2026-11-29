@@ -184,7 +184,10 @@ export async function processQuizSubmission(
 ): Promise<QuizRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. RELOAD OR SIGN IN AS GUEST TO SUBMIT THIS CHECK.' },
+    }
   }
 
   const parsed = quizSubmitBodySchema.safeParse(rawBody)
@@ -192,7 +195,7 @@ export async function processQuizSubmission(
     return {
       status: 400,
       body: {
-        error: 'Invalid quiz submission',
+        error: 'INCOMPLETE SUBMISSION. ANSWER ALL 3 QUESTIONS AND SUBMIT AGAIN.',
         issues: parsed.error.issues.map((i) => ({
           path: i.path.join('.'),
           message: i.message,
@@ -207,7 +210,10 @@ export async function processQuizSubmission(
     : FORMULAS_BY_ID[formulaId]
 
   if (!formulaEntry) {
-    return { status: 404, body: { error: 'Formula not found' } }
+    return {
+      status: 404,
+      body: { error: 'FORMULA NOT FOUND. CHECK THE URL OR PICK ONE FROM /LEARN.' },
+    }
   }
 
   const questions = formulaEntry.quiz
@@ -216,7 +222,7 @@ export async function processQuizSubmission(
     return {
       status: 400,
       body: {
-        error: `Answer at index ${typeMismatchIndex} does not match expected question type '${questions[typeMismatchIndex]!.type}'`,
+        error: `ANSWER ${typeMismatchIndex + 1} DOES NOT MATCH QUESTION TYPE (${questions[typeMismatchIndex]!.type.toUpperCase()}). RELOAD AND RETRY.`,
       },
     }
   }
@@ -228,14 +234,17 @@ export async function processQuizSubmission(
 
   const attemptsLookup = await countAttemptsToday(admin, user.id, formulaId, nowMs)
   if (attemptsLookup.error) {
-    return { status: 500, body: { error: 'Failed to verify attempt limit' } }
+    return {
+      status: 500,
+      body: { error: 'COULD NOT VERIFY DAILY ATTEMPT LIMIT. WAIT A MOMENT AND SUBMIT AGAIN.' },
+    }
   }
 
   if (attemptsLookup.count >= DAILY_QUIZ_ATTEMPT_LIMIT) {
     return {
       status: 429,
       body: {
-        error: `Rate limit reached: max ${DAILY_QUIZ_ATTEMPT_LIMIT} quiz attempts per formula per day`,
+        error: `DAILY LIMIT HIT: MAX ${DAILY_QUIZ_ATTEMPT_LIMIT} ATTEMPTS PER FORMULA PER DAY. RE-READ THE WORKED EXAMPLE AND COME BACK TOMORROW.`,
         attemptsToday: attemptsLookup.count,
         attemptsRemaining: 0,
       },
@@ -254,7 +263,10 @@ export async function processQuizSubmission(
   })
 
   if (insertError) {
-    return { status: 500, body: { error: 'Failed to save quiz attempt' } }
+    return {
+      status: 500,
+      body: { error: 'CHECK NOT SAVED. SUBMIT YOUR ANSWERS AGAIN.' },
+    }
   }
 
   const progressResult = await updateProgressAfterQuiz(
@@ -267,7 +279,10 @@ export async function processQuizSubmission(
   )
 
   if (progressResult.error) {
-    return { status: 500, body: { error: 'Failed to update progress' } }
+    return {
+      status: 500,
+      body: { error: 'ATTEMPT LOGGED, BUT PROGRESS UPDATE FAILED. RELOAD TO VERIFY YOUR STATE.' },
+    }
   }
 
   let activityResult: QualifyingActivityResult | null = null

@@ -172,7 +172,7 @@ export function PublicProfileView({ profile }: PublicProfileViewProps) {
                     label={
                       counts.total > 0
                         ? `${counts.mastered}/${counts.total} MASTERED`
-                        : '0 FORMULAS YET'
+                        : '0 AUTHORED YET'
                     }
                   />
                 </Link>
@@ -193,7 +193,7 @@ export function PublicProfileView({ profile }: PublicProfileViewProps) {
           <div className="p-4 sm:p-6 lg:p-8">
             {profile.earnedBadges.length === 0 ? (
               <p className="font-mono text-label font-bold uppercase text-ink">
-                NO BADGES EARNED YET.
+                NO BADGES YET. NO VERIFIED MILESTONES RECORDED.
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

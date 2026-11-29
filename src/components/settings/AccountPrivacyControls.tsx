@@ -49,7 +49,10 @@ export function AccountPrivacyControls() {
       const json = (await res.json()) as Record<string, unknown> & { error?: string }
 
       if (!res.ok) {
-        setExportError(json.error ?? `Export failed (HTTP ${res.status})`)
+        setExportError(
+          json.error ??
+            `EXPORT FAILED (HTTP ${res.status}). WAIT A MOMENT AND CLICK EXPORT MY DATA AGAIN.`
+        )
         setExporting(false)
         return
       }
@@ -57,7 +60,11 @@ export function AccountPrivacyControls() {
       downloadJsonFile('backprop-lab-data-export.json', JSON.stringify(json, null, 2))
       setExportStatus('JSON EXPORT DOWNLOADED.')
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Failed to export data')
+      setExportError(
+        err instanceof Error
+          ? err.message
+          : 'EXPORT FAILED. CHECK YOUR CONNECTION AND CLICK EXPORT MY DATA AGAIN.'
+      )
     } finally {
       setExporting(false)
     }
@@ -79,7 +86,10 @@ export function AccountPrivacyControls() {
 
       const json = (await res.json()) as { deleted?: boolean; error?: string }
       if (!res.ok || !json.deleted) {
-        setDeleteError(json.error ?? `Account deletion failed (HTTP ${res.status})`)
+        setDeleteError(
+          json.error ??
+            `ACCOUNT NOT DELETED (HTTP ${res.status}). CHECK CONFIRMATION TEXT AND RETRY.`
+        )
         setDeleting(false)
         return
       }
@@ -96,7 +106,11 @@ export function AccountPrivacyControls() {
       setDeletedDone(true)
       setConfirmationText('')
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Network error during deletion')
+      setDeleteError(
+        err instanceof Error
+          ? err.message
+          : 'DELETION FAILED. CHECK YOUR CONNECTION AND SUBMIT AGAIN.'
+      )
     } finally {
       setDeleting(false)
     }

@@ -68,7 +68,10 @@ export interface PublicProfileLookupDeps {
 export async function getOwnProfileSettings(deps: ProfileRouteDeps): Promise<ProfileRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. SIGN IN OR START A GUEST SESSION TO EDIT SETTINGS.' },
+    }
   }
 
   const admin = deps.getAdminClient()
@@ -79,7 +82,7 @@ export async function getOwnProfileSettings(deps: ProfileRouteDeps): Promise<Pro
     .maybeSingle()
 
   if (error) {
-    return { status: 500, body: { error: 'Failed to load profile settings' } }
+    return { status: 500, body: { error: 'COULD NOT LOAD PROFILE SETTINGS. RELOAD THE PAGE.' } }
   }
 
   const record: ProfileSettingsRecord = {
@@ -110,7 +113,10 @@ export async function updateOwnProfileSettings(
 ): Promise<ProfileRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. SIGN IN OR START A GUEST SESSION BEFORE SAVING.' },
+    }
   }
 
   const parsed = profileSettingsSchema.safeParse(rawBody)
@@ -118,7 +124,9 @@ export async function updateOwnProfileSettings(
     return {
       status: 400,
       body: {
-        error: parsed.error.issues[0]?.message ?? 'Invalid profile settings',
+        error:
+          parsed.error.issues[0]?.message ??
+          'INVALID PROFILE SETTINGS. CHECK DISPLAY NAME AND SLUG AND SAVE AGAIN.',
         issues: parsed.error.issues.map((i) => ({
           path: i.path.join('.'),
           message: i.message,
@@ -152,10 +160,13 @@ export async function updateOwnProfileSettings(
     if (error.code === '23505') {
       return {
         status: 409,
-        body: { error: 'That public slug is already taken. Choose another.' },
+        body: { error: 'SLUG ALREADY TAKEN. PICK ANOTHER HANDLE AND SAVE AGAIN.' },
       }
     }
-    return { status: 500, body: { error: 'Failed to update profile settings' } }
+    return {
+      status: 500,
+      body: { error: 'SETTINGS NOT SAVED. CHECK YOUR CONNECTION AND TRY AGAIN.' },
+    }
   }
 
   const row = data as {
@@ -273,7 +284,10 @@ export async function exportUserData(
 ): Promise<UserExportResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. SIGN IN OR START A GUEST SESSION TO EXPORT DATA.' },
+    }
   }
 
   const admin = deps.getAdminClient()
@@ -325,7 +339,10 @@ export async function exportUserData(
     badgesRes.error
 
   if (firstError) {
-    return { status: 500, body: { error: 'Failed to export account data' } }
+    return {
+      status: 500,
+      body: { error: 'EXPORT FAILED. WAIT A MOMENT AND CLICK EXPORT MY DATA AGAIN.' },
+    }
   }
 
   return {
@@ -356,7 +373,10 @@ export async function deleteUserAccount(
 ): Promise<ProfileRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. SIGN IN FIRST TO DELETE THIS ACCOUNT.' },
+    }
   }
 
   const parsed = deleteAccountSchema.safeParse(rawBody)
@@ -364,7 +384,9 @@ export async function deleteUserAccount(
     return {
       status: 400,
       body: {
-        error: parsed.error.issues[0]?.message ?? 'Typed account deletion confirmation is required',
+        error:
+          parsed.error.issues[0]?.message ??
+          'CONFIRMATION REQUIRED. TYPE "DELETE MY ACCOUNT" EXACTLY.',
       },
     }
   }
@@ -372,7 +394,10 @@ export async function deleteUserAccount(
   const admin = deps.getAdminClient()
   const { error } = await admin.auth.admin.deleteUser(user.id)
   if (error) {
-    return { status: 500, body: { error: 'Failed to delete auth account' } }
+    return {
+      status: 500,
+      body: { error: 'ACCOUNT NOT DELETED. RETRY DELETION IN A MOMENT.' },
+    }
   }
 
   return {

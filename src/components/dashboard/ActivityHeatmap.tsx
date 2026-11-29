@@ -87,7 +87,7 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
           data-testid="heatmap-empty-state"
           className="font-mono text-label font-bold uppercase text-ink"
         >
-          ZERO ACTIVITY RECORDED YET. READ A FORMULA OR RUN PYTHON TO LIGHT UP THE GRID.
+          NOTHING LOGGED YET. READ A FORMULA, RUN CODE, OR PASS A CHECK TO MARK TODAY.
         </p>
       )}
     </div>

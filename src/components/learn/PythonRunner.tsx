@@ -160,7 +160,7 @@ export function PythonRunner({ formulaId, initialCode, runner }: PythonRunnerPro
             data-testid="python-copy-btn"
             onClick={() => void handleCopy()}
           >
-            {copied ? 'COPIED!' : 'COPY'}
+            {copied ? 'COPIED' : 'COPY'}
           </Button>
         </div>
       </div>

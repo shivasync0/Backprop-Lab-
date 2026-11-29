@@ -31,13 +31,19 @@ export function OptInLeaderboardPanel({ initialEntries }: OptInLeaderboardPanelP
         const res = await fetch('/api/leaderboard', { method: 'GET', cache: 'no-store' })
         const json = (await res.json()) as { entries?: LeaderboardEntry[]; error?: string }
         if (!res.ok) {
-          setErrorMsg(json.error ?? `Failed to load leaderboard (HTTP ${res.status})`)
+          setErrorMsg(
+            json.error ?? `LEADERBOARD DID NOT LOAD (HTTP ${res.status}). TOGGLE AGAIN IN A MOMENT.`
+          )
         } else {
           setEntries(json.entries ?? [])
           setHasLoaded(true)
         }
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Network error')
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : 'NETWORK ERROR. CHECK YOUR CONNECTION AND REOPEN THE BOARD.'
+        )
       } finally {
         setLoading(false)
       }
@@ -102,7 +108,7 @@ export function OptInLeaderboardPanel({ initialEntries }: OptInLeaderboardPanelP
               data-testid="leaderboard-empty-state"
               className="rounded-none border-3 border-border bg-paper p-4 font-mono text-label uppercase text-ink"
             >
-              NO LEARNERS HAVE OPTED IN YET. ENABLE OPT-IN LEADERBOARD IN SETTINGS TO APPEAR.
+              NO LEARNERS ON THE BOARD YET. OPT IN UNDER SETTINGS TO PUBLISH YOUR COUNT.
             </div>
           ) : (
             <div className="overflow-x-auto rounded-none border-3 border-border">

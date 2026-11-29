@@ -137,7 +137,10 @@ export async function processEventsBatch(
 ): Promise<EventsRouteResult> {
   const user = await deps.getAuthenticatedUser()
   if (!user) {
-    return { status: 401, body: { error: 'Authentication required' } }
+    return {
+      status: 401,
+      body: { error: 'NOT SIGNED IN. RELOAD OR SIGN IN AS GUEST TO RECORD ACTIVITY.' },
+    }
   }
 
   const parsed = eventsBatchSchema.safeParse(rawBody)
@@ -145,7 +148,7 @@ export async function processEventsBatch(
     return {
       status: 400,
       body: {
-        error: 'Invalid event batch',
+        error: 'INVALID EVENT BATCH. CHECK EVENT PAYLOAD FIELDS AND RETRY.',
         issues: parsed.error.issues.map((i) => ({
           path: i.path.join('.'),
           message: i.message,
@@ -176,7 +179,7 @@ export async function processEventsBatch(
   })
 
   if (eventsError) {
-    return { status: 500, body: { error: 'Failed to persist events' } }
+    return { status: 500, body: { error: 'COULD NOT SAVE EVENTS. QUEUE WILL RETRY.' } }
   }
 
   // Promote unseen progress to 'read' for any read_complete events with a formula_id
@@ -191,7 +194,10 @@ export async function processEventsBatch(
   for (const formulaId of readCompleteFormulaIds) {
     const res = await markFormulaReadIfUnseen(admin, user.id, formulaId, nowIso)
     if (res.error) {
-      return { status: 500, body: { error: 'Failed to update read progress' } }
+      return {
+        status: 500,
+        body: { error: 'COULD NOT UPDATE READ STATE. RELOAD OR RETRY IN A MOMENT.' },
+      }
     }
   }
 
@@ -207,7 +213,10 @@ export async function processEventsBatch(
   for (const formulaId of snippetRunFormulaIds) {
     const res = await markFormulaPracticedIfReadOrUnseen(admin, user.id, formulaId, nowIso)
     if (res.error) {
-      return { status: 500, body: { error: 'Failed to update practiced progress' } }
+      return {
+        status: 500,
+        body: { error: 'COULD NOT UPDATE PRACTICED STATE. RUN THE SNIPPET AGAIN.' },
+      }
     }
   }
 

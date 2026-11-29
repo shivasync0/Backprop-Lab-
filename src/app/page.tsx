@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { FormulaMarquee, SectionHeader } from '@/components/layout'
-import { Card, ProgressBlock, Skeleton, Tag } from '@/components/ui'
+import { Card, ProgressBlock, Tag } from '@/components/ui'
 
 const BLUEPRINT_STEPS = [
   { index: '01', label: 'KATEX EQUATION BLOCK' },
@@ -25,7 +25,7 @@ export default function HomePage() {
           <div className="col-span-12 space-y-6 border-b-3 border-border p-4 sm:p-8 lg:col-span-8 lg:border-b-0 lg:border-r-3 lg:p-10">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-label font-bold uppercase text-ink">
-                FORM BL-01 // REFERENCE EDITION
+                BACKPROP LAB {'//'} FORM BL-01
               </span>
               <div className="flex flex-wrap gap-2">
                 <Tag variant="read">READ</Tag>
@@ -38,13 +38,13 @@ export default function HomePage() {
               id="hero-heading"
               className="font-heading text-display font-bold uppercase tracking-heading text-ink"
             >
-              BACKPROP LAB
+              READ THE MATH. RUN IT. PROVE IT.
             </h1>
 
             <p className="max-w-prose font-serif text-prose text-ink">
-              An interactive mathematical reference for engineers building large language models and
-              reinforcement-learning agents. Placeholder copy: every formula pairs concrete worked
-              numbers with in-browser NumPy execution and server-verified mastery tracking.
+              Most engineers nod at an attention equation and move on. Backprop Lab pairs worked
+              numbers, in-browser NumPy execution, and server-graded checks so only proven mastery
+              turns green. Start with Attention or pick a live section below.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-2">
@@ -87,7 +87,7 @@ export default function HomePage() {
                 data-testid="hero-sticker"
                 className="-rotate-3 rounded-none border-3 border-border bg-yellow px-4 py-2 font-heading text-base font-bold uppercase tracking-heading text-on-yellow shadow-hard"
               >
-                20 FORMULAS // SPEC 01
+                20 SECTIONS {'//'} PASS 2 OF 3
               </div>
             </div>
 
@@ -110,53 +110,74 @@ export default function HomePage() {
             number={1}
             id="section-tracks"
             title="FORMULA TRACKS"
-            kicker="12-COLUMN INDEX // PLACEHOLDER"
+            kicker="20 SECTIONS // LLM · RL · SHARED MATH"
           />
 
           <div className="grid grid-cols-12">
-            <article className="col-span-12 space-y-4 border-b-3 border-border p-4 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-label font-bold uppercase text-ink">TRACK A</span>
-                <Tag variant="read">LLM CORE</Tag>
+            <article className="col-span-12 flex flex-col justify-between space-y-4 border-b-3 border-border p-4 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r-3">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-label font-bold uppercase text-ink">TRACK A</span>
+                  <Tag variant="read">LLM CORE</Tag>
+                </div>
+                <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
+                  ATTENTION &amp; LOGITS
+                </h3>
+                <p className="max-w-prose font-serif text-prose text-ink">
+                  Scaled Dot-Product Attention, Softmax, LayerNorm, and Rotary Embeddings. Read the
+                  equation, run the NumPy example, then pass the check.
+                </p>
               </div>
-              <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
-                ATTENTION &amp; LOGITS
-              </h3>
-              <p className="max-w-prose font-serif text-prose text-ink">
-                Placeholder summary covering Softmax, Cross-Entropy, Scaled Dot-Product Attention,
-                LayerNorm, and Rotary Embeddings in flat, unrotated prose.
-              </p>
-              <Skeleton label="Placeholder track A formula list" className="h-12 w-full" />
+              <Link
+                href="/learn/attention-mechanisms"
+                className="focus-ring inline-block w-fit font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+              >
+                START WITH ATTENTION →
+              </Link>
             </article>
 
-            <article className="col-span-12 space-y-4 border-b-3 border-border p-4 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-label font-bold uppercase text-ink">TRACK B</span>
-                <Tag variant="practiced">RL AGENTS</Tag>
+            <article className="col-span-12 flex flex-col justify-between space-y-4 border-b-3 border-border p-4 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r-3">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-label font-bold uppercase text-ink">TRACK B</span>
+                  <Tag variant="practiced">RL AGENTS</Tag>
+                </div>
+                <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
+                  VALUE &amp; POLICY
+                </h3>
+                <p className="max-w-prose font-serif text-prose text-ink">
+                  Bellman Optimality, TD Error, Advantage Estimation, REINFORCE, and PPO Clipped
+                  Objectives. No hand-waving over discount factors or signs.
+                </p>
               </div>
-              <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
-                VALUE &amp; POLICY
-              </h3>
-              <p className="max-w-prose font-serif text-prose text-ink">
-                Placeholder summary covering Bellman Optimality, TD Error, Advantage Estimation,
-                REINFORCE, and PPO Clipped Objectives for policy optimization.
-              </p>
-              <Skeleton label="Placeholder track B formula list" className="h-12 w-full" />
+              <Link
+                href="/learn/mdp-and-bellman"
+                className="focus-ring inline-block w-fit font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+              >
+                OPEN RL FOUNDATIONS →
+              </Link>
             </article>
 
-            <article className="col-span-12 space-y-4 p-4 sm:p-6 lg:col-span-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-label font-bold uppercase text-ink">TRACK C</span>
-                <Tag variant="mastered">SHARED MATH</Tag>
+            <article className="col-span-12 flex flex-col justify-between space-y-4 p-4 sm:p-6 lg:col-span-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-label font-bold uppercase text-ink">TRACK C</span>
+                  <Tag variant="mastered">SHARED MATH</Tag>
+                </div>
+                <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
+                  DIVERGENCE &amp; NORM
+                </h3>
+                <p className="max-w-prose font-serif text-prose text-ink">
+                  Cross-Entropy, KL Divergence, Entropy, AdamW updates, and gradient clipping shared
+                  across pre-training and RLHF pipelines.
+                </p>
               </div>
-              <h3 className="font-heading text-h3 font-bold uppercase tracking-heading text-ink">
-                DIVERGENCE &amp; NORM
-              </h3>
-              <p className="max-w-prose font-serif text-prose text-ink">
-                Placeholder summary covering KL Divergence, Entropy, AdamW updates, and gradient
-                clipping shared across pre-training and RLHF pipelines.
-              </p>
-              <Skeleton label="Placeholder track C formula list" className="h-12 w-full" />
+              <Link
+                href="/learn/probability-and-entropy"
+                className="focus-ring inline-block w-fit font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+              >
+                OPEN PROBABILITY &amp; ENTROPY →
+              </Link>
             </article>
           </div>
         </section>
@@ -167,7 +188,7 @@ export default function HomePage() {
             number={2}
             id="section-anatomy"
             title="FORMULA BLUEPRINT"
-            kicker="7 REQUIRED SECTIONS // PLACEHOLDER"
+            kicker="7 REQUIRED PARTS // NO SKIPPED STEPS"
           />
 
           <div className="grid grid-cols-12">
@@ -189,22 +210,24 @@ export default function HomePage() {
             <div className="col-span-12 space-y-6 p-4 sm:p-6 lg:col-span-7 lg:p-8">
               <div className="space-y-3">
                 <p className="font-mono text-label font-bold uppercase text-ink">
-                  SPECIFICATION // STATIC + INTERACTIVE
+                  BUILT FOR PROOF // NOT SKIMMING
                 </p>
                 <p className="max-w-prose font-serif text-prose text-ink">
-                  Every formula entry renders its equation, plain-English intuition, worked numeric
-                  walkthrough, and citation statically at build time. Prose containers stay flat and
-                  quiet at 68ch max width with zero rotation or visual noise.
+                  Every formula ships with verified KaTeX math, two sentences of intuition, real
+                  arithmetic, an editable in-browser Pyodide NumPy snippet, and source papers. Prose
+                  stays flat at 68ch so nothing distracts from the symbols.
                 </p>
               </div>
 
               <Card>
                 <p className="font-mono text-label font-bold uppercase text-ink">
-                  PREVIEW PLACEHOLDER · KATEX + PYODIDE WORKER
+                  KATEX + PYODIDE WORKER // NO SERVER SHELL
                 </p>
-                <div className="mt-3 space-y-3">
-                  <Skeleton label="Equation block placeholder" className="h-14 w-full" />
-                  <Skeleton label="NumPy snippet placeholder" className="h-24 w-full" />
+                <div className="mt-3 space-y-3 border-t-3 border-border pt-3 font-mono text-sm text-ink">
+                  <p className="font-bold">
+                    z = [2.0, 1.0, 0.1] -&gt; softmax(z) = [0.659, 0.242, 0.099]
+                  </p>
+                  <p>RUN PYTHON IN YOUR BROWSER. NEXT: PASS 2 OF 3 CHECK QUESTIONS.</p>
                 </div>
               </Card>
             </div>
@@ -217,7 +240,7 @@ export default function HomePage() {
             number={3}
             id="section-engine"
             title="LEARNING ENGINE"
-            kicker="SERVER-GRADED MASTERY // PLACEHOLDER"
+            kicker="HONEST PROGRESS // SERVER-GRADED MASTERY"
           />
 
           <div className="grid grid-cols-12">
@@ -232,9 +255,9 @@ export default function HomePage() {
                 SERVER-ONLY MASTERY &amp; SM-2 QUEUE
               </h3>
               <p className="max-w-prose font-serif text-prose text-ink">
-                Placeholder copy: quiz submissions are graded exclusively on the server and
-                persisted with Postgres Row-Level Security. Each passed 3-question check schedules
-                the next review interval automatically using SuperMemo 2.
+                Scrolling down marks a formula READ. Running NumPy marks it PRACTICED. Neither one
+                grants MASTERY. Pass 2 of 3 questions on the server check to earn green and start 1,
+                3, 7, and 21 day reviews.
               </p>
             </div>
 
@@ -245,8 +268,8 @@ export default function HomePage() {
                 counts={{ total: 16, mastered: 6, practiced: 4, read: 3, overdue: 1 }}
               />
               <p className="max-w-prose font-serif text-prose text-ink">
-                Placeholder copy: roadmap blocks aggregate mastered, practiced, read, and overdue
-                states across all 20 planned formulas.
+                One cell per formula across 20 sections. Check your dashboard daily, answer what is
+                due, and open the next formula once prerequisites are mastered.
               </p>
             </div>
           </div>
@@ -255,7 +278,7 @@ export default function HomePage() {
         {/* ── BAND 5: COLOPHON FOOTER ────────────────────────────────────────── */}
         <footer className="grid grid-cols-12 items-center gap-4 px-4 py-6 sm:px-6 lg:px-8">
           <p className="col-span-12 font-mono text-label uppercase text-ink sm:col-span-8">
-            BACKPROP LAB // SKELETON BUILD // NO THIRD-PARTY TRACKERS // WCAG AA
+            BACKPROP LAB {'//'} SERVER-GRADED MASTERY {'//'} NO THIRD-PARTY TRACKERS {'//'} WCAG AA
           </p>
           <div className="col-span-12 sm:col-span-4 sm:text-right">
             <Link

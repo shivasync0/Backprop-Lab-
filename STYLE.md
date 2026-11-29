@@ -301,4 +301,37 @@ Do not do any of the following — ever:
 
 ---
 
+## 12. Product Voice
+
+Backprop Lab sounds like a tough, fair systems instructor speaking over clean blueprint paper. Copy does not cheer, pad, apologize, or hand-hold.
+
+### Five Rules
+
+1. **Short & blunt** — Cut filler words (`"Oops"`, `"Looks like"`, `"Please try again later"`, `"Welcome to"`, `"Congratulations"`). State the fact in the fewest words that stay accurate.
+2. **Uppercase labels** — Stamps, buttons, tags, badge names, toast titles, empty-state headers, and error headers use `ALL CAPS` in `--font-jetbrains-mono` or `--font-space-grotesk` (`font-mono` / `font-heading`). Supporting prose stays plain-sentence `--font-source-serif` (`font-serif`), flat and scannable.
+3. **Zero exclamation marks (`!`)** — Never use `!` anywhere in the UI: not in toasts (`COPIED`, never `COPIED!`), not in badge names, not in quiz outcomes, not in landing copy, not in share text. End sentences with `.` or separate labels with `//` or `·`.
+4. **Honest & slightly dry** — Never inflate partial effort. Reading an equation is not running code; running code is not passing a server-graded check. Canonical line:
+   `NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT.`
+5. **Always clear about what to do next** — Every empty state, zero counter, failed check, daily limit, or error message ends with one concrete next step (`PASS 2 OF 3 QUESTIONS`, `START WITH ATTENTION`, `WAIT UNTIL TOMORROW`, `SIGN IN AS GUEST`, `TYPE "DELETE MY ACCOUNT"`).
+
+### Copy Standards by Surface
+
+| Surface                     | Avoid                                           | Use                                                                                               |
+| --------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Landing headline**        | Generic brand name only or `"Placeholder copy"` | `READ THE MATH. RUN IT. PROVE IT.`                                                                |
+| **Quiz fail after reading** | `"Nice try! Almost there — try again!"`         | `NOT MASTERED. YOU READ IT. YOU DID NOT PROVE IT. PASS 2 OF 3 QUESTIONS TO EARN MASTERY.`         |
+| **Copy action feedback**    | `COPIED!` / `COPIED LINK!`                      | `COPIED` / `LINK COPIED` / `POST COPIED`                                                          |
+| **Empty states**            | `"All caught up! Nothing here yet"`             | `NOTHING DUE. MASTER A FORMULA IN LEARN TO START 1, 3, 7, AND 21 DAY REVIEWS.`                    |
+| **Badge names & copy**      | Cute puns or cheerleading (`"Amazing job!"`)    | `READ ONE`, `CODE RAN`, `FIRST BLOOD`, `TEN PROVEN`, `SEVEN IN A ROW`, `NO DAYS OFF`, `01 PROVEN` |
+| **Error alerts**            | `"Something went wrong"` / `"Request failed"`   | `CHECK NOT GRADED. RETRY SUBMISSION OR RELOAD THE PAGE.`                                          |
+| **Rate limits & conflicts** | `"Whoa, slow down!"` / silent overwrites        | `DAILY LIMIT HIT (10 / DAY). RE-READ THE WORKED EXAMPLE AND COME BACK TOMORROW.`                  |
+
+### Self-Check Before Shipping Copy
+
+- Zero exclamation marks (`!`) in UI copy, error alerts, buttons, badges, or toasts.
+- Zero `"Placeholder"` or `"SKELETON BUILD"` labels in production routes.
+- Every empty state and error banner states both **what is true right now** and **what to do next**.
+
+---
+
 _End of STYLE.md. When STYLE.md and CLAUDE.md conflict, CLAUDE.md wins on security; STYLE.md wins on design._

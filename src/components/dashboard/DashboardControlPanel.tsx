@@ -162,10 +162,11 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
               ) : (
                 <div className="space-y-2">
                   <h2 className="font-heading text-h2 font-bold uppercase tracking-heading">
-                    ALL FORMULAS MASTERED
+                    NOTHING HALF-FINISHED
                   </h2>
                   <p className="font-mono text-label font-bold uppercase">
-                    ZERO PENDING READS OR PRACTICED DRAFTS. CHECK YOUR DUE REVIEWS BELOW.
+                    ZERO FORMULAS STUCK AT READ OR PRACTICED. CLEAR DUE REVIEWS OR START THE NEXT
+                    FORMULA.
                   </p>
                 </div>
               )}
@@ -222,11 +223,11 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
               ) : (
                 <div className="space-y-2">
                   <h2 className="font-heading text-h2 font-bold uppercase tracking-heading">
-                    NO UNLOCKED UNSEEN FORMULAS
+                    NOTHING UNLOCKED YET
                   </h2>
                   <p className="font-mono text-label font-bold uppercase">
-                    EITHER EVERYTHING IS STARTED OR REMAINING FORMULAS REQUIRE MASTERING A
-                    PREREQUISITE FIRST.
+                    FINISH READING IN-PROGRESS FORMULAS OR PASS MISSING PREREQUISITES ON THE LEFT TO
+                    UNLOCK MORE.
                   </p>
                 </div>
               )}
@@ -319,7 +320,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                     label={
                       counts.total > 0
                         ? `${counts.mastered}/${counts.total} MASTERED`
-                        : '0 FORMULAS YET'
+                        : '0 AUTHORED YET'
                     }
                   />
                 </Link>
@@ -383,7 +384,7 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
 
               {streak.current === 0 && (
                 <p className="font-mono text-label uppercase text-ink">
-                  ZERO-DAY STREAK. PASS A CHECK TODAY TO START THE CLOCK.
+                  0 DAYS ON THE CLOCK. READ A FORMULA, RUN CODE, OR PASS A CHECK TODAY.
                 </p>
               )}
             </div>
@@ -436,11 +437,11 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
                   className="space-y-3 rounded-none border-3 border-border bg-paper p-5"
                 >
                   <p className="font-mono text-label font-bold uppercase text-ink">
-                    NO BADGES EARNED YET.
+                    NO BADGES YET.
                   </p>
                   <p className="max-w-prose font-serif text-prose text-ink">
-                    Pass a formula mastery check or hold a study streak to claim your first sticker
-                    badge.
+                    Reading, running code, and passing checks earn stickers. Open a formula and
+                    finish step one.
                   </p>
                 </div>
               ) : (

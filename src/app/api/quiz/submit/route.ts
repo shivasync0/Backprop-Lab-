@@ -14,7 +14,10 @@ export async function POST(request: NextRequest) {
   try {
     rawBody = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'MALFORMED JSON BODY. RELOAD AND SUBMIT ALL 3 ANSWERS AGAIN.' },
+      { status: 400 }
+    )
   }
 
   const result = await processQuizSubmission(rawBody, {

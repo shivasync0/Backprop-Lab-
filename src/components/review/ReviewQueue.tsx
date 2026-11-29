@@ -105,7 +105,7 @@ function DueReviewRow({
         setRowState((prev) => ({
           ...prev,
           submitting: false,
-          error: json.error ?? `Server error ${res.status}`,
+          error: json.error ?? `REVIEW NOT GRADED (HTTP ${res.status}). SUBMIT YOUR ANSWER AGAIN.`,
         }))
         return
       }
@@ -132,7 +132,10 @@ function DueReviewRow({
       setRowState((prev) => ({
         ...prev,
         submitting: false,
-        error: err instanceof Error ? err.message : 'Network error',
+        error:
+          err instanceof Error
+            ? err.message
+            : 'REVIEW NOT GRADED. CHECK YOUR CONNECTION AND SUBMIT AGAIN.',
       }))
     }
   }
@@ -357,11 +360,11 @@ export function ReviewQueue({ initialDue }: ReviewQueueProps) {
           className="space-y-4 rounded-none border-3 border-border bg-paper p-6"
         >
           <p className="font-mono text-label font-bold uppercase text-ink">
-            ALL CAUGHT UP // ZERO FORMULAS DUE
+            NOTHING DUE FOR REVIEW
           </p>
           <p className="max-w-prose font-serif text-prose text-ink">
-            You have no formulas due for review right now. Master a formula in the curriculum to
-            begin spaced-repetition scheduling at 1, 3, 7, and 21 days.
+            Zero mastered formulas are scheduled right now. Pass a 3-question mastery check on any
+            formula to start 1, 3, 7, and 21 day recall intervals.
           </p>
           <Link
             href="/learn"

@@ -27,7 +27,10 @@ export async function PATCH(request: NextRequest) {
   try {
     rawBody = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'MALFORMED JSON BODY. CHECK SETTINGS PAYLOAD AND SAVE AGAIN.' },
+      { status: 400 }
+    )
   }
 
   const res = await updateOwnProfileSettings(rawBody, {
@@ -46,7 +49,10 @@ export async function DELETE(request: NextRequest) {
   try {
     rawBody = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'MALFORMED JSON BODY. CHECK SETTINGS PAYLOAD AND SAVE AGAIN.' },
+      { status: 400 }
+    )
   }
 
   const res = await deleteUserAccount(rawBody, {

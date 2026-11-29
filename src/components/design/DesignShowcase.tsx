@@ -295,7 +295,7 @@ function ThemeSpecimen({ theme, widthMode }: ThemeSpecimenProps) {
                 onClick={() =>
                   setLiveToast({
                     variant: 'success',
-                    message: `${theme.toUpperCase()} MASTERED: SOFTMAX FUNCTION (+1 STREAK)`,
+                    message: `${theme.toUpperCase()} MASTERED: SOFTMAX FUNCTION. FIRST REVIEW IN 1 DAY.`,
                   })
                 }
               >
@@ -303,15 +303,30 @@ function ThemeSpecimen({ theme, widthMode }: ThemeSpecimenProps) {
               </Button>
             </div>
             <div className="grid grid-cols-1 gap-5 px-2 py-2 sm:grid-cols-2">
-              <Toast inline variant="info" title="PRACTICED" message="SAVED QUIZ ATTEMPT 1/3" />
+              <Toast
+                inline
+                variant="info"
+                title="NOT MASTERED"
+                message="YOU RAN THE CODE. PASS 2 OF 3 QUESTIONS NEXT."
+              />
               <Toast
                 inline
                 variant="success"
                 title="MASTERED"
-                message="NEXT SM-2 REVIEW IN 6 DAYS"
+                message="PROVEN 3 OF 3. NEXT REVIEW SCHEDULED IN 6 DAYS."
               />
-              <Toast inline variant="warning" title="MARKED READ" message="TRY THE NUMPY SNIPPET" />
-              <Toast inline variant="error" title="OVERDUE" message="2 FORMULAS DUE TODAY" />
+              <Toast
+                inline
+                variant="warning"
+                title="NOT MASTERED"
+                message="YOU READ IT. YOU DID NOT PROVE IT. TAKE THE CHECK."
+              />
+              <Toast
+                inline
+                variant="error"
+                title="REVIEW OVERDUE"
+                message="2 FORMULAS DUE TODAY. CLEAR THEM IN REVIEW."
+              />
             </div>
           </div>
 

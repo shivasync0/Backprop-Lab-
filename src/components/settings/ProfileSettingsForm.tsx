@@ -60,7 +60,9 @@ export function ProfileSettingsForm({
       }
 
       if (!res.ok || !json.profile) {
-        setErrorMsg(json.error ?? `Save failed (HTTP ${res.status})`)
+        setErrorMsg(
+          json.error ?? `SETTINGS NOT SAVED (HTTP ${res.status}). CHECK YOUR FIELDS AND SAVE AGAIN.`
+        )
         setSaving(false)
         return
       }
@@ -75,7 +77,11 @@ export function ProfileSettingsForm({
       setSavedBanner(true)
       setSaving(false)
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Network error')
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'NETWORK ERROR. CHECK YOUR CONNECTION AND SAVE SETTINGS AGAIN.'
+      )
       setSaving(false)
     }
   }
@@ -194,7 +200,7 @@ export function ProfileSettingsForm({
             data-testid="settings-saved"
             className="rounded-none border-3 border-border bg-green p-3 font-mono text-label font-bold uppercase text-on-green"
           >
-            PROFILE SETTINGS SAVED.
+            SETTINGS SAVED.
           </div>
         )}
 
