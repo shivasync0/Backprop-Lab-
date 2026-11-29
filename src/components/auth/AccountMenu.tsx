@@ -184,6 +184,14 @@ export function AccountMenu() {
               >
                 DASHBOARD
               </Link>
+              <Link
+                href="/settings"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="focus-ring mt-1 block w-full px-2 py-1.5 text-left font-mono text-label font-bold uppercase hover:bg-yellow hover:text-on-yellow"
+              >
+                PUBLIC PROFILE SETTINGS
+              </Link>
               <button
                 type="button"
                 role="menuitem"

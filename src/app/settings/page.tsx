@@ -1,0 +1,103 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { SectionHeader } from '@/components/layout'
+import { ProfileSettingsForm } from '@/components/settings'
+import { FORMULAS_INDEX } from '@/lib/generated'
+import { getUser } from '@/lib/server/auth'
+import { getDashboardDataForUser } from '@/lib/server/dashboard-service'
+import { getOwnProfileSettings, type ProfileSettingsRecord } from '@/lib/server/profile-service'
+import { createSupabaseAdminClient } from '@/lib/server/supabaseAdmin'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Profile Settings',
+  description: 'Configure your display name, public URL slug, and opt-in public progress card.',
+}
+
+interface SettingsSnapshot {
+  profile: ProfileSettingsRecord
+  masteredCount: number
+  totalFormulas: number
+  currentStreak: number
+}
+
+async function loadSettingsSnapshot(): Promise<SettingsSnapshot> {
+  const fallback: SettingsSnapshot = {
+    profile: {
+      display_name: '',
+      public_slug: '',
+      is_public: false,
+      timezone: 'Asia/Kolkata',
+    },
+    masteredCount: 0,
+    totalFormulas: FORMULAS_INDEX.length,
+    currentStreak: 0,
+  }
+
+  try {
+    const user = await getUser()
+    if (!user) return fallback
+
+    const admin = createSupabaseAdminClient()
+    const [profileRes, dashboardData] = await Promise.all([
+      getOwnProfileSettings({
+        getAuthenticatedUser: async () => ({ id: user.id }),
+        getAdminClient: () => admin,
+      }),
+      getDashboardDataForUser({
+        getAuthenticatedUser: async () => ({ id: user.id }),
+        getAdminClient: () => admin,
+      }),
+    ])
+
+    return {
+      profile:
+        profileRes.status === 200 && profileRes.body.profile
+          ? (profileRes.body.profile as ProfileSettingsRecord)
+          : fallback.profile,
+      masteredCount: dashboardData.mastery.mastered,
+      totalFormulas: dashboardData.mastery.total,
+      currentStreak: dashboardData.streak.current,
+    }
+  } catch {
+    return fallback
+  }
+}
+
+export default async function SettingsPage() {
+  const snapshot = await loadSettingsSnapshot()
+
+  return (
+    <main id="main" className="min-h-screen bg-paper text-ink">
+      <div className="mx-auto max-w-7xl border-x-0 border-border bg-paper xl:border-x-3">
+        <section aria-labelledby="settings-heading" className="border-b-3 border-border">
+          <SectionHeader
+            number={1}
+            id="settings-heading"
+            title="PUBLIC PROFILE SETTINGS"
+            kicker="OPT-IN SHARING // DISPLAY NAME & SLUG"
+          />
+
+          <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+            <ProfileSettingsForm
+              initialProfile={snapshot.profile}
+              masteredCount={snapshot.masteredCount}
+              totalFormulas={snapshot.totalFormulas}
+              currentStreak={snapshot.currentStreak}
+            />
+
+            <div className="border-t-3 border-border pt-4">
+              <Link
+                href="/dashboard"
+                className="focus-ring font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
+              >
+                ← BACK TO DASHBOARD
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  )
+}

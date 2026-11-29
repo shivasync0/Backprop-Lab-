@@ -68,9 +68,17 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
           {/* Left: Giant 10rem uppercase counter + honest mastery statement */}
           <div className="col-span-12 flex flex-col justify-between gap-6 border-b-3 border-border p-4 sm:p-8 lg:col-span-12">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-label font-bold uppercase text-ink">
-                CONTROL PANEL // LEARNING STATE TELEMETRY
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-label font-bold uppercase text-ink">
+                  CONTROL PANEL // LEARNING STATE TELEMETRY
+                </span>
+                <Link
+                  href="/settings"
+                  className="focus-ring font-mono text-label font-bold uppercase text-ink underline underline-offset-4"
+                >
+                  PUBLIC PROFILE SETTINGS →
+                </Link>
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Tag variant="mastered">{mastery.mastered} MASTERED</Tag>
                 <Tag variant="practiced">{mastery.practiced} PRACTICED</Tag>
