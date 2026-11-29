@@ -157,9 +157,21 @@ export async function ensureAnonymousSession(
   return pendingAnonymousSignIn
 }
 
+function isManualLinkingDisabledError(error: { message?: string; code?: string } | null | undefined): boolean {
+  if (!error) return false
+  const msg = (error.message ?? '').toLowerCase()
+  const code = (error.code ?? '').toLowerCase()
+  return (
+    code === 'manual_linking_disabled' ||
+    msg.includes('manual linking is disabled') ||
+    msg.includes('manual_linking_disabled')
+  )
+}
+
 /**
  * Upgrades an anonymous user to Google or GitHub using linkIdentity so all progress
- * tied to their user_id is preserved. Detects already-existing account conflicts clearly.
+ * tied to their user_id is preserved. Detects already-existing account conflicts clearly,
+ * and falls back to standard OAuth sign-in if manual linking is disabled on the project.
  */
 export async function upgradeAnonymousWithOAuth(
   client: AuthClientLike | null,
@@ -179,7 +191,7 @@ export async function upgradeAnonymousWithOAuth(
   const { data } = await client.auth.getUser()
   const currentUser = data.user
 
-  // If the visitor currently holds an anonymous session, ALWAYS use linkIdentity
+  // If the visitor currently holds an anonymous session, try linkIdentity first
   // so their user_id (progress, events, streaks, badges) is preserved.
   if (currentUser?.is_anonymous) {
     const redirectTo = buildAuthCallbackUrl(origin, nextPath, 'link', provider)
@@ -189,6 +201,23 @@ export async function upgradeAnonymousWithOAuth(
     })
 
     if (error) {
+      if (isManualLinkingDisabledError(error)) {
+        const signInRedirectTo = buildAuthCallbackUrl(origin, nextPath, 'signin', provider)
+        const { error: oauthError } = await client.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: signInRedirectTo },
+        })
+        if (oauthError) {
+          return {
+            ok: false,
+            reason: 'oauth_error',
+            provider,
+            message: oauthError.message,
+          }
+        }
+        return { ok: true, method: 'signInWithOAuth' }
+      }
+
       if (isExistingAccountError(error)) {
         return {
           ok: false,

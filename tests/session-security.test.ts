@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it, vi } from 'vitest'
+import { upgradeAnonymousWithOAuth } from '@/lib/auth-helpers'
 import { buildOAuthFallbackRedirect } from '@/middleware'
 import nextConfig from '../next.config.mjs'
 
@@ -92,5 +93,43 @@ describe('2026 security & DPDP headers in next.config.mjs', () => {
         expect.objectContaining({ key: 'Cache-Control', value: 'no-store, private, max-age=0' }),
       ])
     )
+  })
+})
+
+describe('upgradeAnonymousWithOAuth manual linking fallback', () => {
+  it('falls back to signInWithOAuth when manual linking is disabled', async () => {
+    const signInWithOAuth = vi.fn().mockResolvedValue({ error: null })
+    const linkIdentity = vi
+      .fn()
+      .mockResolvedValue({ error: { message: 'Manual linking is disabled' } })
+
+    const client = {
+      auth: {
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { id: 'anon-1', is_anonymous: true } },
+          error: null,
+        }),
+        signInAnonymously: vi.fn(),
+        linkIdentity,
+        signInWithOAuth,
+        signOut: vi.fn(),
+      },
+    }
+
+    const res = await upgradeAnonymousWithOAuth(
+      client,
+      'google',
+      '/learn',
+      'https://backprop.vercel.app'
+    )
+
+    expect(linkIdentity).toHaveBeenCalledTimes(1)
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: {
+        redirectTo: 'https://backprop.vercel.app/auth/callback?next=%2Flearn&mode=signin&provider=google',
+      },
+    })
+    expect(res).toEqual({ ok: true, method: 'signInWithOAuth' })
   })
 })
