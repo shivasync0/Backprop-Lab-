@@ -64,3 +64,55 @@ export async function getAuthContext(): Promise<AuthenticatedContext> {
     isOwner: appRole === 'owner' || isAdminEmail(user.email),
   }
 }
+
+export type AdminEmailAccessResult =
+  | {
+      authorized: true
+      user: {
+        id: string
+        email: string
+      }
+    }
+  | {
+      authorized: false
+      status: 401 | 403
+      reason: 'unauthenticated' | 'forbidden'
+      email: string | null
+    }
+
+/**
+ * Strictly verifies server-side session and ADMIN_EMAILS allowlist membership for `/admin`.
+ * Rejects unauthenticated visitors (401) and anonymous or non-allowlisted accounts (403).
+ */
+export async function requireAdminEmailAccess(
+  resolveUser: () => Promise<User | null> = getUser,
+  adminEmailsRaw = process.env.ADMIN_EMAILS
+): Promise<AdminEmailAccessResult> {
+  const user = await resolveUser()
+  if (!user) {
+    return {
+      authorized: false,
+      status: 401,
+      reason: 'unauthenticated',
+      email: null,
+    }
+  }
+
+  const email = typeof user.email === 'string' && user.email.trim().length > 0 ? user.email : null
+  if (user.is_anonymous || !email || !isAdminEmail(email, adminEmailsRaw)) {
+    return {
+      authorized: false,
+      status: 403,
+      reason: 'forbidden',
+      email,
+    }
+  }
+
+  return {
+    authorized: true,
+    user: {
+      id: user.id,
+      email,
+    },
+  }
+}

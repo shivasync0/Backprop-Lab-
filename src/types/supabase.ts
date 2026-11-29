@@ -223,9 +223,179 @@ export interface Database {
         }
         Relationships: []
       }
+      formula_catalog: {
+        Row: {
+          formula_id: string
+          title: string
+          section_id: string
+          section_number: number
+          section_title: string
+          updated_at: string
+        }
+        Insert: {
+          formula_id: string
+          title: string
+          section_id: string
+          section_number: number
+          section_title: string
+          updated_at?: string
+        }
+        Update: {
+          formula_id?: string
+          title?: string
+          section_id?: string
+          section_number?: number
+          section_title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
-    Views: Record<string, never>
-    Functions: Record<string, never>
+    Views: {
+      admin_daily_weekly_active_users_view: {
+        Row: {
+          activity_date: string
+          dau: number
+          wau: number
+        }
+        Relationships: []
+      }
+      admin_new_users_daily_view: {
+        Row: {
+          signup_date: string
+          new_users: number
+        }
+        Relationships: []
+      }
+      admin_signup_mastery_7d_view: {
+        Row: {
+          signup_date: string
+          signups: number
+          converted_within_7d: number
+          conversion_rate: number | null
+          avg_hours_to_mastery: number | null
+        }
+        Relationships: []
+      }
+      admin_formula_metrics_view: {
+        Row: {
+          formula_id: string
+          exposed_users: number
+          read_users: number
+          quiz_attempt_users: number
+          quiz_attempts: number
+          quiz_passes: number
+          read_rate: number | null
+          quiz_attempt_rate: number | null
+          pass_rate: number | null
+          needs_better_explanation: boolean
+        }
+        Relationships: []
+      }
+      admin_section_dropoff_view: {
+        Row: {
+          section_id: string
+          users_read_one_plus: number
+          users_mastered_five_plus: number
+          dropoff_count: number
+          dropoff_rate: number | null
+          five_mastery_rate: number | null
+        }
+        Relationships: []
+      }
+      admin_cohort_day7_retention_view: {
+        Row: {
+          cohort_date: string
+          cohort_size: number
+          retained_day7: number
+          retention_rate: number | null
+          is_mature: boolean
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      admin_get_active_users: {
+        Args: {
+          p_from: string
+          p_to: string
+        }
+        Returns: {
+          activity_date: string
+          dau: number
+          wau: number
+        }[]
+      }
+      admin_get_new_users_per_day: {
+        Args: {
+          p_from: string
+          p_to: string
+        }
+        Returns: {
+          signup_date: string
+          new_users: number
+        }[]
+      }
+      admin_get_signup_mastery_conversion: {
+        Args: {
+          p_from: string
+          p_to: string
+        }
+        Returns: {
+          signup_date: string
+          signups: number
+          converted_within_7d: number
+          conversion_rate: number | null
+          avg_hours_to_mastery: number | null
+        }[]
+      }
+      admin_get_formula_stats: {
+        Args: {
+          p_from: string
+          p_to: string
+        }
+        Returns: {
+          formula_id: string
+          exposed_users: number
+          read_users: number
+          quiz_attempt_users: number
+          quiz_attempts: number
+          quiz_passes: number
+          read_rate: number | null
+          quiz_attempt_rate: number | null
+          pass_rate: number | null
+          needs_better_explanation: boolean
+        }[]
+      }
+      admin_get_section_dropoff: {
+        Args: {
+          p_from: string
+          p_to: string
+          p_formula_map?: Json | null
+        }
+        Returns: {
+          section_id: string
+          users_read_one_plus: number
+          users_mastered_five_plus: number
+          dropoff_count: number
+          dropoff_rate: number | null
+          five_mastery_rate: number | null
+        }[]
+      }
+      admin_get_day7_retention: {
+        Args: {
+          p_from: string
+          p_to: string
+        }
+        Returns: {
+          cohort_date: string
+          cohort_size: number
+          retained_day7: number
+          retention_rate: number | null
+          is_mature: boolean
+        }[]
+      }
+    }
     Enums: {
       progress_status: ProgressStatus
     }

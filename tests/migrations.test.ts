@@ -112,4 +112,55 @@ describe('Supabase SQL migrations & RLS policies', () => {
       expect(prevLine.startsWith('--')).toBe(true)
     }
   })
+
+  it('defines admin analytics views, parameterized RPCs, and service_role-only permissions', () => {
+    const adminSql = readFileSync(join(MIGRATIONS_DIR, '00010_admin_analytics.sql'), 'utf-8')
+
+    expect(adminSql).toMatch(/create table public\.formula_catalog/i)
+    expect(adminSql).toMatch(/alter table public\.formula_catalog enable row level security;/i)
+
+    const requiredFunctions = [
+      'admin_get_active_users',
+      'admin_get_new_users_per_day',
+      'admin_get_signup_mastery_conversion',
+      'admin_get_formula_stats',
+      'admin_get_section_dropoff',
+      'admin_get_day7_retention',
+    ]
+
+    for (const fnName of requiredFunctions) {
+      expect(adminSql).toMatch(new RegExp(`create or replace function public\\.${fnName}\\b`, 'i'))
+      expect(adminSql).toMatch(
+        new RegExp(
+          `revoke all on function public\\.${fnName}.*from public, anon, authenticated;`,
+          'i'
+        )
+      )
+      expect(adminSql).toMatch(
+        new RegExp(`grant execute on function public\\.${fnName}.*to service_role;`, 'i')
+      )
+    }
+
+    const requiredViews = [
+      'admin_daily_weekly_active_users_view',
+      'admin_new_users_daily_view',
+      'admin_signup_mastery_7d_view',
+      'admin_formula_metrics_view',
+      'admin_section_dropoff_view',
+      'admin_cohort_day7_retention_view',
+    ]
+
+    for (const viewName of requiredViews) {
+      expect(adminSql).toMatch(new RegExp(`create or replace view public\\.${viewName}\\b`, 'i'))
+      expect(adminSql).toMatch(
+        new RegExp(`revoke all on public\\.${viewName} from public, anon, authenticated;`, 'i')
+      )
+      expect(adminSql).toMatch(
+        new RegExp(`grant select on public\\.${viewName} to service_role;`, 'i')
+      )
+    }
+
+    expect(adminSql).toMatch(/>=\s*20/i)
+    expect(adminSql).toMatch(/<\s*0\.4/i)
+  })
 })

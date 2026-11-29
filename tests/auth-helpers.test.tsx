@@ -83,6 +83,7 @@ describe('Auth helper utilities', () => {
     expect(isProtectedRoute('/dashboard/roadmap')).toBe(true)
     expect(isProtectedRoute('/review')).toBe(true)
     expect(isProtectedRoute('/settings')).toBe(true)
+    expect(isProtectedRoute('/admin')).toBe(true)
     expect(isProtectedRoute('/analytics')).toBe(true)
     expect(isProtectedRoute('/u/ada-lovelace')).toBe(false)
     expect(isProtectedRoute('/learn')).toBe(false)

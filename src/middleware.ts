@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/types'
 
-const PROTECTED_PREFIXES = ['/dashboard', '/review', '/analytics', '/settings']
+const PROTECTED_PREFIXES = ['/dashboard', '/review', '/analytics', '/settings', '/admin']
 
 function hasValidSupabaseEnv(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
