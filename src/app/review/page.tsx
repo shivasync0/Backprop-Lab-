@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { SectionHeader } from '@/components/layout'
-import { ReviewQueue } from '@/components/review'
+import { ReviewFeedbackSection, ReviewQueue } from '@/components/review'
 import { getUser } from '@/lib/server/auth'
 import { getDueReviewsForUser, type DueReviewItem } from '@/lib/server/reviews-service'
 import { createSupabaseAdminClient } from '@/lib/server/supabaseAdmin'
@@ -48,6 +48,19 @@ export default async function ReviewPage() {
 
           <div className="p-4 sm:p-6 lg:p-8">
             <ReviewQueue initialDue={initialDue} />
+          </div>
+        </section>
+
+        <section aria-labelledby="section-review-feedback">
+          <SectionHeader
+            number={2}
+            id="section-review-feedback"
+            title="FEEDBACK"
+            kicker="OPTIONAL // ADMIN-ONLY INBOX"
+          />
+
+          <div className="p-4 sm:p-6 lg:p-8">
+            <ReviewFeedbackSection />
           </div>
         </section>
       </div>

@@ -279,27 +279,45 @@ export interface Database {
           id: number
           user_id: string | null
           email: string | null
-          category: 'bug' | 'content' | 'feature' | 'other'
+          rating: number | null
+          category: 'bug' | 'idea' | 'confusing' | 'content' | 'praise' | 'feature' | 'other'
           message: string
           page_path: string | null
+          formula_id: string | null
+          source: 'feedback_page' | 'review_page' | 'review_complete'
+          app_version: string | null
+          viewport_bucket: 'mobile' | 'tablet' | 'desktop' | null
+          handled_at: string | null
           created_at: string
         }
         Insert: {
           id?: never
           user_id?: string | null
           email?: string | null
-          category?: 'bug' | 'content' | 'feature' | 'other'
-          message: string
+          rating?: number | null
+          category?: 'bug' | 'idea' | 'confusing' | 'content' | 'praise' | 'feature' | 'other'
+          message?: string
           page_path?: string | null
+          formula_id?: string | null
+          source?: 'feedback_page' | 'review_page' | 'review_complete'
+          app_version?: string | null
+          viewport_bucket?: 'mobile' | 'tablet' | 'desktop' | null
+          handled_at?: string | null
           created_at?: string
         }
         Update: {
           id?: never
           user_id?: string | null
           email?: string | null
-          category?: 'bug' | 'content' | 'feature' | 'other'
+          rating?: number | null
+          category?: 'bug' | 'idea' | 'confusing' | 'content' | 'praise' | 'feature' | 'other'
           message?: string
           page_path?: string | null
+          formula_id?: string | null
+          source?: 'feedback_page' | 'review_page' | 'review_complete'
+          app_version?: string | null
+          viewport_bucket?: 'mobile' | 'tablet' | 'desktop' | null
+          handled_at?: string | null
           created_at?: string
         }
         Relationships: []

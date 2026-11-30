@@ -133,7 +133,9 @@ export default function PrivacyPage() {
                   for the 10-attempt/day rate limit), <code>streaks</code> (current/longest streak
                   and freeze balance), <code>user_badges</code> (earned milestones),{' '}
                   <code>formula_votes</code> (optional topic votes), and <code>feedback</code>{' '}
-                  (optional bug/content messages you submit).
+                  (optional rating, category, message, page path, formula ID, viewport bucket, app
+                  version, optional reply email, and <code>user_id</code> only if signed in,
+                  readable only by site admins).
                 </li>
                 <li>
                   <strong>First-Party Events:</strong> <code>events</code> (<code>page_view</code>,{' '}

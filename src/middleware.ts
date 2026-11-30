@@ -75,7 +75,9 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return applySecurityHeaders(response, request.nextUrl.pathname)
   }
 
-  const isProd = process.env.NODE_ENV === 'production'
+  const isHttps =
+    request.nextUrl.protocol === 'https:' ||
+    request.headers.get('x-forwarded-proto') === 'https'
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL as string,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string,
@@ -94,7 +96,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
               ...options,
               sameSite: options?.sameSite ?? 'lax',
               path: options?.path ?? '/',
-              secure: isProd ? true : options?.secure,
+              secure: isHttps ? true : options?.secure,
             })
           })
         },
