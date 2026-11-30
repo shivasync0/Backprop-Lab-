@@ -17,6 +17,7 @@ export interface Database {
           public_slug: string | null
           is_public: boolean
           leaderboard_opt_in: boolean
+          count_me_in_live: boolean
           timezone: string
           created_at: string
         }
@@ -26,6 +27,7 @@ export interface Database {
           public_slug?: string | null
           is_public?: boolean
           leaderboard_opt_in?: boolean
+          count_me_in_live?: boolean
           timezone?: string
           created_at?: string
         }
@@ -35,6 +37,7 @@ export interface Database {
           public_slug?: string | null
           is_public?: boolean
           leaderboard_opt_in?: boolean
+          count_me_in_live?: boolean
           timezone?: string
           created_at?: string
         }
@@ -253,6 +256,24 @@ export interface Database {
         }
         Relationships: []
       }
+      presence: {
+        Row: {
+          user_id: string
+          last_seen_at: string
+          opted_out: boolean
+        }
+        Insert: {
+          user_id: string
+          last_seen_at?: string
+          opted_out?: boolean
+        }
+        Update: {
+          user_id?: string
+          last_seen_at?: string
+          opted_out?: boolean
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           id: number
@@ -461,6 +482,16 @@ export interface Database {
           learners_7d: number
           formulas_mastered_total: number
           sessions_today: number
+        }[]
+      }
+      community_live: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_now: number
+          visitors_today: number
+          learners_today: number
+          mastered_24h: number
+          learners_by_hour: number[]
         }[]
       }
     }

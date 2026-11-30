@@ -214,4 +214,33 @@ describe('Supabase SQL migrations & RLS policies', () => {
       'sessions_today integer',
     ])
   })
+
+  it('defines public.presence (RLS with no client policies), profiles.count_me_in_live, and public.community_live()', () => {
+    const liveSql = readFileSync(join(MIGRATIONS_DIR, '00015_learning_eye.sql'), 'utf-8')
+
+    expect(liveSql).toMatch(/create table if not exists public\.presence/i)
+    expect(liveSql).toMatch(/create index if not exists presence_last_seen_at_idx\s+on public\.presence \(last_seen_at\)/i)
+    expect(liveSql).toMatch(/alter table public\.presence enable row level security;/i)
+    expect(liveSql).not.toMatch(/create policy .* on public\.presence/i)
+    expect(liveSql).toMatch(/add column if not exists count_me_in_live boolean not null default true/i)
+    expect(liveSql).toMatch(/create or replace function public\.community_live\(\)/i)
+    expect(liveSql).toMatch(/security definer/i)
+    expect(liveSql).toMatch(/set search_path = public/i)
+    expect(liveSql).toMatch(/grant execute on function public\.community_live\(\) to anon, authenticated;/i)
+
+    const returnsMatch = liveSql.match(/returns table\s*\(([\s\S]*?)\)\s*language/i)
+    expect(returnsMatch).not.toBeNull()
+    const returnCols = (returnsMatch?.[1] ?? '')
+      .split(',')
+      .map((col) => col.trim())
+      .filter(Boolean)
+
+    expect(returnCols).toEqual([
+      'active_now integer',
+      'visitors_today integer',
+      'learners_today integer',
+      'mastered_24h integer',
+      'learners_by_hour integer[]',
+    ])
+  })
 })
