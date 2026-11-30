@@ -28,7 +28,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/api/(.*)',
+        source: '/api/((?!community-stats|community-live).*)',
         headers: [
           { key: 'Cache-Control', value: 'no-store, private, max-age=0' },
           { key: 'Pragma', value: 'no-cache' },

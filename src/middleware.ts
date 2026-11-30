@@ -20,6 +20,9 @@ export function isProtectedRoute(pathname: string): boolean {
 }
 
 function shouldDisableCaching(pathname: string): boolean {
+  if (pathname === '/api/community-stats' || pathname === '/api/community-live') {
+    return false
+  }
   return NO_STORE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   )

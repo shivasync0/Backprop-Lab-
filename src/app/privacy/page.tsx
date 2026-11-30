@@ -97,6 +97,13 @@ export default function PrivacyPage() {
               switch. Data is processed strictly for your requested learning progress and can be
               exported or permanently erased at any time.
             </p>
+            <p className="mt-3 max-w-prose font-serif text-prose text-ink">
+              The header Learning Eye indicator displays only anonymous, cached aggregate counters
+              (active sessions, visitors today, learners today, and formulas mastered in the last
+              24 hours). Its presence heartbeat stores only your anonymous session ID and a
+              last-seen timestamp, deletes rows after 24 hours, supports one-click opt-out, and
+              never collects IP addresses, browser fingerprints, or third-party trackers.
+            </p>
           </div>
         </section>
 

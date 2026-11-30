@@ -292,7 +292,7 @@ export async function exportUserData(
 
   const admin = deps.getAdminClient()
 
-  const [profileRes, progressRes, eventsRes, quizAttemptsRes, streakRes, badgesRes] =
+  const [profileRes, progressRes, eventsRes, quizAttemptsRes, streakRes, badgesRes, presenceRes] =
     await Promise.all([
       admin
         .from('profiles')
@@ -328,6 +328,17 @@ export async function exportUserData(
         .select('badge_id, awarded_at')
         .eq('user_id', user.id)
         .order('awarded_at', { ascending: false }),
+      (async () => {
+        try {
+          return await admin
+            .from('presence')
+            .select('user_id, last_seen_at, opted_out')
+            .eq('user_id', user.id)
+            .maybeSingle()
+        } catch {
+          return { data: null, error: null }
+        }
+      })(),
     ])
 
   const firstError =
@@ -358,6 +369,7 @@ export async function exportUserData(
       quiz_attempts: quizAttemptsRes.data ?? [],
       streaks: streakRes.data ?? null,
       user_badges: badgesRes.data ?? [],
+      presence: presenceRes?.data ?? null,
     },
   }
 }
@@ -392,6 +404,11 @@ export async function deleteUserAccount(
   }
 
   const admin = deps.getAdminClient()
+  try {
+    await admin.from('presence').delete().eq('user_id', user.id)
+  } catch {
+    // Cascade on auth.users deletion also removes presence rows.
+  }
   const { error } = await admin.auth.admin.deleteUser(user.id)
   if (error) {
     return {
