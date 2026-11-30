@@ -12,6 +12,7 @@ import {
 } from '@/lib/quiz-questions'
 import type { DueReviewItem } from '@/lib/server/reviews-service'
 import { cn } from '@/lib/utils'
+import { ReviewClosingFeedbackCard } from './ReviewClosingFeedbackCard'
 
 export interface ReviewQueueProps {
   initialDue: readonly DueReviewItem[]
@@ -385,6 +386,8 @@ export function ReviewQueue({ initialDue }: ReviewQueueProps) {
           ))}
         </div>
       )}
+
+      {activeRemainingCount === 0 && <ReviewClosingFeedbackCard />}
     </div>
   )
 }
