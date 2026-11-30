@@ -373,6 +373,31 @@ export function AuthModal({
             </div>
           </div>
         )}
+
+        <p
+          data-testid="auth-modal-legal-notice"
+          className="border-t-2 border-border pt-3 font-serif text-sm text-pencil"
+        >
+          By continuing you agree to the{' '}
+          <a
+            href="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring inline-flex min-h-[44px] items-center font-hand font-bold text-ink underline underline-offset-4"
+          >
+            Terms
+          </a>{' '}
+          and acknowledge the{' '}
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring inline-flex min-h-[44px] items-center font-hand font-bold text-ink underline underline-offset-4"
+          >
+            Privacy Policy
+          </a>
+          .
+        </p>
       </div>
     </Dialog>
   )
