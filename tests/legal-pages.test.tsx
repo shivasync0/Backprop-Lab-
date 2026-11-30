@@ -68,8 +68,10 @@ describe('Legal pages (/privacy & /terms), links, and metadata', () => {
         onClose={() => {}}
         user={null}
         conflict={null}
-        onClearConflict={() => {}}
-        onAuthSuccess={() => {}}
+        onConflictChange={() => {}}
+        onUserChange={() => {}}
+        onExplicitSignOut={() => {}}
+        onClearExplicitSignOut={() => {}}
       />
     )
 

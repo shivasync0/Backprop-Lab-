@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           <SectionHeader
             number={2}
             id="collect-heading"
-            title="WHAT WE COLLECT & WHY"
+            title="WHAT WE COLLECT & WHAT IS STORED"
             kicker="AUTH PROVIDERS // LEARNING DATA // AGGREGATE COUNTERS"
           />
 
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
               </ul>
               <p
                 data-testid="google-limited-use-notice"
-                className="max-w-prose rounded-wobbly-sm border-2 border-border bg-yellow/30 p-3 font-serif text-base text-ink"
+                className="max-w-prose rounded-wobbly-sm border-2 border-border bg-yellow p-3 font-serif text-base text-on-yellow"
               >
                 {GOOGLE_API_LIMITED_USE_NOTICE}
               </p>
@@ -203,7 +203,7 @@ export default function PrivacyPage() {
           />
           <div className="space-y-3 p-4 sm:p-6 lg:p-8">
             <p className="max-w-prose font-serif text-prose text-ink">
-              Backprop Lab uses <strong>zero third-party ad trackers</strong> and{' '}
+              Backprop Lab uses <strong>zero third-party trackers</strong> and{' '}
               <strong>never sells or rents your personal data</strong> or uses it for advertising.
               Only the infrastructure and sign-in providers required to operate the service process
               data on our behalf or at your direction:
