@@ -328,13 +328,17 @@ export async function exportUserData(
         .select('badge_id, awarded_at')
         .eq('user_id', user.id)
         .order('awarded_at', { ascending: false }),
-      Promise.resolve(
-        admin
-          .from('presence')
-          .select('user_id, last_seen_at, opted_out')
-          .eq('user_id', user.id)
-          .maybeSingle()
-      ).catch(() => ({ data: null, error: null })),
+      (async () => {
+        try {
+          return await admin
+            .from('presence')
+            .select('user_id, last_seen_at, opted_out')
+            .eq('user_id', user.id)
+            .maybeSingle()
+        } catch {
+          return { data: null, error: null }
+        }
+      })(),
     ])
 
   const firstError =
