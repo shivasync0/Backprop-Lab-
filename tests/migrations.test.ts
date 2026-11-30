@@ -214,4 +214,16 @@ describe('Supabase SQL migrations & RLS policies', () => {
       'sessions_today integer',
     ])
   })
+
+  it('extends public.feedback with rating, formula_id, source, viewport_bucket, and handled_at without weakening RLS', () => {
+    const feedbackExtSql = readFileSync(join(MIGRATIONS_DIR, '00015_review_feedback.sql'), 'utf-8')
+
+    expect(feedbackExtSql).toMatch(/alter table public\.feedback/i)
+    expect(feedbackExtSql).toMatch(/rating smallint check \(rating is null or \(rating between 1 and 5\)\)/i)
+    expect(feedbackExtSql).toMatch(/formula_id text/i)
+    expect(feedbackExtSql).toMatch(/source in \('feedback_page', 'review_page', 'review_complete'\)/i)
+    expect(feedbackExtSql).toMatch(/viewport_bucket in \('mobile', 'tablet', 'desktop'\)/i)
+    expect(feedbackExtSql).toMatch(/handled_at timestamptz/i)
+    expect(feedbackExtSql).not.toMatch(/grant\s+(select|update|delete)\s+on\s+public\.feedback/i)
+  })
 })
