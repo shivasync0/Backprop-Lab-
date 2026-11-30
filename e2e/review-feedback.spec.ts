@@ -18,7 +18,7 @@ test.describe('/review feedback section & daily closing card', () => {
 
     // Ensure guest session cookie exists before visiting /review
     await page.goto('/')
-    await page.waitForTimeout(500)
+    await page.getByTestId('guest-save-button').waitFor({ state: 'visible', timeout: 10000 })
     await page.goto('/review')
 
     const form = page.getByTestId('review-feedback-form')
