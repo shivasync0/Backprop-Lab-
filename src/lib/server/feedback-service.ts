@@ -90,10 +90,35 @@ export async function handleFeedbackSubmission(
   })
 
   if (error) {
-    return NextResponse.json(
-      { error: 'FAILED TO SAVE FEEDBACK. TRY AGAIN.' },
-      { status: 500, headers: { 'Cache-Control': 'no-store' } }
-    )
+    // Fallback for environments where 00016_review_feedback.sql has not been applied yet:
+    // insert using the original 00013_create_feedback.sql columns so feedback is never lost.
+    const legacyCategory: 'bug' | 'content' | 'feature' | 'other' =
+      category === 'bug' || category === 'content' || category === 'feature'
+        ? category
+        : category === 'idea'
+          ? 'feature'
+          : 'other'
+    const ratingPrefix = typeof rating === 'number' ? `[Rating ${rating}/5] ` : ''
+    const legacyMessageRaw = `${ratingPrefix}${message}`.trim()
+    const legacyMessage =
+      legacyMessageRaw.length >= 5
+        ? legacyMessageRaw.slice(0, 2000)
+        : `${legacyMessageRaw} (review feedback)`.trim()
+
+    const { error: fallbackError } = await admin.from('feedback').insert({
+      user_id: user?.id ?? null,
+      email: email && email.length > 0 ? email : null,
+      category: legacyCategory,
+      message: legacyMessage,
+      page_path: pagePath && pagePath.length > 0 ? pagePath : null,
+    })
+
+    if (fallbackError) {
+      return NextResponse.json(
+        { error: 'FAILED TO SAVE FEEDBACK. TRY AGAIN.' },
+        { status: 500, headers: { 'Cache-Control': 'no-store' } }
+      )
+    }
   }
 
   return NextResponse.json(
@@ -130,14 +155,35 @@ export async function handleAdminFeedbackList(deps: {
     .order('created_at', { ascending: false })
     .limit(200)
 
+  let rawItems: Array<Record<string, unknown>> = (data ?? []) as Array<Record<string, unknown>>
+
   if (error) {
-    return NextResponse.json(
-      { error: 'FAILED TO LOAD FEEDBACK.' },
-      { status: 500, headers: { 'Cache-Control': 'no-store' } }
-    )
+    const legacyRes = await admin
+      .from('feedback')
+      .select('id, user_id, email, category, message, page_path, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200)
+
+    if (legacyRes.error) {
+      return NextResponse.json(
+        { error: 'FAILED TO LOAD FEEDBACK.' },
+        { status: 500, headers: { 'Cache-Control': 'no-store' } }
+      )
+    }
+    rawItems = (legacyRes.data ?? []) as Array<Record<string, unknown>>
   }
 
-  const items = data ?? []
+  const items = rawItems.map((row) => ({
+    ...row,
+    rating: typeof row.rating === 'number' ? row.rating : null,
+    formula_id: typeof row.formula_id === 'string' ? row.formula_id : null,
+    source: typeof row.source === 'string' ? row.source : 'feedback_page',
+    app_version: typeof row.app_version === 'string' ? row.app_version : null,
+    viewport_bucket: typeof row.viewport_bucket === 'string' ? row.viewport_bucket : null,
+    handled_at: typeof row.handled_at === 'string' ? row.handled_at : null,
+    category: typeof row.category === 'string' ? row.category : 'other',
+    created_at: typeof row.created_at === 'string' ? row.created_at : new Date().toISOString(),
+  }))
   const thirtyDaysAgoMs = Date.now() - 30 * 24 * 60 * 60_000
   const recentRatings = items
     .filter(

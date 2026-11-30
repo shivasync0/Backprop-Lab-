@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
-test.describe('/review feedback section & daily closing card', () => {
-  test('renders feedback section on /review, supports keyboard-only completion, and shows closing card once per day', async ({
+test.describe('/review feedback section', () => {
+  test('renders feedback section on /review, supports keyboard-only completion, and does not render closing card', async ({
     page,
   }) => {
     const submittedPayloads: Array<Record<string, unknown>> = []
@@ -26,6 +26,7 @@ test.describe('/review feedback section & daily closing card', () => {
     await expect(
       page.getByRole('heading', { name: 'How is Backprop Lab working for you?' })
     ).toBeVisible()
+    await expect(page.getByTestId('review-closing-feedback-card')).toHaveCount(0)
 
     // Zero horizontal overflow at 360px and 1280px
     const noOverflow = await page.evaluate(
@@ -48,14 +49,5 @@ test.describe('/review feedback section & daily closing card', () => {
 
     await expect(page.getByTestId('review-feedback-success')).toBeVisible()
     expect(submittedPayloads.some((p) => p.source === 'review_page' && p.rating === 4)).toBe(true)
-
-    // Closing card appears when queue is empty / finished, and is not shown again same day after dismissal
-    const closingCard = page.getByTestId('review-closing-feedback-card')
-    await expect(closingCard).toBeVisible()
-    await page.getByTestId('dismiss-closing-feedback').click()
-    await expect(closingCard).toBeHidden()
-
-    await page.reload()
-    await expect(page.getByTestId('review-closing-feedback-card')).toBeHidden()
   })
 })
