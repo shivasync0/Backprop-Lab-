@@ -47,6 +47,7 @@ function triggerCsvDownload(filename: string, content: string): void {
  */
 export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashboardProps) {
   const [snapshot, setSnapshot] = useState<AdminAnalyticsSnapshot>(initialSnapshot)
+  const [activeTab, setActiveTab] = useState<'analytics' | 'feedback'>('analytics')
   const [fromInput, setFromInput] = useState<string>(initialSnapshot.range.from)
   const [toInput, setToInput] = useState<string>(initialSnapshot.range.to)
   const [loading, setLoading] = useState(false)
@@ -155,6 +156,38 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
                 EXPORT FULL CSV
               </Button>
             </div>
+          </div>
+
+          {/* ── ADMIN SECTION TABS ────────────────────────────────────── */}
+          <div role="tablist" aria-label="Admin sections" className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'analytics'}
+              onClick={() => setActiveTab('analytics')}
+              className={cn(
+                'focus-ring min-h-[44px] rounded-none border-3 border-border px-4 py-2 font-mono text-label font-bold uppercase',
+                activeTab === 'analytics'
+                  ? 'bg-yellow text-on-yellow shadow-hard-sm'
+                  : 'bg-paper text-ink hover:bg-band hover:text-on-band'
+              )}
+            >
+              ANALYTICS
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'feedback'}
+              onClick={() => setActiveTab('feedback')}
+              className={cn(
+                'focus-ring min-h-[44px] rounded-none border-3 border-border px-4 py-2 font-mono text-label font-bold uppercase',
+                activeTab === 'feedback'
+                  ? 'bg-yellow text-on-yellow shadow-hard-sm'
+                  : 'bg-paper text-ink hover:bg-band hover:text-on-band'
+              )}
+            >
+              FEEDBACK INBOX
+            </button>
           </div>
 
           {/* ── DATE RANGE FILTER BAR ─────────────────────────────────── */}
@@ -554,7 +587,7 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
           </div>
         </section>
 
-        <AdminFeedbackInbox />
+        <AdminFeedbackInbox autoLoad={activeTab === 'feedback'} />
       </div>
     </main>
   )
