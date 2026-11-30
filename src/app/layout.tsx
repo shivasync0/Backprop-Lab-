@@ -1,6 +1,12 @@
 import type { Metadata } from 'next'
 import { Caveat_Brush, Patrick_Hand, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
-import { BadgeToastHost, FirstVisitNotice, MobileBottomNav, TopBar } from '@/components/layout'
+import {
+  BadgeToastHost,
+  FirstVisitNotice,
+  MobileBottomNav,
+  SiteFooter,
+  TopBar,
+} from '@/components/layout'
 import './globals.css'
 
 /* ─── Fonts via next/font (self-hosted, display: swap, subsetting) ──────── */
@@ -74,6 +80,7 @@ export default function RootLayout({
         <FirstVisitNotice />
         <BadgeToastHost />
         {children}
+        <SiteFooter />
         <MobileBottomNav />
       </body>
     </html>

@@ -202,6 +202,21 @@ export function PublicProfileView({ profile }: PublicProfileViewProps) {
                 ))}
               </div>
             )}
+
+            <div className="mt-6 flex flex-wrap gap-4 border-t-3 border-border pt-4 font-mono text-label font-bold uppercase">
+              <Link
+                href="/privacy"
+                className="focus-ring inline-flex min-h-[44px] items-center text-ink underline underline-offset-4"
+              >
+                PRIVACY POLICY →
+              </Link>
+              <Link
+                href="/terms"
+                className="focus-ring inline-flex min-h-[44px] items-center text-ink underline underline-offset-4"
+              >
+                TERMS OF SERVICE →
+              </Link>
+            </div>
           </div>
         </section>
       </div>

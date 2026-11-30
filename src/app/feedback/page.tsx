@@ -44,6 +44,12 @@ export default function FeedbackPage() {
                 PRIVACY POLICY →
               </Link>
               <Link
+                href="/terms"
+                className="focus-ring inline-flex min-h-[44px] items-center text-ink underline underline-offset-4"
+              >
+                TERMS OF SERVICE →
+              </Link>
+              <Link
                 href="/learn"
                 className="focus-ring inline-flex min-h-[44px] items-center text-ink underline underline-offset-4"
               >

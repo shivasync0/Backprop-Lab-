@@ -1,4 +1,5 @@
 export { TopBar } from './TopBar'
+export { SiteFooter } from './SiteFooter'
 export { CommunityPulse, type CommunityPulseProps } from './CommunityPulse'
 export { NavReviewLink, type NavReviewLinkProps } from './NavReviewLink'
 export { BadgeToastHost } from './BadgeToastHost'

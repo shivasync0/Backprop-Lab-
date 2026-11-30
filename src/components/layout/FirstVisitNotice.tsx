@@ -77,6 +77,13 @@ export function FirstVisitNotice({ forceVisibleForTest = false }: FirstVisitNoti
           >
             PRIVACY POLICY →
           </Link>
+          <Link
+            href="/terms"
+            data-testid="first-visit-terms-link"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-none border-3 border-border bg-paper px-3 py-2 font-mono text-label font-bold uppercase text-ink underline-offset-4 hover:underline"
+          >
+            TERMS →
+          </Link>
           <button
             type="button"
             data-testid="dismiss-first-visit-notice"

@@ -9,7 +9,7 @@ import {
 import { DashboardPreview } from '@/components/home/DashboardPreview'
 import { LiveDemoFormula } from '@/components/home/LiveDemoFormula'
 import { OnboardingWizard } from '@/components/home/OnboardingWizard'
-import { FormulaMarquee, ReadableModeToggle, SectionHeader } from '@/components/layout'
+import { FormulaMarquee, SectionHeader } from '@/components/layout'
 import { ProgressBlock, Stamp, Tag } from '@/components/ui'
 
 export default function HomePage() {
@@ -73,6 +73,22 @@ export default function HomePage() {
                   OR JUMP TO ATTENTION →
                 </Link>
               </div>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-serif text-sm text-pencil">
+                <span>No trackers, no ads.</span>
+                <Link
+                  href="/privacy"
+                  className="focus-ring inline-flex min-h-[44px] items-center font-hand font-bold text-ink underline underline-offset-4"
+                >
+                  Privacy Policy
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link
+                  href="/terms"
+                  className="focus-ring inline-flex min-h-[44px] items-center font-hand font-bold text-ink underline underline-offset-4"
+                >
+                  Terms of Service
+                </Link>
+              </p>
             </div>
 
             {/* Right notebook margin: hand-drawn attention matrix sketch + sample progress */}
@@ -145,43 +161,6 @@ export default function HomePage() {
             />
             <DashboardPreview />
           </section>
-
-          {/* ── NOTEBOOK FOOTER ────────────────────────────────────────────── */}
-          <footer className="grid grid-cols-12 items-center gap-4 px-4 py-6 sm:px-6 lg:px-8">
-            <p className="col-span-12 font-hand text-label font-bold text-pencil lg:col-span-5">
-              BACKPROP LAB {'//'} SERVER-GRADED MASTERY {'//'} ZERO TRACKERS
-            </p>
-            <nav
-              aria-label="Footer links"
-              className="col-span-12 flex flex-wrap items-center gap-3 lg:col-span-7 lg:justify-end"
-            >
-              <Link
-                href="/changelog"
-                className="focus-ring inline-flex min-h-[44px] items-center font-hand text-label font-bold text-ink underline underline-offset-4"
-              >
-                CHANGELOG
-              </Link>
-              <Link
-                href="/feedback"
-                className="focus-ring inline-flex min-h-[44px] items-center font-hand text-label font-bold text-ink underline underline-offset-4"
-              >
-                FEEDBACK
-              </Link>
-              <Link
-                href="/privacy"
-                className="focus-ring inline-flex min-h-[44px] items-center font-hand text-label font-bold text-ink underline underline-offset-4"
-              >
-                PRIVACY
-              </Link>
-              <Link
-                href="/design"
-                className="focus-ring inline-flex min-h-[44px] items-center font-hand text-label font-bold text-ink underline underline-offset-4"
-              >
-                /DESIGN
-              </Link>
-              <ReadableModeToggle compact />
-            </nav>
-          </footer>
         </div>
       </main>
     </RoughShapeBudgetProvider>
