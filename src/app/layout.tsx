@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Caveat_Brush, Patrick_Hand, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
 import {
   BadgeToastHost,
   FirstVisitNotice,
@@ -82,6 +83,7 @@ export default function RootLayout({
         {children}
         <SiteFooter />
         <MobileBottomNav />
+        <Analytics />
       </body>
     </html>
   )
