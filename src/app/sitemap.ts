@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${origin}/terms`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${origin}/changelog`, lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
     { url: `${origin}/feedback`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${origin}/support`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${origin}/leaderboard`, lastModified: now, changeFrequency: 'daily', priority: 0.5 },
   ]
 }

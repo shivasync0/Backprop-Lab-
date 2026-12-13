@@ -16,3 +16,5 @@ export {
 export { TallyStreak, type TallyStreakProps } from './TallyStreak'
 export { Stamp, type StampProps, type StampStatus } from './Stamp'
 export { CommandPalette, type CommandPaletteProps } from './CommandPalette'
+export { SupportLink, type SupportLinkProps } from './SupportLink'
+export { SupportThankYouCard, type SupportThankYouCardProps } from './SupportThankYouCard'
