@@ -62,7 +62,7 @@ test.describe('Buy Me a Coffee support link', () => {
           await page.getByTestId('site-footer').screenshot({
             path: path.join(SCREENSHOTS_DIR, 'support-footer-light.png'),
           })
-          await page.getByTestId('theme-toggle').click()
+          await page.getByTestId('theme-toggle-button').click()
           await page.getByTestId('site-footer').screenshot({
             path: path.join(SCREENSHOTS_DIR, 'support-footer-dark.png'),
           })
@@ -110,7 +110,7 @@ test.describe('Buy Me a Coffee support link', () => {
         path: path.join(SCREENSHOTS_DIR, 'support-page-light.png'),
         fullPage: true,
       })
-      await page.getByTestId('theme-toggle').click()
+      await page.getByTestId('theme-toggle-button').click()
       await page.screenshot({
         path: path.join(SCREENSHOTS_DIR, 'support-page-dark.png'),
         fullPage: true,
@@ -155,7 +155,7 @@ test.describe('Buy Me a Coffee support link', () => {
     await thankYouCard.screenshot({
       path: path.join(SCREENSHOTS_DIR, 'support-thank-you-light.png'),
     })
-    await page.getByTestId('theme-toggle').click()
+    await page.getByTestId('theme-toggle-button').click()
     await thankYouCard.screenshot({
       path: path.join(SCREENSHOTS_DIR, 'support-thank-you-dark.png'),
     })
