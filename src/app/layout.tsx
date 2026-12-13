@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Caveat_Brush, Patrick_Hand, JetBrains_Mono, Source_Serif_4 } from 'next/font/google'
+import localFont from 'next/font/local'
 import {
   BadgeToastHost,
   FirstVisitNotice,
@@ -9,35 +9,36 @@ import {
 } from '@/components/layout'
 import './globals.css'
 
-/* ─── Fonts via next/font (self-hosted, display: swap, subsetting) ──────── */
+/* ─── Fonts via next/font/local (self-hosted, display: swap) ─────────────── */
 
-const caveatBrush = Caveat_Brush({
-  subsets: ['latin'],
+const caveatBrush = localFont({
+  src: './fonts/caveat-brush-400.woff2',
   variable: '--font-display',
   display: 'swap',
   weight: '400',
 })
 
-const patrickHand = Patrick_Hand({
-  subsets: ['latin'],
+const patrickHand = localFont({
+  src: './fonts/patrick-hand-400.woff2',
   variable: '--font-hand',
   display: 'swap',
   weight: '400',
 })
 
-const sourceSerif4 = Source_Serif_4({
-  subsets: ['latin'],
+const sourceSerif4 = localFont({
+  src: [
+    { path: './fonts/source-serif-4-400.woff2', weight: '400 600', style: 'normal' },
+    { path: './fonts/source-serif-4-400-italic.woff2', weight: '400 600', style: 'italic' },
+  ],
   variable: '--font-source-serif',
   display: 'swap',
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-400.woff2',
   variable: '--font-jetbrains-mono',
   display: 'swap',
-  weight: ['400', '500', '700'],
+  weight: '400 700',
 })
 
 export const metadata: Metadata = {
