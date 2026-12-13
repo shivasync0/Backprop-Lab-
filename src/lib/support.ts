@@ -61,7 +61,11 @@ export function shouldShowDashboardSupportCard(
   masteredCount: number,
   supportUrl: string | null = getSupportUrl()
 ): boolean {
-  return Boolean(supportUrl) && Number.isFinite(masteredCount) && masteredCount >= SUPPORT_MIN_MASTERED
+  return (
+    Boolean(parseSupportUrl(supportUrl)) &&
+    Number.isFinite(masteredCount) &&
+    masteredCount >= SUPPORT_MIN_MASTERED
+  )
 }
 
 export function canShowSupportThankYou(
