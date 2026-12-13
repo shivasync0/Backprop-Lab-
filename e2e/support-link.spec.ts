@@ -1,6 +1,26 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+import path from 'node:path'
 
 const SUPPORT_URL_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_SUPPORT_URL)
+const SCREENSHOTS_DIR =
+  'C:/Users/DELL/.gemini/antigravity/brain/9a12ab3b-1a5f-4177-b39b-6587cc311c8b/screenshots'
+
+async function completeMasteryCheck(page: Page) {
+  for (let step = 0; step < 3; step += 1) {
+    const numericInput = page.getByLabel('Numeric answer')
+    if (await numericInput.isVisible()) {
+      await numericInput.fill('1')
+    } else {
+      await page.getByRole('radio').first().click()
+    }
+    const nextBtn = page.getByRole('button', { name: /NEXT QUESTION/i })
+    if (await nextBtn.isVisible()) {
+      await nextBtn.click()
+    } else {
+      await page.getByRole('button', { name: /SUBMIT ANSWERS/i }).click()
+    }
+  }
+}
 
 test.describe('Buy Me a Coffee support link', () => {
   for (const viewport of [
@@ -26,17 +46,26 @@ test.describe('Buy Me a Coffee support link', () => {
         await expect(footerLink).toHaveAttribute('target', '_blank')
         await expect(footerLink).toHaveAttribute('rel', 'noopener noreferrer')
 
-        // Ensure no overlap with mobile bottom nav or first-visit notice
-        const linkBox = await footerLink.boundingBox()
-        expect(linkBox).not.toBeNull()
+        await footerLink.scrollIntoViewIfNeeded()
+        const scrolledBox = await footerLink.boundingBox()
+        expect(scrolledBox).not.toBeNull()
+
         if (viewport.width === 360) {
           const bottomNav = page.getByTestId('mobile-bottom-nav')
           const navBox = await bottomNav.boundingBox()
-          if (linkBox && navBox) {
-            await footerLink.scrollIntoViewIfNeeded()
-            const scrolledBox = await footerLink.boundingBox()
-            expect(scrolledBox).not.toBeNull()
+          if (scrolledBox && navBox) {
+            expect(scrolledBox.y + scrolledBox.height).toBeLessThanOrEqual(navBox.y + 1)
           }
+        }
+
+        if (viewport.width === 1280) {
+          await page.getByTestId('site-footer').screenshot({
+            path: path.join(SCREENSHOTS_DIR, 'support-footer-light.png'),
+          })
+          await page.getByTestId('theme-toggle').click()
+          await page.getByTestId('site-footer').screenshot({
+            path: path.join(SCREENSHOTS_DIR, 'support-footer-dark.png'),
+          })
         }
       } else {
         await expect(footerLink).toHaveCount(0)
@@ -76,11 +105,21 @@ test.describe('Buy Me a Coffee support link', () => {
       await expect(supportLink).toBeVisible()
       await expect(supportLink).toHaveAttribute('target', '_blank')
       await expect(supportLink).toHaveAttribute('rel', 'noopener noreferrer')
+
+      await page.screenshot({
+        path: path.join(SCREENSHOTS_DIR, 'support-page-light.png'),
+        fullPage: true,
+      })
+      await page.getByTestId('theme-toggle').click()
+      await page.screenshot({
+        path: path.join(SCREENSHOTS_DIR, 'support-page-dark.png'),
+        fullPage: true,
+      })
     }
     expect(thirdPartyRequests).toEqual([])
   })
 
-  test('thank-you card appears once after review session and stays hidden for 7 days', async ({
+  test('thank-you card appears once after mastery check and stays hidden for 7 days', async ({
     page,
   }) => {
     test.skip(!SUPPORT_URL_CONFIGURED, 'Requires NEXT_PUBLIC_SUPPORT_URL to render thank-you card')
@@ -88,35 +127,6 @@ test.describe('Buy Me a Coffee support link', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.addInitScript(() => {
       window.localStorage.setItem('backprop_first_visit_notice_ack_v1', '1')
-      window.localStorage.removeItem('backprop_support_thank_you_last_shown_v1')
-    })
-
-    // Mock due review items and a passing submission
-    await page.route('**/api/review/due', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          dueCount: 1,
-          items: [
-            {
-              formulaId: 'softmax',
-              formulaTitle: 'Softmax',
-              sectionId: 'probability-and-entropy',
-              sectionTitle: 'Probability and Entropy',
-              dueAt: new Date().toISOString(),
-              intervalDays: 1,
-              easeFactor: 2.5,
-              repetitions: 1,
-              question: {
-                type: 'mcq',
-                prompt: 'What do softmax outputs sum to?',
-                options: ['1', '0', 'N', '-1'],
-              },
-            },
-          ],
-        }),
-      })
     })
 
     await page.route('**/api/quiz/submit', async (route) => {
@@ -125,24 +135,35 @@ test.describe('Buy Me a Coffee support link', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           passed: true,
-          score: 1,
-          results: [{ questionIndex: 0, correct: true, explanation: 'Probabilities sum to 1.' }],
+          score: 3,
+          results: [
+            { questionIndex: 0, correct: true, explanation: 'Correct.' },
+            { questionIndex: 1, correct: true, explanation: 'Correct.' },
+            { questionIndex: 2, correct: true, explanation: 'Correct.' },
+          ],
           newState: 'MASTERED',
           nextReviewAt: new Date(Date.now() + 86400000).toISOString(),
         }),
       })
     })
 
-    await page.goto('/review')
-    await page.getByRole('radio', { name: '1' }).click()
-    await page.getByRole('button', { name: /submit/i }).click()
+    await page.goto('/learn/probability-and-entropy/softmax')
+    await completeMasteryCheck(page)
 
-    await expect(page.getByTestId('support-thank-you-card')).toBeVisible()
+    const thankYouCard = page.getByTestId('support-thank-you-card')
+    await expect(thankYouCard).toBeVisible()
+    await thankYouCard.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'support-thank-you-light.png'),
+    })
+    await page.getByTestId('theme-toggle').click()
+    await thankYouCard.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'support-thank-you-dark.png'),
+    })
 
-    // Reloading the page within 7 days must NOT show the thank-you card again
+    // Reloading within 7 days must NOT show the thank-you card again
     await page.reload()
-    await page.getByRole('radio', { name: '1' }).click()
-    await page.getByRole('button', { name: /submit/i }).click()
+    await completeMasteryCheck(page)
+    await expect(page.getByTestId('quiz-results')).toBeVisible()
     await expect(page.getByTestId('support-thank-you-card')).toHaveCount(0)
   })
 })
