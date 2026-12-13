@@ -211,7 +211,7 @@ export async function loadAdminAnalytics(
 }
 
 async function loadSupportLinkAnalytics(
-  admin: ReturnType<typeof createAdminClient>,
+  admin: SupabaseClient<Database>,
   fromIso: string,
   toIso: string
 ) {
