@@ -188,6 +188,8 @@ export async function loadAdminAnalytics(
     day7Retention,
   })
 
+  const supportLink = await loadSupportLinkAnalytics(admin, range.fromIso, range.toIso)
+
   return {
     ok: true,
     status: 200,
@@ -203,7 +205,79 @@ export async function loadAdminAnalytics(
       flaggedFormulas,
       sectionDropoff,
       day7Retention,
+      supportLink,
     },
+  }
+}
+
+async function loadSupportLinkAnalytics(
+  admin: ReturnType<typeof createAdminClient>,
+  fromIso: string,
+  toIso: string
+) {
+  const clicksByPlacement = {
+    footer: 0,
+    dashboard: 0,
+    thank_you: 0,
+    support_page: 0,
+  }
+  let totalVisitors = 0
+  let totalClicks = 0
+
+  try {
+    const [clicksRes, visitorsRes] = await Promise.all([
+      admin
+        .from('events')
+        .select('payload')
+        .eq('type', 'support_click')
+        .gte('created_at', fromIso)
+        .lte('created_at', toIso),
+      admin
+        .from('events')
+        .select('user_id')
+        .eq('type', 'page_view')
+        .gte('created_at', fromIso)
+        .lte('created_at', toIso),
+    ])
+
+    if (!clicksRes.error && Array.isArray(clicksRes.data)) {
+      for (const row of clicksRes.data as Array<{ payload?: { placement?: unknown } | null }>) {
+        const placement = row.payload?.placement
+        if (
+          placement === 'footer' ||
+          placement === 'dashboard' ||
+          placement === 'thank_you' ||
+          placement === 'support_page'
+        ) {
+          clicksByPlacement[placement] += 1
+          totalClicks += 1
+        }
+      }
+    }
+
+    if (!visitorsRes.error && Array.isArray(visitorsRes.data)) {
+      const distinctUsers = new Set<string>()
+      for (const row of visitorsRes.data as Array<{ user_id?: string | null }>) {
+        if (typeof row.user_id === 'string' && row.user_id.length > 0) {
+          distinctUsers.add(row.user_id)
+        }
+      }
+      totalVisitors = distinctUsers.size
+    }
+  } catch {
+    // Non-critical card: degrade gracefully if query fails.
+  }
+
+  const hasEnoughData = totalVisitors >= 100
+  const clickRatePer100Visitors =
+    hasEnoughData && totalVisitors > 0 ? Math.round((totalClicks / totalVisitors) * 10000) / 100 : null
+
+  return {
+    totalVisitors,
+    totalClicks,
+    clicksByPlacement,
+    clickRatePer100Visitors,
+    hasEnoughData,
   }
 }
 

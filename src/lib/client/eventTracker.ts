@@ -8,6 +8,7 @@ const VALID_EVENT_TYPES = new Set<string>([
   'snippet_edit',
   'quiz_start',
   'quiz_submit',
+  'support_click',
 ])
 const MAX_EVENT_BATCH_SIZE = 50
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

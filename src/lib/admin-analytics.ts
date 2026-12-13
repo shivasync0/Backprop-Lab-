@@ -98,6 +98,19 @@ export interface AdminKpiSummary {
   flaggedFormulasCount: number
 }
 
+export interface SupportLinkAnalytics {
+  totalVisitors: number
+  totalClicks: number
+  clicksByPlacement: {
+    footer: number
+    dashboard: number
+    thank_you: number
+    support_page: number
+  }
+  clickRatePer100Visitors: number | null
+  hasEnoughData: boolean
+}
+
 export interface AdminAnalyticsSnapshot {
   adminEmail: string
   generatedAt: string
@@ -110,6 +123,7 @@ export interface AdminAnalyticsSnapshot {
   flaggedFormulas: FormulaAnalyticsRow[]
   sectionDropoff: SectionDropoffRow[]
   day7Retention: CohortRetentionPoint[]
+  supportLink?: SupportLinkAnalytics
 }
 
 export interface RawActiveUsersRpcRow {

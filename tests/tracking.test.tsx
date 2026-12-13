@@ -385,6 +385,7 @@ describe('POST /api/events schema & progress promotion', () => {
       'snippet_edit',
       'quiz_start',
       'quiz_submit',
+      'support_click',
     ])
 
     const tooMany = Array.from({ length: 51 }, () => ({

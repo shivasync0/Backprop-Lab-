@@ -587,6 +587,53 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
           </div>
         </section>
 
+        <section
+          data-testid="admin-support-link-card"
+          aria-labelledby="support-link-heading"
+          className="border-b-3 border-border p-4 sm:p-8"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="support-link-heading" className="font-heading text-xl font-bold uppercase text-ink">
+              SUPPORT LINK
+            </h2>
+            <span className="font-mono text-label uppercase text-pencil">
+              {snapshot.supportLink?.hasEnoughData &&
+              snapshot.supportLink.clickRatePer100Visitors !== null
+                ? `${snapshot.supportLink.clickRatePer100Visitors.toFixed(2)} CLICKS / 100 VISITORS`
+                : 'NOT ENOUGH DATA YET'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-wobbly-sm border-2 border-border bg-paper p-3">
+              <span className="block font-mono text-xs uppercase text-pencil">FOOTER</span>
+              <span className="font-heading text-2xl font-bold text-ink">
+                {snapshot.supportLink?.clicksByPlacement.footer ?? 0}
+              </span>
+            </div>
+            <div className="rounded-wobbly-sm border-2 border-border bg-paper p-3">
+              <span className="block font-mono text-xs uppercase text-pencil">DASHBOARD</span>
+              <span className="font-heading text-2xl font-bold text-ink">
+                {snapshot.supportLink?.clicksByPlacement.dashboard ?? 0}
+              </span>
+            </div>
+            <div className="rounded-wobbly-sm border-2 border-border bg-paper p-3">
+              <span className="block font-mono text-xs uppercase text-pencil">THANK YOU</span>
+              <span className="font-heading text-2xl font-bold text-ink">
+                {snapshot.supportLink?.clicksByPlacement.thank_you ?? 0}
+              </span>
+            </div>
+            <div className="rounded-wobbly-sm border-2 border-border bg-paper p-3">
+              <span className="block font-mono text-xs uppercase text-pencil">SUPPORT PAGE</span>
+              <span className="font-heading text-2xl font-bold text-ink">
+                {snapshot.supportLink?.clicksByPlacement.support_page ?? 0}
+              </span>
+            </div>
+          </div>
+          <p className="mt-3 font-mono text-xs text-pencil">
+            Actual donations are only visible in the Buy Me a Coffee dashboard.
+          </p>
+        </section>
+
         <AdminFeedbackInbox autoLoad={activeTab === 'feedback'} />
       </div>
     </main>
