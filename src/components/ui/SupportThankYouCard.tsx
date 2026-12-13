@@ -26,6 +26,7 @@ export function SupportThankYouCard({ supportUrlOverride }: SupportThankYouCardP
   useEffect(() => {
     if (!url || typeof window === 'undefined') return
     if (canShowSupportThankYou(window.localStorage)) {
+      markSupportThankYouShown(window.localStorage)
       setVisible(true)
     }
   }, [url])

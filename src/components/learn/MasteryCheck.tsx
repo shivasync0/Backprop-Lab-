@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { DoodleLightbulb, DoodleStar } from '@/components/drawing'
-import { Button, Stamp } from '@/components/ui'
+import { Button, Stamp, SupportThankYouCard } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
 import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
 import { trackQuizStart, trackQuizSubmit } from '@/lib/client/eventTracker'
@@ -335,6 +335,8 @@ function ResultsPanel({
             : 'NOT MASTERED YET. YOU READ IT. NOW PROVE IT. PASS AT LEAST 2 OF 3 QUESTIONS.'}
         </p>
       </div>
+
+      {response.passed && <SupportThankYouCard />}
 
       {/* Per-question explanations */}
       <div className="space-y-4">

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SupportLink } from '@/components/ui/SupportLink'
 import { ReadableModeToggle } from './ReadableModeToggle'
 
 export function SiteFooter() {
@@ -39,6 +40,7 @@ export function SiteFooter() {
           >
             TERMS
           </Link>
+          <SupportLink variant="footer" placement="footer" />
           <Link
             href="/design"
             className="focus-ring inline-flex min-h-[44px] items-center font-hand text-label font-bold text-ink underline underline-offset-4"

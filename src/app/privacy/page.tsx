@@ -226,6 +226,11 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="max-w-prose font-serif text-prose text-ink">
+              <strong>Optional Support &amp; Tips:</strong> Optional tips are processed by Buy Me a
+              Coffee and Stripe, we never receive card details, and following the support link
+              leaves our site.
+            </p>
+            <p className="max-w-prose font-serif text-prose text-ink">
               <strong>International Transfers:</strong> Because Supabase, Vercel, Google, and GitHub
               operate global cloud infrastructure, your data may be processed in jurisdictions
               outside your country of residence (including the United States and European Union)

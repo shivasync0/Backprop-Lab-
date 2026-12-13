@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { SectionHeader } from '@/components/layout'
 import { OptInLeaderboardPanel } from '@/components/leaderboard'
 import { ReviewQueue } from '@/components/review'
-import { ProgressBlock, Tag, TallyStreak } from '@/components/ui'
+import { ProgressBlock, SupportLink, Tag, TallyStreak } from '@/components/ui'
+import { shouldShowDashboardSupportCard } from '@/lib/support'
 import type { DashboardData, EarnedBadgeItem } from '@/lib/server/dashboard-service'
 import { cn } from '@/lib/utils'
 import { ActivityHeatmap } from './ActivityHeatmap'
@@ -254,6 +255,11 @@ export function DashboardControlPanel({ data }: DashboardControlPanelProps) {
         </section>
 
         {/* ── BAND 1: 20 SECTIONS GRID OF PROGRESSBLOCKS + LEGEND ─────────────── */}
+        {shouldShowDashboardSupportCard(mastery.mastered) && (
+          <div className="border-b-3 border-border p-4 sm:p-6">
+            <SupportLink variant="card" placement="dashboard" labelVariant="lighter" />
+          </div>
+        )}
         <section aria-labelledby="section-grid-heading" className="border-b-3 border-border">
           <SectionHeader
             number={1}

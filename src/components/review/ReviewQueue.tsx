@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Button, Tag } from '@/components/ui'
+import { Button, SupportThankYouCard, Tag } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
 import { notifyBadgesEarned, type AwardedBadgePayload } from '@/lib/badges'
 import {
@@ -385,6 +385,8 @@ export function ReviewQueue({ initialDue }: ReviewQueueProps) {
           ))}
         </div>
       )}
+
+      {items.length > 0 && activeRemainingCount === 0 && <SupportThankYouCard />}
     </div>
   )
 }

@@ -164,6 +164,11 @@ export default function TermsPage() {
               production damages arising from your use of the site or its mathematical content.
             </p>
             <p className="max-w-prose font-serif text-prose text-ink">
+              <strong>Optional Support:</strong> Support is voluntary, non-refundable by us
+              (refunds are handled by the payment provider), and gives no extra rights, features, or
+              badges.
+            </p>
+            <p className="max-w-prose font-serif text-prose text-ink">
               <strong>Changes to Terms:</strong> We may update these Terms from time to time and
               will update the Effective Date and Last Updated date at the top of this page.
             </p>
