@@ -13,6 +13,7 @@ export const TRACKABLE_EVENT_TYPES = [
 export type TrackableEventType = (typeof TRACKABLE_EVENT_TYPES)[number]
 
 export const SUPPORT_CLICK_PLACEMENTS = [
+  'header',
   'footer',
   'dashboard',
   'thank_you',

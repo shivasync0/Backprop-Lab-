@@ -603,7 +603,13 @@ export function AdminAnalyticsDashboard({ initialSnapshot }: AdminAnalyticsDashb
                 : 'NOT ENOUGH DATA YET'}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="rounded-wobbly-sm border-2 border-border bg-paper p-3">
+              <span className="block font-mono text-xs uppercase text-pencil">HEADER</span>
+              <span className="font-heading text-2xl font-bold text-ink">
+                {snapshot.supportLink?.clicksByPlacement.header ?? 0}
+              </span>
+            </div>
             <div className="rounded-wobbly-sm border-2 border-border bg-paper p-3">
               <span className="block font-mono text-xs uppercase text-pencil">FOOTER</span>
               <span className="font-heading text-2xl font-bold text-ink">

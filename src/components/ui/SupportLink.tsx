@@ -10,7 +10,7 @@ import {
 import { cn } from '@/lib/utils'
 
 export interface SupportLinkProps {
-  variant?: 'footer' | 'card' | 'inline'
+  variant?: 'header' | 'footer' | 'card' | 'inline'
   placement: SupportPlacement
   labelVariant?: SupportLabelVariant
   supportUrlOverride?: string | null
@@ -97,15 +97,19 @@ export function SupportLink({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={label}
       onClick={() => trackSupportClick(placement)}
       data-testid={`support-link-${placement}`}
       className={cn(
-        'focus-ring inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 font-hand text-label font-bold text-ink underline underline-offset-4',
+        'focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 font-hand text-label font-bold underline-offset-4',
+        variant === 'header'
+          ? 'px-1.5 text-on-band hover:underline'
+          : 'text-ink underline',
         className
       )}
     >
       <CoffeeCupDoodle />
-      <span>{label}</span>
+      <span className={variant === 'header' ? 'hidden lg:inline' : undefined}>{label}</span>
     </a>
   )
 }

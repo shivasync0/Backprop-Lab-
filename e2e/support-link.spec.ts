@@ -59,6 +59,11 @@ test.describe('Buy Me a Coffee support link', () => {
         }
 
         if (viewport.width === 1280) {
+          const headerLink = page.getByTestId('support-link-header')
+          await expect(headerLink).toBeVisible()
+          await expect(headerLink).toHaveAttribute('target', '_blank')
+          await expect(headerLink).toHaveAttribute('rel', 'noopener noreferrer')
+
           await page.getByTestId('site-footer').screenshot({
             path: path.join(SCREENSHOTS_DIR, 'support-footer-light.png'),
           })
@@ -69,6 +74,7 @@ test.describe('Buy Me a Coffee support link', () => {
         }
       } else {
         await expect(footerLink).toHaveCount(0)
+        await expect(page.getByTestId('support-link-header')).toHaveCount(0)
       }
 
       // Assert zero scripts/iframes/requests to buymeacoffee.com before clicking

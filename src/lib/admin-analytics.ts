@@ -102,6 +102,7 @@ export interface SupportLinkAnalytics {
   totalVisitors: number
   totalClicks: number
   clicksByPlacement: {
+    header: number
     footer: number
     dashboard: number
     thank_you: number

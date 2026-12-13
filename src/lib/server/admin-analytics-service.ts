@@ -216,6 +216,7 @@ async function loadSupportLinkAnalytics(
   toIso: string
 ) {
   const clicksByPlacement = {
+    header: 0,
     footer: 0,
     dashboard: 0,
     thank_you: 0,
@@ -244,6 +245,7 @@ async function loadSupportLinkAnalytics(
       for (const row of clicksRes.data as Array<{ payload?: { placement?: unknown } | null }>) {
         const placement = row.payload?.placement
         if (
+          placement === 'header' ||
           placement === 'footer' ||
           placement === 'dashboard' ||
           placement === 'thank_you' ||

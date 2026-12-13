@@ -4,7 +4,7 @@ export const SUPPORT_THANK_YOU_COOLDOWN_MS = SUPPORT_THANK_YOU_COOLDOWN_DAYS * 2
 export const SUPPORT_THANK_YOU_STORAGE_KEY = 'backprop_support_thank_you_last_shown_v1'
 export const SUPPORT_FIRST_VISIT_ACK_KEY = 'backprop_first_visit_notice_ack_v1'
 
-export const SUPPORT_PLACEMENTS = ['footer', 'dashboard', 'thank_you', 'support_page'] as const
+export const SUPPORT_PLACEMENTS = ['header', 'footer', 'dashboard', 'thank_you', 'support_page'] as const
 export type SupportPlacement = (typeof SUPPORT_PLACEMENTS)[number]
 
 export const SUPPORT_LINK_LABELS = {
